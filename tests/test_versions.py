@@ -4,7 +4,7 @@ import pytest
 from conftest import FakeGitHub
 
 from devvantage.github import GitHub, GitHubError
-from devvantage.versions import below, bounds, packages, python_version
+from devvantage.versions import below, bounds, packages, python_version, versions
 
 SBOM = {
     "sbom": {
@@ -215,3 +215,27 @@ def test_no_python_version_shows_a_dash(client):
     )
     assert "unknown" not in page.split("<tbody>")[1]
     assert '<span class="muted">–</span>' in page
+
+
+LOCK = '[[package]]\nname = "Wagtail"\nversion = "7.1.2"\n\n[[package]]\nname = "django"\nversion = "5.0.1"\n'
+
+
+@pytest.mark.parametrize("lockname", ["uv.lock", "poetry.lock"])
+def test_lockfile_fills_in_ranges_and_blanks(lockname):
+    """uv.lock or poetry.lock gives the exact version where the graph has a range or nothing."""
+    fake = gh()
+    fake.routes["/repos/acme/web/contents/" + lockname] = FakeGitHub(
+        files={"acme/web": {lockname: LOCK}}
+    ).routes[f"/repos/acme/web/contents/{lockname}"]
+    config = {"watch": ["django", "wagtail", "requests"], "minimums": {}}
+    found = {v["name"]: v for v in versions(fake, {"repo": "acme/web"}, config)}
+    assert (found["wagtail"]["value"], found["wagtail"]["source"]) == (
+        "7.1.2",
+        lockname,
+    )
+    # An exact graph version wins over the lockfile.
+    assert (found["django"]["value"], found["django"]["source"]) == (
+        "5.1.4",
+        "GitHub dependency graph",
+    )
+    assert found["requests"]["level"] == "none"  # not in the lockfile either
