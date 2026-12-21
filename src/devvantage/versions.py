@@ -1,12 +1,14 @@
 """Which versions a repo runs, compared against the team's minimums.
 
 Python comes from pyproject.toml, .python-version or .tool-versions. Packages come from
-GitHub's dependency graph (SBOM), exact versions only.
+GitHub's dependency graph (SBOM): an exact version, or the range as written.
 """
 
 import re
 import tomllib
 from typing import Any
+
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
 from devvantage import eol
 from devvantage.config import Project
@@ -51,15 +53,41 @@ def python_version(gh: GitHub, repo: str) -> tuple[str, str] | None:
     return None
 
 
+def exact_or_range(value: str) -> bool:
+    """True for "5.1.4" or a valid range such as ">=4.2,<6,!=5.1"."""
+    try:
+        return bool(re.fullmatch(r"\d[\w.+-]*", value) or SpecifierSet(value))
+    except InvalidSpecifier:
+        return False
+
+
+def bounds(spec: str) -> str:
+    """Boil a range down to its ends: ">=4.2,<6,!=5.1" is "4.2 – <6". Exclusions stay in the tooltip."""
+    low = high = ""
+    for s in SpecifierSet(spec):
+        v = s.version
+        if s.operator == ">=":
+            low = v
+        elif s.operator == ">":
+            low = f">{v}"
+        elif s.operator in ("<", "<="):
+            high = f"{s.operator}{v}"
+        elif s.operator == "~=":  # ~=4.2 means >=4.2,<5
+            low, release = v, parts(v)[:-1]
+            high = "<" + ".".join(map(str, (*release[:-1], release[-1] + 1)))
+    if low and high:
+        return f"{low} – {high}"
+    return f"{low}+" if low else high or spec
+
+
 def packages(gh: GitHub, repo: str) -> dict[str, str | None]:
-    """Packages in GitHub's dependency graph: exact version, or None for a range or blank."""
+    """Packages in GitHub's dependency graph: exact version, the range as written, or None if blank."""
     sbom = gh.get(f"/repos/{repo}/dependency-graph/sbom")["sbom"]
     out: dict[str, str | None] = {}
     for p in sbom.get("packages", []):
         name = name_key(p.get("name", "").split(":")[-1])
         value = p.get("versionInfo", "")
-        exact = value if re.fullmatch(r"\d[\w.+-]*", value) else None
-        out[name] = out.get(name) or exact
+        out[name] = out.get(name) or (value if exact_or_range(value) else None)
     return out
 
 
@@ -78,6 +106,11 @@ def check(
     """
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
+    elif not value[
+        0
+    ].isdigit():  # a range: show it as written, there is nothing to compare
+        level, reason = "note", f"Version range from the dependency graph: {value}"
+        value = bounds(value)
     elif minimum and below(value, minimum):
         level, reason = "bad", f"Below the team minimum of {minimum}"
     elif eol_rules is not None and (found := eol.rule(name, value, **eol_rules)):

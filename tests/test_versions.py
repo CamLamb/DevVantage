@@ -4,7 +4,7 @@ import pytest
 from conftest import FakeGitHub
 
 from devvantage.github import GitHub, GitHubError
-from devvantage.versions import below, packages, python_version
+from devvantage.versions import below, bounds, packages, python_version
 
 SBOM = {
     "sbom": {
@@ -12,6 +12,8 @@ SBOM = {
             {"name": "pip:django", "versionInfo": "5.1.4"},
             {"name": "pip:wagtail", "versionInfo": ">=7.0"},
             {"name": "pip:requests"},
+            {"name": "pip:celery", "versionInfo": ">=4.2,<6,!=5.1"},
+            {"name": "pip:junk", "versionInfo": "latest!"},
         ]
     }
 }
@@ -81,8 +83,10 @@ def test_sbom_marks_inexact_versions():
     """A range or blank version counts as present but unknown."""
     assert packages(gh(), "acme/web") == {
         "django": "5.1.4",
-        "wagtail": None,
+        "wagtail": ">=7.0",
         "requests": None,
+        "celery": ">=4.2,<6,!=5.1",
+        "junk": None,
     }
 
 
@@ -93,14 +97,38 @@ def test_unused_packages_show_a_dash(client):
     assert 'title="Not used by this repo"><span class="muted">–</span>' in page
 
 
-def test_inexact_versions_show_a_dash(client):
-    """A package without an exact version shows a dash with the reason, not amber unknown."""
-    page = client(CONFIG, gh()).get("/").data.decode()
+def test_ranges_show_as_written(client):
+    """A range from the dependency graph is shown as written, boundaries and exclusions included."""
+    page = client(CONFIG.replace("wagtail", "celery"), gh()).get("/").data.decode()
+    assert '<span class="mono">4.2 – &lt;6</span>' in page
+    assert "Version range from the dependency graph: &gt;=4.2,&lt;6,!=5.1" in page
+    assert "unknown" not in page.split("<tbody>")[1]
+
+
+@pytest.mark.parametrize(
+    ("spec", "shown"),
+    [
+        (">=7.0", "7.0+"),
+        (">=4.2,<6,!=5.1", "4.2 – <6"),
+        (">3,<=4", ">3 – <=4"),
+        ("~=4.2", "4.2 – <5"),
+        ("~=4.2.1", "4.2.1 – <4.3"),
+        ("<6", "<6"),
+        ("==5.1.*", "==5.1.*"),
+    ],
+)
+def test_bounds(spec, shown):
+    """A range is boiled down to its ends."""
+    assert bounds(spec) == shown
+
+
+def test_blank_versions_show_a_dash(client):
+    """A package without any version shows a dash with the reason, not amber unknown."""
+    page = client(CONFIG.replace("wagtail", "requests"), gh()).get("/").data.decode()
     assert (
         'title="No exact version in the dependency graph"><span class="muted">–</span>'
         in page
     )
-    assert "unknown" not in page.split("<tbody>")[1]
 
 
 def test_home_flags_versions(client):
