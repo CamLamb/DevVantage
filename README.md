@@ -1,9 +1,9 @@
-<p align="center">
+<h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-    <img src="docs/logo-light.png" alt="DevVantage" height="96">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CamLamb/DevVantage/main/docs/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/CamLamb/DevVantage/main/docs/logo-light.png" alt="DevVantage" height="96">
   </picture>
-</p>
+</h1>
 
 A local, read-only dashboard of your team's GitHub repos. It runs on your machine with your own GitHub sign-in, and it never writes to GitHub.
 
