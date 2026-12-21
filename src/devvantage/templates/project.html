@@ -44,7 +44,7 @@
                 <p class="ok">✓ No open alerts</p>
             {% else %}
                 <div class="scroll">
-                    <table>
+                    <table class="alerts">
                         <thead>
                             <tr>
                                 <th>Severity</th>
@@ -73,7 +73,7 @@
 <h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
 {% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
     <div class="scroll">
-        <table>
+        <table class="versions">
             <thead>
                 <tr>
                     <th>Component</th>
