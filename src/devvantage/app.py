@@ -11,12 +11,16 @@ from werkzeug.wrappers import Response
 
 from devvantage import config as cfg
 from devvantage import data
+from devvantage.codeowners import owner_url
 from devvantage.github import GitHub, GitHubError, find_token
 
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
 app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
+
+
+app.add_template_filter(owner_url)
 
 
 @app.template_filter("code")
@@ -71,8 +75,11 @@ def setup() -> str:
     return setup_page(checks()[1])
 
 
-def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, list]]:
-    """Split one owner's rows by group, in config order. Ungrouped repos go last.
+def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, dict, list]]:
+    """Split one owner's rows by group, in config order: (name, counts, rows).
+
+    Ungrouped repos go last. Counts add up the group's alerts; repos that
+    couldn't be checked add nothing.
 
     A repo listed in several groups stays in the first. With no groups, one
     unnamed section holds everything.
@@ -88,8 +95,18 @@ def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, list]]:
         sections.setdefault(name or "", []).append(r)
     sections = {n: rs for n, rs in sections.items() if rs}
     if len(sections) == 1 and "" in sections:
-        return [("", sections.pop(""))]
-    return [(n or "Other", rs) for n, rs in sections.items()]
+        return [("", {}, sections.pop(""))]
+    return [
+        (
+            n or "Other",
+            {
+                s: sum((r["counts"] or {}).get(s, 0) for r in rs)
+                for s in data.SEVERITIES
+            },
+            rs,
+        )
+        for n, rs in sections.items()
+    ]
 
 
 @app.route("/")
@@ -103,6 +120,13 @@ def home() -> str:
     owners: dict[str, list] = {}
     for r in rows:
         owners.setdefault(r["project"]["owner"], []).append(r)
+    known = {str(r["project"][k]).lower() for r in rows for k in ("name", "repo")}
+    errors += [
+        f"Group {name}: no repo called {repo}"
+        for name, repos in config["groups"].items()
+        for repo in repos
+        if str(repo).lower() not in known
+    ]
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
@@ -138,13 +162,7 @@ def project(repo: str) -> str:
     if match is None:
         abort(404)
     page = data.project(app.config["GH"], match, config)
-    return render_template("project.html", page=page, projects=projects)
-
-
-@app.route("/go")
-def go() -> Response:
-    """Open the project chosen in the picker."""
-    return redirect(f"/project/{request.args.get('repo', '')}")
+    return render_template("project.html", page=page)
 
 
 @app.route("/refresh")
