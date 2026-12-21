@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from importlib.metadata import version
 from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request
@@ -21,6 +22,12 @@ app = Flask(__name__)
 def code(text: str) -> Markup:
     """Render `backticked` parts of a message as code."""
     return Markup(re.sub(r"`([^`]+)`", r"<code>\1</code>", str(escape(text))))
+
+
+@app.context_processor
+def inject_version() -> dict[str, str]:
+    """Give every page the running version for the header."""
+    return {"version": version("devvantage")}
 
 
 @app.before_request

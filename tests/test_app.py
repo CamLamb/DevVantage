@@ -2,6 +2,7 @@
 
 import urllib.error
 import urllib.request
+from importlib.metadata import version
 
 from conftest import FakeGitHub
 
@@ -117,3 +118,9 @@ def test_config_dir_flag(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["devvantage"])
     app_module.main()
     assert app_module.app.config["CONFIG"].endswith("/.devvantage/devvantage.yaml")
+
+
+def test_header_shows_version(client):
+    """Every page's header shows the running version."""
+    page = client("projects: [{repo: acme/web}]", FakeGitHub()).get("/").text
+    assert f"v{version('devvantage')}" in page
