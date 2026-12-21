@@ -1,3 +1,6 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
+"""Tests for project."""
+
 from conftest import FakeGitHub
 from devvantage.github import GitHubError
 from test_dependabot import alert
@@ -6,6 +9,7 @@ CONFIG = "projects: [{repo: acme/web}, {repo: acme/locked}]\nsla_days: {high: 30
 
 
 def gh():
+    """Gh."""
     return FakeGitHub(
         {
             "/repos/acme/web": {"default_branch": "main"},
@@ -41,6 +45,7 @@ def gh():
 
 
 def test_project_page(client):
+    """Project page."""
     page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
     assert "Over by 10 days" in page
     assert "Bump &lt;x&gt;" in page  # escaped
@@ -49,15 +54,18 @@ def test_project_page(client):
 
 
 def test_project_page_without_access(client):
+    """Project page without access."""
     page = client(CONFIG, gh()).get("/project/acme/locked").data.decode()
     assert "No access" in page
     assert "Couldn't load pull requests" in page
 
 
 def test_unknown_project_is_404(client):
+    """Unknown project is 404."""
     assert client(CONFIG, gh()).get("/project/acme/nope").status_code == 404
 
 
 def test_picker_opens_project(client):
+    """Picker opens project."""
     response = client(CONFIG, gh()).get("/go?repo=acme/web")
     assert response.headers["Location"] == "/project/acme/web"
