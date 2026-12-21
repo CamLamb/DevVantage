@@ -75,6 +75,24 @@ def home() -> str:
     return render_template("home.html", rows=rows, totals=totals, errors=errors)
 
 
+@app.route("/project/<path:repo>")
+def project(repo: str) -> str:
+    config, results = checks()
+    if config is None:
+        return setup_page(results)
+    projects, _ = cfg.projects(app.config["GH"], config)
+    match = next((p for p in projects if p["repo"].lower() == repo.lower()), None)
+    if match is None:
+        abort(404)
+    page = data.project(app.config["GH"], match, config)
+    return render_template("project.html", page=page, projects=projects)
+
+
+@app.route("/go")
+def go() -> Response:
+    return redirect(f"/project/{request.args.get('repo', '')}")
+
+
 @app.route("/refresh")
 def refresh() -> Response:
     """Drop cached GitHub data and reload the page you were on."""
