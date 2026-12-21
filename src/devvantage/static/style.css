@@ -53,6 +53,10 @@ pre {
   color: #8d98a8;
   font-size: 13px;
   font-family: "JetBrains Mono", monospace;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .top .brand {
   color: #fff;
@@ -242,6 +246,11 @@ a.card {
   .alerts,
   .versions {
     min-width: 760px;
+  }
+}
+@media (max-width: 1020px) {
+  .home {
+    min-width: 980px;
   }
   .scroll {
     overflow-x: auto;

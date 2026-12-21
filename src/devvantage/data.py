@@ -9,7 +9,9 @@ from devvantage import deployments
 from devvantage.codeowners import codeowners
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
-from devvantage.links import links, pills
+from devvantage.links import links
+from devvantage.release import freshness
+from devvantage.scanning import scanning
 from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -53,6 +55,8 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "counts": None,
         "error": None,
         "versions_error": versions_error,
+        "release": freshness(gh, project["repo"]),
+        "scanning": scanning(gh, project["repo"]),
     }
     row["versions"] = {v["name"]: v for v in found}
     try:
@@ -92,18 +96,21 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """Everything the Project page shows. Each part fails on its own, with a reason."""
     repo = project["repo"]
     found, versions_error = safe_versions(gh, project, config)
+    card, pills = links(config["links"], project)
     page: Row = {
         "project": project,
         "versions": found,
         "versions_error": versions_error,
         "alerts": [],
         "alerts_error": None,
+        "scanning": scanning(gh, repo),
         "pulls": [],
         "pulls_error": None,
         "ci": None,
         "deployments": None,
-        "links": links(config["links"], project),
-        "pills": pills(config["pills"], project),
+        "release": freshness(gh, repo),
+        "links": card,
+        "pills": pills,
         "codeowners": None,
         "codeowners_error": None,
     }

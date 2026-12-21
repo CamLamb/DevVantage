@@ -61,11 +61,9 @@ groups:                                 # subheadings on the Home page, display 
 links:                                  # a Links card on each Project page
   Datadog:                              # group heading
     Service dashboard: "https://app.datadoghq.com/dashboard/lists?q={name}"
+    datadog: {url: "https://app.datadoghq.com/services/{name}", pill: true}   # a chip beside the title
   Docs:
     Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
-
-pills:                                  # chips beside the Project title, after the repo
-  datadog: "https://app.datadoghq.com/services/{name}"
 
 watch: [django, wagtail]                # packages to show on every row
 minimums:                               # anything older is flagged red
@@ -82,7 +80,7 @@ sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot al
 
 Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
 
-`pills:` works the same way but is flat (`label: url`). Each entry becomes a small chip beside the Project title, after the repo link, for the one or two links you want in view without scrolling.
+To show a link as a small chip beside the Project title (after the repo link) instead of in the Links card, write it as `{url: "...", pill: true}`. Use it for the one or two links you want in view without scrolling. A group with only pills doesn't appear in the card.
 
 `deployments: true` adds a Deployments table to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date and ref (linked to the commit). It is off unless you turn it on. Under a project, `environments:` maps an environment name (as GitHub spells it, e.g. `production`) to a web address, and that environment's name in the table becomes a link. Only `https://` and `http://` addresses are used.
 

@@ -22,6 +22,11 @@
                rel="noopener">
                 <span>Dependabot alerts</span><b>{{ page.alerts | length }}</b></a>
         {% endif %}
+        {% for kind, label, path in (("code", "Code scanning alerts", "code-scanning"), ("secrets", "Secret scanning alerts", "secret-scanning")) %}
+            {% set n = page.scanning[kind] %}
+            <a class="card {{ 'amber' if n is none }}"
+               href="{{ gh }}/security/{{ path }}"><span>{{ label }}</span><b>{{ "unavailable" if n is none else n }}</b></a>
+        {% endfor %}
         {% if page.ci and page.ci.run %}
             <a class="card {{ 'red' if page.ci.run.conclusion in ('failure', 'startup_failure', 'timed_out') }}"
                href="{{ page.ci.run.html_url }}"
@@ -33,6 +38,17 @@
                href="{{ gh }}/actions"
                target="_blank"
                rel="noopener"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
+        {% endif %}
+        {% set rel = page.release %}
+        {% if rel and rel.error %}
+            <a class="card amber"
+               href="{{ gh }}/releases"><span>Latest release</span><b>Unknown</b><small>{{ rel.error }}</small></a>
+        {% elif rel %}
+            <div class="card">
+                <span>Latest release <a href="{{ rel.url }}">{{ rel.tag }}</a></span><b>{{ rel.days }} days ago</b><small><a href="{{ rel.compare_url }}">{{ rel.ahead }} commit{{ "s" if rel.ahead != 1 }} since</a></small>
+            </div>
+        {% else %}
+            <a class="card" href="{{ gh }}/releases"><span>Latest release</span><b>–</b><small>No releases</small></a>
         {% endif %}
     </div>
     <div class="layout">

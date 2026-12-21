@@ -20,6 +20,9 @@
                         <th>H</th>
                         <th>M</th>
                         <th>L</th>
+                        <th>Code</th>
+                        <th>Secrets</th>
+                        <th>Release</th>
                         {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
                     </tr>
                 </thead>
@@ -37,7 +40,7 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                <td colspan="{{ columns | length }}"></td>
+                                <td colspan="{{ 3 + columns | length }}"></td>
                             </tr>
                         {% endif %}
                         {% for r in owned %}
@@ -50,6 +53,12 @@
                                 {% else %}
                                     {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
                                 {% endif %}
+                                {% for kind, path in (("code", "code-scanning"), ("secrets", "secret-scanning")) %}
+                                    {% set n = r.scanning[kind] %}
+                                    <td class="n"><a href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{% if n is none %}<span class="muted">unavailable</span>{% else %}{{ n }}{% endif %}</a></td>
+                                {% endfor %}
+                                {% set rel = r.release %}
+                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="muted" href="{{ rel.compare_url }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length }}"><span class="flag amber"
                                                                                title="{{ r.versions_error }}">Unknown</span></td>
