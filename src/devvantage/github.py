@@ -91,11 +91,13 @@ class GitHub:
         return data
 
     def read_file(self, repo: str, path: str) -> str | None:
-        """A file's text, or None if it doesn't exist."""
+        """Return a file's text, or None if it doesn't exist (also cached)."""
+        url = f"/repos/{repo}/contents/{urllib.parse.quote(path)}"
         try:
-            data = self.get(f"/repos/{repo}/contents/{urllib.parse.quote(path)}")
+            data = self.get(url)
         except GitHubError as e:
-            if e.status == 404:
-                return None
-            raise
+            if e.status != 404:
+                raise
+            data = {}
+            self._cache[API + url] = (time.monotonic(), data)
         return base64.b64decode(data["content"]).decode() if "content" in data else None

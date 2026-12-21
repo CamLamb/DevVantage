@@ -1,7 +1,10 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
+"""Tests for versions."""
+
 import pytest
 
 from conftest import FakeGitHub
-from devvantage.github import GitHubError
+from devvantage.github import GitHub, GitHubError
 from devvantage.versions import below, packages, python_version
 
 SBOM = {
@@ -17,6 +20,7 @@ CONFIG = "projects: [{repo: acme/web}, {repo: acme/bad}]\nwatch: [django, wagtai
 
 
 def gh():
+    """Gh."""
     return FakeGitHub(
         {
             "/repos/acme/web/dependency-graph/sbom": SBOM,
@@ -42,10 +46,12 @@ def gh():
     ],
 )
 def test_below(value, minimum, expected):
+    """Below."""
     assert below(value, minimum) is expected
 
 
 def test_requires_python_takes_the_lower_bound():
+    """Requires python takes the lower bound."""
     fake = FakeGitHub(
         files={"a/b": {"pyproject.toml": '[project]\nrequires-python = "<4,>=3.12"\n'}}
     )
@@ -53,10 +59,12 @@ def test_requires_python_takes_the_lower_bound():
 
 
 def test_sbom_keeps_exact_versions_only():
+    """Sbom keeps exact versions only."""
     assert packages(gh(), "acme/web") == {"django": "5.1.4"}
 
 
 def test_home_flags_versions(client):
+    """Home flags versions."""
     page = client(CONFIG, gh()).get("/").data.decode()
     assert '<span class="flag mono red">3.11.9</span>' in page
     assert '<span class="flag mono red">5.1.4</span>' in page
@@ -64,12 +72,14 @@ def test_home_flags_versions(client):
 
 
 def test_one_bad_repo_does_not_break_home(client):
+    """One bad repo does not break home."""
     response = client(CONFIG, gh()).get("/")
     assert response.status_code == 200
     assert "Couldn&#39;t read versions" in response.data.decode()
 
 
 def test_project_versions_without_dependency_graph(client):
+    """Project versions without dependency graph."""
     page = (
         client(
             CONFIG + "\nprojects: [{repo: acme/bad}]",
@@ -87,3 +97,34 @@ def test_project_versions_without_dependency_graph(client):
     )
     assert "Turn on the dependency graph" in page
     assert "GitHub dependency graph" in page
+
+
+def test_package_names_match_the_pep_503_way():
+    """Django_Extensions in the graph matches django-extensions in watch."""
+    fake = FakeGitHub(
+        {
+            "/repos/a/b/dependency-graph/sbom": {
+                "sbom": {
+                    "packages": [
+                        {"name": "pip:Django_Extensions", "versionInfo": "3.2.3"}
+                    ]
+                }
+            }
+        }
+    )
+    assert packages(fake, "a/b") == {"django-extensions": "3.2.3"}
+
+
+def test_missing_files_are_cached():
+    """A 404 for .python-version isn't fetched again on the next page load."""
+    calls = []
+
+    class Counting(GitHub):
+        def _fetch(self, url):
+            calls.append(url)
+            raise GitHubError(404, "Not Found")
+
+    fake = Counting("token")
+    assert fake.read_file("a/b", ".python-version") is None
+    assert fake.read_file("a/b", ".python-version") is None
+    assert len(calls) == 1

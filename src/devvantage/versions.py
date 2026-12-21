@@ -1,3 +1,4 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Which versions a repo runs, compared against the team's minimums.
 
 Python comes from .python-version or requires-python. Packages come from
@@ -15,7 +16,13 @@ Version = dict[str, Any]
 GRAPH = "GitHub dependency graph"
 
 
+def name_key(name: str) -> str:
+    """Normalise a package name the PEP 503 way: Django_Extensions -> django-extensions."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
 def parts(value: str) -> tuple[int, ...]:
+    """Turn "v3.12.4" into (3, 12, 4)."""
     m = re.match(r"v?(\d+(?:\.\d+)*)", value.strip())
     return tuple(int(n) for n in m.group(1).split(".")) if m else ()
 
@@ -27,6 +34,7 @@ def below(value: str, minimum: str) -> bool:
 
 
 def python_version(gh: GitHub, repo: str) -> tuple[str, str] | None:
+    """Find the Python version and the file it came from."""
     if text := gh.read_file(repo, ".python-version"):
         return text.split()[0], ".python-version"
     if text := gh.read_file(repo, "pyproject.toml"):
@@ -41,7 +49,7 @@ def packages(gh: GitHub, repo: str) -> dict[str, str]:
     sbom = gh.get(f"/repos/{repo}/dependency-graph/sbom")["sbom"]
     out: dict[str, str] = {}
     for p in sbom.get("packages", []):
-        name = p.get("name", "").split(":")[-1].lower()
+        name = name_key(p.get("name", "").split(":")[-1])
         value = p.get("versionInfo", "")
         if re.fullmatch(r"\d[\w.+-]*", value):  # skip ranges such as ">=1.0" and blanks
             out.setdefault(name, value)
@@ -55,6 +63,7 @@ def check(
     minimum: str | None,
     why_unknown: str = "",
 ) -> Version:
+    """Compare one version with its minimum."""
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
     elif minimum and below(value, minimum):
@@ -72,6 +81,7 @@ def check(
 
 
 def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Version]:
+    """Python plus each watched package, each compared with its minimum."""
     repo, minimums = project["repo"], config["minimums"]
     found = python_version(gh, repo)
     out = [
@@ -93,7 +103,7 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             "Turn on the dependency graph for this repo to see package versions",
         )
     out += [
-        check(n, pkgs.get(n.lower()), GRAPH, minimums.get(n), why)
+        check(n, pkgs.get(name_key(n)), GRAPH, minimums.get(n), why)
         for n in config["watch"]
     ]
     return out
