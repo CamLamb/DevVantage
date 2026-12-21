@@ -4,7 +4,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Inter,system
 a{color:var(--link)}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
 pre{background:var(--ink);color:#E6EBF2;padding:10px;border-radius:6px;overflow-x:auto}
 .top{display:flex;gap:24px;align-items:center;padding:8px 32px;background:var(--ink)}
-.top a{color:#C9D1DC;text-decoration:none}.top .brand{color:#fff;font-weight:700}.top nav{flex:1;display:flex;gap:16px}
+.top a{color:#C9D1DC;text-decoration:none}.top .brand{color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:-.03em}.brand b{color:#7AA7FF;font-weight:500}.top nav{flex:1;display:flex;gap:16px}
 main{max-width:1376px;margin:0 auto;padding:32px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #4A5668;border-radius:6px;text-decoration:none}
 .btn.primary{background:var(--link);color:#fff;border-color:var(--link)}
