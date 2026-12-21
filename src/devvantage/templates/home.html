@@ -9,19 +9,6 @@
         <div class="card {{ 'red' if below }}"><span>Below minimum or past EOL</span><b>{{ below }}</b></div>
     </div>
     {% if unchecked %}<p class="muted">{{ unchecked }} repo{{ "s" if unchecked != 1 }} not checked: Dependabot is off or not accessible.</p>{% endif %}
-    {% if team_links %}
-        <aside class="links team">
-            <h2>Links</h2>
-            <div class="groups">
-                {% for g in team_links %}
-                    <div>
-                        <h3>{{ g.group }}</h3>
-                        {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
-                    </div>
-                {% endfor %}
-            </div>
-        </aside>
-    {% endif %}
     {% for owner, sections in owners.items() %}
         <h2>{{ owner }}</h2>
         <div class="scroll">
@@ -93,4 +80,17 @@
     {% else %}
         <p class="muted">No repos found. Add a <code>discover</code> or <code>projects</code> entry to your config.</p>
     {% endfor %}
+    {% if team_links %}
+        <aside class="links team">
+            <h2>Links</h2>
+            <div class="groups">
+                {% for g in team_links %}
+                    <div>
+                        <h3>{{ g.group }}</h3>
+                        {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </aside>
+    {% endif %}
 {% endblock %}
