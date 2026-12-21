@@ -1,0 +1,11 @@
+# Which repos to show. Entries are combined.
+discover:
+  - org: your-org                  # every repo in the org
+  # - {org: your-org, team: platform}   # only the team's repos
+  # - {org: your-org, topics: [web]}    # only repos with one of these topics
+  # - {user: your-login}                # a user's public repos
+exclude: [old-prototype]           # repo names to leave out (archived repos and forks are left out already)
+
+# Repos to add, or details for discovered ones.
+projects:
+  - repo: your-org/web-portal

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}DevVantage{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">DevVantage</a>
+  <nav>{% block nav %}<a href="/">Home</a>{% endblock %}</nav>
+  <a class="btn" href="/refresh">Refresh</a>
+</header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>
