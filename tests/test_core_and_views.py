@@ -149,3 +149,21 @@ def test_projects_tab_opens_first_project(fake, tmp_path):
     body = app.page("/f/projects")[2]
     assert b'<h2>api</h2>' in body and b"project-picker" in body
     assert b'data-tab="projects"' in app.page("/projects")[2]
+
+
+def test_project_page_loads_shell_then_panels(fake, tmp_path):
+    path = tmp_path / "devvantage.yaml"
+    path.write_text("github: {org: acme}\ndiscover: true\nminimums: {python: '3.12'}\nsla_days: {critical: 7}\n")
+    gh = make_gh(fake)
+    app = App(ConfigLoader(path), gh, "test")
+    gh.calls.clear()
+    shell = app.page("/f/project/web")[2].decode()
+    assert not any("dependabot" in c or "pulls" in c or "contents" in c for c in gh.calls)
+    for part in ("status", "alerts", "versions", "pulls"):
+        assert f'hx-get="/f/project/web/{part}"' in shell
+    assert "Success" in app.page("/f/project/web/status")[2].decode()
+    assert "Over by 3 days" in app.page("/f/project/web/alerts")[2].decode()
+    assert "Below minimum" in app.page("/f/project/web/versions")[2].decode()
+    assert "Bump &lt;x&gt;" in app.page("/f/project/web/pulls")[2].decode()
+    assert "No access to Dependabot" in app.page("/f/project/api/alerts")[2].decode()
+    assert "Could not load pull requests" in app.page("/f/project/api/pulls")[2].decode()

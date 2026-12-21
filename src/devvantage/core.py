@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from devvantage import lockfiles
 from devvantage.config import Config, DiscoverRule
 from devvantage.github import GitHub, GitHubError
-from devvantage.models import (
+from devvantage.models import (  # noqa: F401  (ProjectReport is used by the server)
     SEVERITIES,
     Alert,
     CIRun,
@@ -174,8 +174,8 @@ def build_report(gh: GitHub, config: Config, project: Project, detail: bool = Fa
             report.default_branch = info.get("default_branch") or "main"
             report.pulls = fetch_pulls(gh, project)
             report.ci = fetch_ci(gh, project, report.default_branch)
-        except GitHubError:
-            pass
+        except GitHubError as e:
+            report.pulls_error = describe_error(e)
     return report
 
 

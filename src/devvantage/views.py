@@ -146,15 +146,48 @@ def _ago(days: int) -> str:
     return "today" if days == 0 else ("1 day" if days == 1 else f"{days} days")
 
 
-def project(config: Config, report: ProjectReport, projects: list[Project]) -> str:
-    p = report.project
+def _panel(url: str, label: str) -> str:
+    """A placeholder that HTMX swaps for the real panel once the shell is on screen."""
+    return (
+        f'<div class="panel" hx-get="{e(url)}" hx-trigger="load" hx-swap="outerHTML">'
+        f'<p class="muted loading">Loading {e(label)}…</p></div>'
+    )
+
+
+def project_shell(config: Config, p: Project, projects: list[Project]) -> str:
+    """The Project page with no GitHub calls: head and sidebar now, panels lazily."""
     gh_url = f"https://github.com/{p.repo}"
     pills = "".join(ext_link(env.url, env.name, "pill") for env in p.environments)
     chips = ext_link(gh_url, p.repo, "repo-chip")
     if p.deploy_repo:
         chips += ext_link(f"https://github.com/{p.deploy_repo}", p.deploy_repo, "repo-chip")
+    base = f"/f{_project_url(p.name)}"
+    side = [("GitHub", [(p.repo, gh_url)] + ([(p.deploy_repo, f"https://github.com/{p.deploy_repo}")] if p.deploy_repo else []))]
+    dd = [(k.replace("datadog_", "").replace("_", " ").capitalize(), fill_template(t, p))
+          for k, t in config.link_templates.items() if k.startswith("datadog")]
+    if dd:
+        side.append(("Datadog", dd))
+    if p.links:
+        side.append(("Docs", [(l.name, l.url) for l in p.links]))
+    sidebar = "".join(
+        f"<h3>{e(title)}</h3><ul>" + "".join(f"<li>{ext_link(u, n)}</li>" for n, u in items) + "</ul>"
+        for title, items in side
+    )
+    return (
+        f'<div class="detail-head">{picker(projects, p.name)}<div class="title"><h2>{e(p.name)}</h2>'
+        f'<div class="chips">{chips}</div></div><div class="pills">{pills}</div></div>'
+        f'{_panel(base + "/status", "status")}'
+        '<div class="detail"><div class="main-col">'
+        f"<section><h3>Dependabot alerts</h3>{_panel(base + '/alerts', 'alerts')}</section>"
+        f"<section><h3>Versions</h3>{_panel(base + '/versions', 'versions')}</section>"
+        f"<section><h3>Open pull requests</h3>{_panel(base + '/pulls', 'pull requests')}</section>"
+        f'</div><aside class="side">{sidebar}</aside></div>'
+    )
 
-    # Status cards
+
+def panel_status(report: ProjectReport) -> str:
+    p = report.project
+    gh_url = f"https://github.com/{p.repo}"
     if report.alerts_error:
         dep_card = _status_card("Dependabot alerts", "?", e(report.alerts_error), f"{gh_url}/security/dependabot", "warn")
     else:
@@ -173,84 +206,78 @@ def project(config: Config, report: ProjectReport, projects: list[Project]) -> s
         )
     else:
         ci_card = _status_card("Latest CI", "–", "No workflow runs found", f"{gh_url}/actions")
+    return f'<div class="statuses">{dep_card}{deploy_card}{ci_card}</div>'
 
-    # Alerts table
+
+def panel_alerts(report: ProjectReport) -> str:
+    p = report.project
     if report.alerts_error:
-        alerts = f'<p class="muted">{e(report.alerts_error)}</p>'
-    elif not report.alerts:
-        alerts = '<p class="muted">No open alerts.</p>'
-    else:
-        sev_chips = "".join(
-            f'<span class="sev {s}">{report.count(s)} {s}</span>' for s in SEVERITIES if report.count(s)
-        )
-        rows = "".join(
-            f'<tr><td><span class="sev {a.severity}">{e(a.severity)}</span></td>'
-            f"<td>{e(a.package)}<div class='muted small'>{e(a.ecosystem)}</div></td>"
-            f"<td>{ext_link(a.url, a.advisory or 'Advisory')}<div class='muted small'>{e(a.summary)}</div></td>"
-            f"<td>{e(p.short_repo)}</td><td class='num'>{a.days_open}</td>"
-            f"<td class='{'bad' if a.over_sla else 'muted'}'>"
-            f"{'Over by ' + str(a.days_open - a.sla_days) + ' days' if a.over_sla else (str(a.sla_days) + ' days' if a.sla_days else '–')}</td></tr>"
-            for a in report.alerts
-        )
-        alerts = (
-            f'<div class="sev-row">{sev_chips}</div><div class="scroll"><table class="stack"><thead><tr>'
-            "<th>Severity</th><th>Package</th><th>Advisory</th><th>Repo</th><th class='num'>Days open</th><th>SLA</th>"
-            f"</tr></thead><tbody>{rows}</tbody></table></div>"
-        )
-
-    # Versions table
-    if report.versions_error:
-        versions = f'<p class="muted">{e(report.versions_error)}</p>'
-    elif not report.versions:
-        versions = '<p class="muted">No versions found. Add packages under <code>watch.pypi</code> or set <code>lockfiles</code> for this project.</p>'
-    else:
-        labels = {"ok": "OK", "warn": "Check", "bad": "Below minimum", "unknown": "–"}
-        rows = "".join(
-            f"<tr><td>{e(v.version.name)}</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
-            f'<td><span class="chip {v.level}" title="{e(v.reason)}">{labels[v.level]}</span></td>'
-            f"<td class='muted'>{e(v.version.source)}</td></tr>"
-            for v in report.versions
-        )
-        versions = (
-            '<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Version</th><th>Minimum</th>'
-            f"<th>Status</th><th>Read from</th></tr></thead><tbody>{rows}</tbody></table></div>"
-        )
-
-    # Pull requests
-    if report.pulls is None:
-        pulls = '<p class="muted">Could not load pull requests.</p>'
-    elif not report.pulls:
-        pulls = '<p class="muted">No open pull requests.</p>'
-    else:
-        pulls = '<ul class="prs">' + "".join(
-            f"<li>{ext_link(pr.url, f'#{pr.number} {pr.title}')}"
-            f"<span class='muted small'>{e(pr.author)} · {_ago(pr.days_open)}{' · draft' if pr.draft else ''}</span></li>"
-            for pr in report.pulls
-        ) + "</ul>"
-
-    # Sidebar
-    side = [("GitHub", [(p.repo, gh_url)] + ([(p.deploy_repo, f"https://github.com/{p.deploy_repo}")] if p.deploy_repo else []))]
-    dd = [(k.replace("datadog_", "").replace("_", " ").capitalize(), fill_template(t, p))
-          for k, t in config.link_templates.items() if k.startswith("datadog")]
-    if dd:
-        side.append(("Datadog", dd))
-    if p.links:
-        side.append(("Docs", [(l.name, l.url) for l in p.links]))
-    sidebar = "".join(
-        f"<h3>{e(title)}</h3><ul>" + "".join(f"<li>{ext_link(u, n)}</li>" for n, u in items) + "</ul>"
-        for title, items in side
+        return f'<p class="muted">{e(report.alerts_error)}</p>'
+    if not report.alerts:
+        return '<p class="muted">No open alerts.</p>'
+    sev_chips = "".join(
+        f'<span class="sev {s}">{report.count(s)} {s}</span>' for s in SEVERITIES if report.count(s)
     )
-
+    rows = "".join(
+        f'<tr><td><span class="sev {a.severity}">{e(a.severity)}</span></td>'
+        f"<td>{e(a.package)}<div class='muted small'>{e(a.ecosystem)}</div></td>"
+        f"<td>{ext_link(a.url, a.advisory or 'Advisory')}<div class='muted small'>{e(a.summary)}</div></td>"
+        f"<td>{e(p.short_repo)}</td><td class='num'>{a.days_open}</td>"
+        f"<td class='{'bad' if a.over_sla else 'muted'}'>"
+        f"{'Over by ' + str(a.days_open - a.sla_days) + ' days' if a.over_sla else (str(a.sla_days) + ' days' if a.sla_days else '–')}</td></tr>"
+        for a in report.alerts
+    )
     return (
-        f'<div class="detail-head">{picker(projects, p.name)}<div class="title"><h2>{e(p.name)}</h2>'
-        f'<div class="chips">{chips}</div></div><div class="pills">{pills}</div></div>'
-        f'<div class="statuses">{dep_card}{deploy_card}{ci_card}</div>'
-        '<div class="detail"><div class="main-col">'
-        f"<section><h3>Dependabot alerts</h3>{alerts}</section>"
-        f"<section><h3>Versions</h3>{versions}</section>"
-        f"<section><h3>Open pull requests</h3>{pulls}</section>"
-        f'</div><aside class="side">{sidebar}</aside></div>'
+        f'<div class="sev-row">{sev_chips}</div><div class="scroll"><table class="stack"><thead><tr>'
+        "<th>Severity</th><th>Package</th><th>Advisory</th><th>Repo</th><th class='num'>Days open</th><th>SLA</th>"
+        f"</tr></thead><tbody>{rows}</tbody></table></div>"
     )
+
+
+def panel_versions(report: ProjectReport) -> str:
+    if report.versions_error:
+        return f'<p class="muted">{e(report.versions_error)}</p>'
+    if not report.versions:
+        return '<p class="muted">No versions found. Add packages under <code>watch.pypi</code> or set <code>lockfiles</code> for this project.</p>'
+    labels = {"ok": "OK", "warn": "Check", "bad": "Below minimum", "unknown": "–"}
+    rows = "".join(
+        f"<tr><td>{e(v.version.name)}</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
+        f'<td><span class="chip {v.level}" title="{e(v.reason)}">{labels[v.level]}</span></td>'
+        f"<td class='muted'>{e(v.version.source)}</td></tr>"
+        for v in report.versions
+    )
+    return (
+        '<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Version</th><th>Minimum</th>'
+        f"<th>Status</th><th>Read from</th></tr></thead><tbody>{rows}</tbody></table></div>"
+    )
+
+
+def panel_pulls(report: ProjectReport) -> str:
+    if report.pulls is None:
+        return f'<p class="muted">Could not load pull requests: {e(report.pulls_error or "unknown error")}</p>'
+    if not report.pulls:
+        return '<p class="muted">No open pull requests.</p>'
+    return '<ul class="prs">' + "".join(
+        f"<li>{ext_link(pr.url, f'#{pr.number} {pr.title}')}"
+        f"<span class='muted small'>{e(pr.author)} · {_ago(pr.days_open)}{' · draft' if pr.draft else ''}</span></li>"
+        for pr in report.pulls
+    ) + "</ul>"
+
+
+def project(config: Config, report: ProjectReport, projects: list[Project]) -> str:
+    """The whole Project page in one go, with every panel filled. Used by tests and exports."""
+    shell = project_shell(config, report.project, projects)
+    base = f"/f{_project_url(report.project.name)}"
+    for part, html in (
+        ("status", panel_status(report)),
+        ("alerts", panel_alerts(report)),
+        ("versions", panel_versions(report)),
+        ("pulls", panel_pulls(report)),
+    ):
+        start = shell.index(f'<div class="panel" hx-get="{e(base + "/" + part)}"')
+        stop = shell.index("</div>", start) + len("</div>")
+        shell = shell[:start] + html + shell[stop:]
+    return shell
 
 
 def not_found(name: str) -> str:

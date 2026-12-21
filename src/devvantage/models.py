@@ -108,6 +108,7 @@ class ProjectReport:
     versions: list[VersionStatus] = field(default_factory=list)
     versions_error: str | None = None
     pulls: list[PullRequest] | None = None
+    pulls_error: str | None = None
     ci: CIRun | None = None
     default_branch: str | None = None
 

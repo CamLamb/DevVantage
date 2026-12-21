@@ -80,13 +80,47 @@ class App:
             # The Projects tab opens on the first project; the picker switches between them.
             path = "/project/" + sorted(projects, key=lambda p: p.name.lower())[0].name
         if path.startswith("/project/"):
-            name = unquote(path.removeprefix("/project/"))
+            name, _, panel = path.removeprefix("/project/").partition("/")
+            name = unquote(name)
             project = next((p for p in projects if p.name == name), None)
             if project is None:
                 return views.not_found(name)
-            report = core.build_report(self.gh, config, project, detail=True)
-            return views.project(config, report, projects)
+            if not panel:
+                return views.project_shell(config, project, projects)
+            return self.panel(config, project, panel)
         return views.not_found(path)
+
+
+    def panel(self, config, project, panel: str) -> str:
+        """One lazily loaded part of the Project page. Each fetches only what it shows."""
+        report = core.ProjectReport(project=project)
+        if panel in ("status", "alerts"):
+            try:
+                report.alerts = core.fetch_alerts(self.gh, project, config.sla_days)
+            except GitHubError as err:
+                report.alerts_error = core.describe_error(err)
+        if panel == "status":
+            try:
+                branch = self.gh.json(f"/repos/{project.repo}").get("default_branch") or "main"
+                report.ci = core.fetch_ci(self.gh, project, branch)
+            except GitHubError:
+                pass
+            return views.panel_status(report)
+        if panel == "alerts":
+            return views.panel_alerts(report)
+        if panel == "versions":
+            try:
+                report.versions = core.fetch_versions(self.gh, project, config)
+            except GitHubError as err:
+                report.versions_error = core.describe_error(err)
+            return views.panel_versions(report)
+        if panel == "pulls":
+            try:
+                report.pulls = core.fetch_pulls(self.gh, project)
+            except GitHubError as err:
+                report.pulls_error = core.describe_error(err)
+            return views.panel_pulls(report)
+        return views.not_found(panel)
 
 
 def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
