@@ -76,6 +76,6 @@ def test_links_shown_on_home(client):
     config = 'projects: [{repo: acme/web}]\nlinks: {Docs: {Wiki: "https://d/{name}?a=1&b=<2>"}}'
     page = client(config, gh()).get("/").data.decode()
     assert '<th class="links-cell">Links</th>' in page
-    assert 'href="https://d/web?a=1&amp;b=&lt;2&gt;" title="Docs">Wiki' in page
+    assert 'href="https://d/web?a=1&amp;b=&lt;2&gt;">Wiki' in page
     page = client("projects: [{repo: acme/web}]", gh()).get("/").data.decode()
     assert '<th class="links-cell">Links</th>' not in page

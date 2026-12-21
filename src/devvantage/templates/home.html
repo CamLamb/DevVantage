@@ -23,8 +23,8 @@
                         <th>Code</th>
                         <th>Secrets</th>
                         <th>Release</th>
-                        {% if linked %}<th class="links-cell">Links</th>{% endif %}
                         {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
+                        {% if linked %}<th class="links-cell">Links</th>{% endif %}
                     </tr>
                 </thead>
                 {% for group, counts, owned in sections %}
@@ -63,13 +63,6 @@
                                 <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
                                                                                                                                                                                                                 href="{{ rel.compare_url }}"
                                                                                                                                                                                                                 title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
-                                {% if linked %}
-                                    <td class="links-cell">
-                                        {% for g in r.links %}
-                                            {% for l in g.links %}<a href="{{ l.url }}" title="{{ g.group }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
-                                        {% endfor %}
-                                    </td>
-                                {% endif %}
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length }}"><span class="flag amber"
                                                                                title="{{ r.versions_error }}">Unknown</span></td>
@@ -78,6 +71,13 @@
                                         {% set v = r.versions[c] %}
                                         <td title="{{ v.tip or v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono{{ ' range' if v.tip }}">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}{{ ' range' if v.tip }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
                                     {% endfor %}
+                                {% endif %}
+                                {% if linked %}
+                                    <td class="links-cell">
+                                        {% for g in r.links %}
+                                            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                                        {% endfor %}
+                                    </td>
                                 {% endif %}
                             </tr>
                         {% endfor %}
