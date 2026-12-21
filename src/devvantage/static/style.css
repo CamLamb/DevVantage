@@ -250,15 +250,6 @@ th small {
   color: var(--amber);
   font-weight: 600;
 }
-.picker {
-  display: flex;
-  gap: 8px;
-  align-items: end;
-}
-.picker select {
-  min-height: 44px;
-  font-size: 16px;
-}
 .prs {
   list-style: none;
   padding: 0;

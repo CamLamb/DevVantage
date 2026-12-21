@@ -63,9 +63,3 @@ def test_project_page_without_access(client):
 def test_unknown_project_is_404(client):
     """Unknown project is 404."""
     assert client(CONFIG, gh()).get("/project/acme/nope").status_code == 404
-
-
-def test_picker_opens_project(client):
-    """Picker opens project."""
-    response = client(CONFIG, gh()).get("/go?repo=acme/web")
-    assert response.headers["Location"] == "/project/acme/web"

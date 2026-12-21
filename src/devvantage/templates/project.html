@@ -3,16 +3,6 @@
 {% set gh = "https://github.com/" ~ p.repo %}
 {% block title %}{{ p.name }} · DevVantage{% endblock %}
 {% block main %}
-    <form action="/go" class="picker">
-        <label>
-            Project
-            <select name="repo">
-                {% for o in projects %}<option value="{{ o.repo }}"
-                                               {{ "selected" if o.repo == p.repo }}>{{ o.name }}</option>{% endfor %}
-            </select>
-        </label>
-        <button class="btn">Open</button>
-    </form>
     <h1>{{ p.name }}</h1>
     <p><a class="mono" href="{{ gh }}">{{ p.repo }}</a></p>
     <div class="cards">
