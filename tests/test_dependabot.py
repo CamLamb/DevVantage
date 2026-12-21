@@ -4,6 +4,7 @@
 from datetime import UTC, datetime, timedelta
 
 from conftest import FakeGitHub
+
 from devvantage.data import alerts
 from devvantage.github import GitHubError
 
