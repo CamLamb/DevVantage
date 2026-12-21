@@ -77,6 +77,24 @@ def test_ci_status_is_readable_and_cards_open_in_new_tab(client):
     assert page.count("noopener") >= 2
 
 
+def test_empty_sections(client):
+    """No alerts shows a tick, and no pull requests hides that section."""
+    routes = gh().routes
+    routes["/repos/acme/web/dependabot/alerts"] = []
+    routes["/repos/acme/web/pulls"] = []
+    page = client(CONFIG, FakeGitHub(routes)).get("/project/acme/web").data.decode()
+    assert "✓ No open alerts" in page
+    assert "<table" not in page.split("Versions")[0]
+    assert "Open pull requests" not in page
+
+
+def test_pull_requests_are_collapsed(client):
+    """Pull requests are listed in a collapsed details element."""
+    page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
+    assert "<details>" in page
+    assert "<details open" not in page
+
+
 def test_codeowners(client):
     """Owners are listed with links to users and teams, and the file is linked."""
     files = {
@@ -95,6 +113,6 @@ def test_codeowners(client):
 
 
 def test_no_codeowners(client):
-    """A repo without the file says so."""
+    """A repo without the file hides the section."""
     page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
-    assert "No CODEOWNERS file." in page
+    assert "Code owners" not in page
