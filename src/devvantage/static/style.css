@@ -204,6 +204,17 @@ table.home {
   color: var(--amber);
   border-color: #fcd34d;
 }
+a.flag,
+a.muted {
+  text-decoration: none;
+}
+a.flag:hover,
+a.muted:hover {
+  text-decoration: underline;
+}
+a.muted {
+  color: var(--mute);
+}
 .flag.green {
   background: #dcfce7;
   color: var(--ok);
