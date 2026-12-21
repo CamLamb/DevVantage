@@ -78,3 +78,14 @@ def test_copy_feeds_the_image_to_the_tool(monkeypatch, tmp_path):
     )
     export.copy_to_clipboard(path)
     assert calls == [(["wl-copy"], b"png")]
+
+
+def test_copy_failure_says_the_file_was_saved(monkeypatch, tmp_path):
+    """Copy failure says the file was saved."""
+    path = tmp_path / "out.png"
+    path.write_bytes(b"png")
+    monkeypatch.setattr(
+        export, "copy_command", lambda _path: ["no-such-clipboard-tool"]
+    )
+    with pytest.raises(SystemExit, match="Saved .*out.png, but couldn't copy"):
+        export.copy_to_clipboard(path)

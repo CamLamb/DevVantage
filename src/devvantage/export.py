@@ -51,10 +51,14 @@ def copy_to_clipboard(path: Path) -> None:
     """Copy the PNG at `path` to the clipboard."""
     command = copy_command(path.resolve())
     env = {**os.environ, "DEVVANTAGE_PNG": str(path.resolve())}
-    with path.open("rb") as image:
-        # Only the Linux tools read the image from stdin; the others read the path.
-        stdin = image if command[0] in ("wl-copy", "xclip") else None
-        subprocess.run(command, stdin=stdin, env=env, check=True)
+    # Linux tools read the image from stdin; the macOS and Windows ones ignore it.
+    try:
+        with path.open("rb") as image:
+            subprocess.run(command, stdin=image, env=env, check=True)
+    except (subprocess.CalledProcessError, OSError) as e:
+        raise SystemExit(
+            f"Saved {path}, but couldn't copy it to the clipboard: {e}"
+        ) from None
 
 
 def export_png(app: Flask, path: Path, copy: bool = False) -> None:
