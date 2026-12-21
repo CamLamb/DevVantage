@@ -85,3 +85,21 @@ def test_team_links_reject_placeholders():
     """Home links have no repo to fill in, so a placeholder is a config error."""
     with pytest.raises(ConfigError, match="Wiki"):
         team_links({"Docs": {"Wiki": "https://w/{name}"}})
+
+
+def test_many_team_links_start_collapsed(client):
+    """A long list starts closed, with a count, so it doesn't push the page down."""
+    few = 'team_links: {T: {A: "https://a", B: "https://b"}}'
+    many = (
+        "team_links: {T: {"
+        + ", ".join(f'L{i}: "https://x/{i}"' for i in range(9))
+        + "}}"
+    )
+    page = client(f"projects: [{{repo: acme/web}}]\n{few}", gh()).get("/").data.decode()
+    assert "<details open>" in page
+    assert "(2)" in page
+    page = (
+        client(f"projects: [{{repo: acme/web}}]\n{many}", gh()).get("/").data.decode()
+    )
+    assert "<details>" in page
+    assert "(9)" in page

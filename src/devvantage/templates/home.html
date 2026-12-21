@@ -81,16 +81,23 @@
         <p class="muted">No repos found. Add a <code>discover</code> or <code>projects</code> entry to your config.</p>
     {% endfor %}
     {% if team_links %}
+        {% set n = team_links | map(attribute="links") | map("length") | sum %}
         <aside class="links team">
-            <h2>Links</h2>
-            <div class="groups">
-                {% for g in team_links %}
-                    <div>
-                        <h3>{{ g.group }}</h3>
-                        {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
-                    </div>
-                {% endfor %}
-            </div>
+            <details{{ " open" if n <= 8 }}>
+                <summary>
+                    <h2 class="inline">
+                        Links<span class="muted"> ({{ n }})</span>
+                    </h2>
+                </summary>
+                <div class="groups">
+                    {% for g in team_links %}
+                        <div>
+                            <h3>{{ g.group }}</h3>
+                            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </details>
         </aside>
     {% endif %}
 {% endblock %}
