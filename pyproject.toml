@@ -2,10 +2,11 @@
 name = "devvantage"
 version = "0.1.0"
 description = "A local, read-only dashboard of your team's GitHub repos: Dependabot alerts, versions against minimums, open PRs and CI."
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["PyYAML>=6.0"]
+dependencies = ["Flask>=3.1", "PyYAML>=6.0"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Web Environment",
@@ -16,6 +17,13 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/CamLamb/DevVantage"
+
+[project.scripts]
+devvantage = "devvantage.app:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 
 [dependency-groups]
@@ -28,6 +36,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 
 [tool.ty.environment]
 python-version = "3.11"

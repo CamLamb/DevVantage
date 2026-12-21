@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Team overview</h1>
+{% for e in errors %}<p class="notice">{{ e }}</p>{% endfor %}
+<table>
+  <thead><tr><th>Project</th></tr></thead>
+  <tbody>
+  {% for p in projects %}
+    <tr><td>{{ p.name }} <span class="muted">{{ p.repo }}</span></td></tr>
+  {% else %}
+    <tr><td class="muted">No repos found. Add a <code>discover</code> or <code>projects</code> entry to your config.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

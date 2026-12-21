@@ -1,0 +1,71 @@
+"""Reading devvantage.yaml and finding the repos it describes."""
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from devvantage.github import GitHub, GitHubError
+
+Project = dict[str, Any]
+SECTIONS: dict[str, type] = {"discover": list, "projects": list, "exclude": list}
+
+
+class ConfigError(Exception):
+    pass
+
+
+def load(path: str) -> dict[str, Any]:
+    """The config as a dict, re-read on every call so edits show on refresh."""
+    try:
+        data = yaml.safe_load(Path(path).read_text()) or {}
+    except FileNotFoundError:
+        raise ConfigError(f"No config file at {path}") from None
+    except yaml.YAMLError as e:
+        raise ConfigError(f"{path} is not valid YAML: {e}") from None
+    if not isinstance(data, dict):
+        raise ConfigError(f"{path} should be a mapping")
+    for key, kind in SECTIONS.items():
+        data.setdefault(key, kind())
+        if not isinstance(data[key], kind):
+            raise ConfigError(f"`{key}` should be a {kind.__name__}")
+    return data
+
+
+def _rule_path(rule: dict[str, str]) -> str:
+    if "user" in rule:
+        return f"/users/{rule['user']}/repos"
+    if "team" in rule:
+        return f"/orgs/{rule['org']}/teams/{rule['team']}/repos"
+    return f"/orgs/{rule['org']}/repos"
+
+
+def projects(gh: GitHub, config: dict[str, Any]) -> tuple[list[Project], list[str]]:
+    """Every repo to show: those `discover` finds, plus any in `projects`.
+
+    Returns (projects, errors). Each project has at least a name and a repo.
+    """
+    found: dict[str, Project] = {}
+    errors: list[str] = []
+    for rule in config["discover"]:
+        if not isinstance(rule, dict) or not ({"org", "user"} & rule.keys()):
+            raise ConfigError(
+                "Each `discover` entry needs an org (and optional team) or a user"
+            )
+        try:
+            repos = gh.get(_rule_path(rule))
+        except GitHubError as e:
+            errors.append(f"Couldn't list repos for {rule}: {e}")
+            continue
+        topics = set(rule.get("topics", []))
+        for r in repos:
+            skip = r.get("archived") or r.get("fork") or r["name"] in config["exclude"]
+            if not skip and (not topics or topics & set(r.get("topics", []))):
+                found[r["full_name"].lower()] = {"repo": r["full_name"]}
+    for p in config["projects"]:
+        if not isinstance(p, dict) or "/" not in str(p.get("repo", "")):
+            raise ConfigError("Each `projects` entry needs `repo: owner/name`")
+        found[p["repo"].lower()] = {**found.get(p["repo"].lower(), {}), **p}
+    for p in found.values():
+        p.setdefault("name", p["repo"].split("/")[1])
+    return sorted(found.values(), key=lambda p: p["name"].lower()), errors
