@@ -103,4 +103,32 @@
         {% if not page.pulls_error %}<li class="muted">No open pull requests.</li>{% endif %}
     {% endfor %}
 </ul>
+<h2>Code owners{% if page.codeowners %} <a class="small"
+                                           href="{{ gh }}/blob/HEAD/{{ page.codeowners.path }}">{{ page.codeowners.path }} ↗</a>{% endif %}</h2>
+{% if page.codeowners_error %}<p class="notice">Couldn't read CODEOWNERS: {{ page.codeowners_error }}</p>
+{% elif not page.codeowners %}<p class="muted">No CODEOWNERS file.</p>
+{% else %}
+<div class="scroll">
+    <table>
+        <thead>
+            <tr>
+                <th style="width:30%">Pattern</th>
+                <th>Owners</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in page.codeowners.rules %}
+                <tr>
+                    <td class="mono">{{ r.pattern }}</td>
+                    <td>{% for o in r.owners %}{% set url = o | owner_url %}{% if url %}<a href="{{ url }}">{{ o }}</a>{% else %}{{ o }}{% endif %}{{ " " }}{% endfor %}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2" class="muted">The file lists no owners.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
 {% endblock %}
