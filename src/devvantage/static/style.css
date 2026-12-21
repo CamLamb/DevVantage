@@ -287,3 +287,44 @@ tr.group th {
   text-align: left;
   padding: 16px 16px 6px;
 }
+.links {
+  float: right;
+  width: 300px;
+  margin: 0 0 16px 24px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.links h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.links h3 {
+  margin: 12px 0 4px;
+  padding: 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.links h2 + h3 {
+  margin-top: 0;
+}
+.links a {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.links a:hover {
+  background: #f1f3f6;
+}
+@media (max-width: 900px) {
+  .links {
+    float: none;
+    width: auto;
+    margin: 0 0 16px;
+  }
+}

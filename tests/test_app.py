@@ -140,3 +140,17 @@ def test_header_shows_version(client):
     """Every page's header shows the running version."""
     page = client("projects: [{repo: acme/web}]", FakeGitHub()).get("/").text
     assert f"v{version('devvantage')}" in page
+
+
+def test_group_names_matching_no_repo_are_reported(client):
+    """A group entry that matches no repo shows a notice instead of failing silently."""
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web, acme/nope]}"
+    page = client(yaml, FakeGitHub(ORG)).get("/").data.decode()
+    assert "Group Core: no repo called acme/nope" in page
+    assert "no repo called web" not in page
+
+
+def test_group_must_be_a_list(client):
+    """A group written as a string is a config error, not silently split into letters."""
+    page = client("groups: {Core: 'web, api'}", FakeGitHub(ORG)).get("/").data
+    assert b"<code>Core</code> should be a list" in page

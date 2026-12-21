@@ -11,12 +11,16 @@ from werkzeug.wrappers import Response
 
 from devvantage import config as cfg
 from devvantage import data
+from devvantage.codeowners import owner_url
 from devvantage.github import GitHub, GitHubError, find_token
 
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
 app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
+
+
+app.add_template_filter(owner_url)
 
 
 @app.template_filter("code")
@@ -103,6 +107,13 @@ def home() -> str:
     owners: dict[str, list] = {}
     for r in rows:
         owners.setdefault(r["project"]["owner"], []).append(r)
+    known = {str(r["project"][k]).lower() for r in rows for k in ("name", "repo")}
+    errors += [
+        f"Group {name}: no repo called {repo}"
+        for name, repos in config["groups"].items()
+        for repo in repos
+        if str(repo).lower() not in known
+    ]
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
