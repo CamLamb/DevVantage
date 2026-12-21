@@ -57,6 +57,26 @@ def test_requires_python_takes_the_lower_bound():
     assert python_version(fake, "a/b") == ("3.12", "pyproject.toml requires-python")
 
 
+def test_python_source_order():
+    """pyproject.toml wins, then .python-version, then .tool-versions."""
+    pyproject = '[project]\nrequires-python = ">=3.12"\n'
+    pin = "3.11.9\n"
+    tools = "nodejs 20.1.0\npython 3.10.4\n"
+
+    def found(**files):
+        return python_version(FakeGitHub(files={"a/b": files}), "a/b")
+
+    assert found(**{"pyproject.toml": pyproject, ".python-version": pin}) == (
+        "3.12",
+        "pyproject.toml requires-python",
+    )
+    assert found(**{".python-version": pin, ".tool-versions": tools}) == (
+        "3.11.9",
+        ".python-version",
+    )
+    assert found(**{".tool-versions": tools}) == ("3.10.4", ".tool-versions")
+
+
 def test_sbom_keeps_exact_versions_only():
     """Sbom keeps exact versions only."""
     assert packages(gh(), "acme/web") == {"django": "5.1.4"}

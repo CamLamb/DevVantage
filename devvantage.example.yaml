@@ -10,8 +10,8 @@ exclude: [old-prototype]           # repo names to leave out (archived repos and
 projects:
   - repo: your-org/web-portal
 
-# Versions to show on every row. Python comes from .python-version or
-# requires-python; packages come from GitHub's dependency graph.
+# Versions to show on every row. Python comes from pyproject.toml
+# (requires-python), else .python-version, else .tool-versions; packages come from GitHub's dependency graph.
 watch: [django, wagtail]
 minimums:            # anything older is flagged red
   python: "3.12"
