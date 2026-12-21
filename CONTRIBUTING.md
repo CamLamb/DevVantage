@@ -23,7 +23,7 @@ CI runs the same checks and blocks the PR if any fail.
 - No blanket `# noqa` or `# type: ignore`. Name the rule and give a reason:
   `# noqa: S310 - HTTPS checked above`.
 - Tests use `FakeGitHub` from `tests/conftest.py`, never the real API.
-- DevVantage is read-only and local: GET-only HTTPS calls to GitHub, never log
+- DevVantage is read-only and local: GET-only HTTPS calls to GitHub and endoflife.date only, never log
   or store the token, escape all HTML.
 
 ## Pull requests
