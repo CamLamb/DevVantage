@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Tests for project."""
 
 from conftest import FakeGitHub
