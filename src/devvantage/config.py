@@ -8,7 +8,13 @@ import yaml
 from devvantage.github import GitHub, GitHubError
 
 Project = dict[str, Any]
-SECTIONS: dict[str, type] = {"discover": list, "projects": list, "exclude": list}
+SECTIONS: dict[str, type] = {
+    "discover": list,
+    "projects": list,
+    "exclude": list,
+    "watch": list,
+    "minimums": dict,
+}
 
 
 class ConfigError(Exception):
