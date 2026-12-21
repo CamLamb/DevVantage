@@ -208,6 +208,27 @@ table.home {
   color: var(--amber);
   border-color: #fcd34d;
 }
+a.flag,
+a.muted {
+  text-decoration: none;
+}
+a.flag:hover,
+a.muted:hover {
+  text-decoration: underline;
+}
+a.muted {
+  color: var(--mute);
+}
+.flag.green {
+  background: #dcfce7;
+  color: var(--ok);
+  border-color: #86efac;
+}
+.flag.orange {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
 .flag.red {
   background: var(--red-bg);
   color: var(--red);
@@ -286,9 +307,6 @@ summary {
 }
 h2.inline {
   display: inline;
-}
-.right {
-  float: right;
 }
 p.ok {
   color: var(--ok);
