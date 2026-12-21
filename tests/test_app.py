@@ -154,3 +154,17 @@ def test_group_must_be_a_list(client):
     """A group written as a string is a config error, not silently split into letters."""
     page = client("groups: {Core: 'web, api'}", FakeGitHub(ORG)).get("/").data
     assert b"<code>Core</code> should be a list" in page
+
+
+def test_group_row_sums_counts_and_skips_unchecked_repos(client):
+    """A group row adds up its repos' alerts; repos that couldn't be checked add nothing."""
+    alerts = [
+        {
+            "security_advisory": {"severity": "high"},
+            "created_at": "2026-12-01T00:00:00+00:00",
+        }
+    ] * 3
+    routes = {**ORG, "/repos/acme/web/dependabot/alerts": alerts}
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web, api]}"
+    page = client(yaml, FakeGitHub(routes)).get("/").data.decode()
+    assert '<span class="sev high">3</span>' in page.split("acme/web")[0]
