@@ -194,7 +194,7 @@
                                 {% if d.date %}
                                     <b>{{ d.date }}</b>
                                     <span class="muted small">{{ d.ago }}</span>
-                                    <a class="mono ref" href="{{ d.url }}">{{ d.ref }}</a>
+                                    <a class="mono ref" href="{{ d.url }}" title="{{ d.ref }}">{{ d.ref }}</a>
                                 {% else %}
                                     <span class="muted">No deployments</span>
                                 {% endif %}
