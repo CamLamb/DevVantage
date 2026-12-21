@@ -63,10 +63,7 @@ See [`devvantage.example.yaml`](devvantage.example.yaml) for every option.
 | Open PRs, latest CI | The pulls and Actions runs APIs |
 | End-of-life dates for Python, Django and Wagtail | `https://endoflife.date/api/v1/products/<product>`, cached for a day (`eol: false` in the config turns it off) |
 
-A version is red when it is below your team minimum or past end of life, and amber when end of life is within 90 days. A release that only gets security fixes, or is behind the latest patch, gets a quiet note on its Project page. The strictest rule wins, and the tooltip says which rule applied.
-
-
-To flag security-fixes-only releases amber instead, set `security_only: amber`.
+A version is red when it is below your team minimum or past end of life, and amber when end of life is within 90 days. A release that only gets security fixes, or is behind the latest patch, gets a quiet note on its Project page. The strictest rule wins, and the tooltip says which rule applied. To flag security-fixes-only releases amber instead, set `security_only: amber`.
 
 GitHub responses are cached in memory for 5 minutes, endoflife.date for a day. **Refresh** fetches fresh data.
 
