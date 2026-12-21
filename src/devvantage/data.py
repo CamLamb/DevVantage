@@ -9,6 +9,7 @@ from devvantage.codeowners import codeowners
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
 from devvantage.links import links, pills
+from devvantage.scanning import scanning
 from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -52,6 +53,7 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "counts": None,
         "error": None,
         "versions_error": versions_error,
+        "scanning": scanning(gh, project["repo"]),
     }
     row["versions"] = {v["name"]: v for v in found}
     try:
@@ -97,6 +99,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "versions_error": versions_error,
         "alerts": [],
         "alerts_error": None,
+        "scanning": scanning(gh, repo),
         "pulls": [],
         "pulls_error": None,
         "ci": None,

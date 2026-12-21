@@ -240,7 +240,8 @@ a.card {
     grid-column: 1/-1;
   }
   .alerts,
-  .versions {
+  .versions,
+  .home {
     min-width: 760px;
   }
   .scroll {
