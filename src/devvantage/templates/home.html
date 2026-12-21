@@ -8,7 +8,7 @@
 {% endfor %}
   <div class="card {{ 'red' if below }}"><span>Below minimum or past EOL</span><b>{{ below }}</b></div>
 </div>
-{% if unchecked %}<p class="muted">{{ unchecked }} repo{{ "s" if unchecked != 1 }} not checked: no Dependabot access.</p>{% endif %}
+{% if unchecked %}<p class="muted">{{ unchecked }} repo{{ "s" if unchecked != 1 }} not checked: Dependabot is off or not accessible.</p>{% endif %}
 {% for owner, owned in owners.items() %}
 <h2>{{ owner }}</h2>
 <div class="scroll"><table>
@@ -19,7 +19,7 @@
     <tr>
       <td><a href="/project/{{ r.project.repo }}">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
       {% if r.error %}
-      <td colspan="4"><a class="flag amber" href="/project/{{ r.project.repo }}" title="{{ r.error }}">No access</a></td>
+      <td colspan="4"><a class="flag amber" href="/project/{{ r.project.repo }}" title="{{ r.error }}">{{ "Dependabot off" if r.off else "No access" }}</a></td>
       {% else %}
       {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
       {% endif %}

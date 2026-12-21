@@ -158,3 +158,12 @@ def test_missing_files_are_cached():
     assert fake.read_file("a/b", ".python-version") is None
     assert fake.read_file("a/b", ".python-version") is None
     assert len(calls) == 1
+
+
+def test_no_python_version_shows_a_dash(client):
+    """No python file means a dash, not an amber unknown."""
+    page = (
+        client("projects: [{repo: acme/bare}]", FakeGitHub({})).get("/").data.decode()
+    )
+    assert "unknown" not in page.split("<tbody>")[1]
+    assert '<span class="muted">–</span>' in page
