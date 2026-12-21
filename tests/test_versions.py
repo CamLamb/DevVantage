@@ -239,3 +239,16 @@ def test_lockfile_fills_in_ranges_and_blanks(lockname):
         "GitHub dependency graph",
     )
     assert found["requests"]["level"] == "none"  # not in the lockfile either
+
+
+def test_malformed_lockfile_keeps_graph_versions():
+    """A broken lockfile is ignored; the graph's versions still show."""
+    fake = gh()
+    fake.routes.update(
+        FakeGitHub(files={"acme/web": {"uv.lock": "not [valid"}}).routes
+        | {"/repos/acme/web/contents/": [{"name": "uv.lock"}]}
+    )
+    config = {"watch": ["django", "wagtail"], "minimums": {}}
+    found = {v["name"]: v for v in versions(fake, {"repo": "acme/web"}, config)}
+    assert found["django"]["value"] == "5.1.4"
+    assert found["wagtail"]["source"] == "GitHub dependency graph"

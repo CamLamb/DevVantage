@@ -109,10 +109,16 @@ def packages(gh: GitHub, repo: str) -> dict[str, str | None]:
 def lockfile(gh: GitHub, repo: str) -> tuple[dict[str, str], str]:
     """Exact versions from the repo's uv.lock or poetry.lock, and which file they came from."""
     for path in ("uv.lock", "poetry.lock"):
-        if text := gh.read_file(repo, path):
-            found = tomllib.loads(text).get("package", [])
+        try:
+            text = gh.read_file(repo, path)
+            found = tomllib.loads(text).get("package", []) if text else []
+        except (GitHubError, tomllib.TOMLDecodeError):
+            return {}, ""  # unreadable lockfile: keep what the graph says
+        if text:
             return {
-                name_key(p["name"]): p["version"] for p in found if "version" in p
+                name_key(p["name"]): p["version"]
+                for p in found
+                if "name" in p and "version" in p
             }, path
     return {}, ""
 
@@ -182,7 +188,10 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             None,
             f"Turn on the dependency graph for this repo to see package versions ({e.message})",
         )
-    locked, lock_name = lockfile(gh, repo)
+    inexact = any(
+        not ((pkgs or {}).get(name_key(n)) or "")[:1].isdigit() for n in config["watch"]
+    )
+    locked, lock_name = lockfile(gh, repo) if inexact else ({}, "")
     for n in config["watch"]:
         value, source = (pkgs or {}).get(name_key(n)), GRAPH
         if not (value or "")[:1].isdigit() and name_key(n) in locked:
