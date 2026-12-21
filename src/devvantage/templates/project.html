@@ -94,10 +94,15 @@
 {% endif %}
 {% if page.pulls or page.pulls_error %}
     <details>
-        <summary>Open pull requests{{ " (" ~ page.pulls | length ~ ")" if page.pulls }}</summary>
-        <p>
-            <a class="small" href="{{ gh }}/pulls" target="_blank" rel="noopener">All PRs ↗</a>
-        </p>
+        <summary>
+            <h2 class="inline">
+                Open pull requests{% if page.pulls %}<span class="muted"> ({{ page.pulls | length }})</span>{% endif %}
+            </h2>
+            <a class="small right"
+               href="{{ gh }}/pulls"
+               target="_blank"
+               rel="noopener">All PRs ↗</a>
+        </summary>
         {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
         <ul class="prs">
             {% for pr in page.pulls %}
