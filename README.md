@@ -51,6 +51,8 @@ exclude: [old-prototype]                # repo names to leave out
 
 projects:                               # repos to add by hand
   - repo: other-org/web-portal
+    environments:                       # with `deployments: true`, links the environment name
+      production: https://portal.your-org.com
 
 groups:                                 # subheadings on the Home page, display only
   Platform: [web-portal, api]           # short names, or owner/name
@@ -73,12 +75,16 @@ minimums:                               # anything older is flagged red
 # eol: false                              # turn endoflife.date off
 # security_only: amber                    # also flag releases that only get security fixes
 
+# deployments: true                       # latest deployment per environment on each Project page
+
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot alert may stay open
 ```
 
 Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
 
 `pills:` works the same way but is flat (`label: url`). Each entry becomes a small chip beside the Project title, after the repo link, for the one or two links you want in view without scrolling.
+
+`deployments: true` adds a Deployments table to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date and ref (linked to the commit). It is off unless you turn it on. Under a project, `environments:` maps an environment name (as GitHub spells it, e.g. `production`) to a web address, and that environment's name in the table becomes a link. Only `https://` and `http://` addresses are used.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
