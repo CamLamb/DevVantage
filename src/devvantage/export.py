@@ -12,7 +12,8 @@ from flask import Flask
 from werkzeug.serving import make_server
 
 WIDTH = 1440
-INSTALL = "uv tool install 'devvantage[png]' && uvx playwright install chromium"
+CHROMIUM = "uv tool run --from 'devvantage[png]' playwright install chromium"
+INSTALL = f"uv tool install 'devvantage[png]' && {CHROMIUM}"
 
 
 def copy_command(path: Path) -> list[str]:
@@ -95,7 +96,7 @@ def render(app: Flask, path: Path) -> None:
     except Error as e:
         raise SystemExit(
             f"PNG export failed: {e.message.splitlines()[0]}\n"
-            f"If Chromium isn't installed, run: uvx playwright install chromium"
+            f"If Chromium isn't installed, run: {CHROMIUM}"
         ) from None
     finally:
         server.shutdown()
