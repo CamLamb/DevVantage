@@ -18,9 +18,9 @@ _lock = threading.Lock()
 
 
 def _fetch(product: str) -> list[dict[str, Any]]:
-    url = f"{API}/{product}"  # a fixed https URL
-    req = urllib.request.Request(url, headers={"User-Agent": "devvantage"})  # noqa: S310
-    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310
+    url = f"{API}/{product}"
+    req = urllib.request.Request(url, headers={"User-Agent": "devvantage"})  # noqa: S310 - fixed https endoflife.date URL
+    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310 - fixed https endoflife.date URL
         return json.loads(resp.read())["result"]["releases"]
 
 
