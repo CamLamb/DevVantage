@@ -37,7 +37,7 @@ The config is `~/.devvantage/devvantage.yaml`. To use another folder, or to keep
 uv tool run devvantage --config-dir ~/work-config
 ```
 
-[`devvantage.example.yaml`](devvantage.example.yaml) is a complete starting point. Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need:
+[`devvantage.example.yaml`](devvantage.example.yaml) is a complete starting point. Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
 
 ```yaml
 # Which repos to show. Rules are combined. Archived repos and forks are left out.
@@ -61,8 +61,8 @@ minimums:                               # anything older is flagged red
   python: "3.12"
   django: "5.2"
 
-eol: false                              # turn endoflife.date off
-security_only: amber                    # also flag releases that only get security fixes
+# eol: false                              # turn endoflife.date off
+# security_only: amber                    # also flag releases that only get security fixes
 
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot alert may stay open
 ```
