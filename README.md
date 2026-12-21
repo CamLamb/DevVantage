@@ -88,6 +88,17 @@ Under a project, `environments:` maps an environment name to its web address (e.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
+## Export as PNG
+
+Save the Home page as an image. It needs the optional `png` extra and a browser for Playwright to drive:
+
+```sh
+uv tool install 'devvantage[png]' && uvx playwright install chromium
+devvantage export home.png
+```
+
+It writes that one file and publishes nothing.
+
 ## Development
 
 To work on DevVantage itself, clone the repo and use `uv run devvantage` instead. See [CONTRIBUTING.md](CONTRIBUTING.md).
