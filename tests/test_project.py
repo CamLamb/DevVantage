@@ -1,0 +1,63 @@
+from conftest import FakeGitHub
+from devvantage.github import GitHubError
+from test_dependabot import alert
+
+CONFIG = "projects: [{repo: acme/web}, {repo: acme/locked}]\nsla_days: {high: 30}"
+
+
+def gh():
+    return FakeGitHub(
+        {
+            "/repos/acme/web": {"default_branch": "main"},
+            "/repos/acme/web/dependabot/alerts": [
+                {
+                    **alert("high", 40),
+                    "dependency": {"package": {"name": "django"}},
+                    "html_url": "https://x",
+                },
+            ],
+            "/repos/acme/web/pulls": [
+                {
+                    "number": 7,
+                    "title": "Bump <x>",
+                    "user": {"login": "bot"},
+                    "html_url": "https://x",
+                    "draft": False,
+                }
+            ],
+            "/repos/acme/web/actions/runs": {
+                "workflow_runs": [
+                    {
+                        "name": "CI",
+                        "conclusion": "success",
+                        "status": "completed",
+                        "html_url": "https://x",
+                    }
+                ]
+            },
+            "/repos/acme/locked/dependabot/alerts": GitHubError(403, "Forbidden"),
+        }
+    )
+
+
+def test_project_page(client):
+    page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
+    assert "Over by 10 days" in page
+    assert "Bump &lt;x&gt;" in page  # escaped
+    assert "Latest CI on main" in page
+    assert "Success" in page
+
+
+def test_project_page_without_access(client):
+    page = client(CONFIG, gh()).get("/project/acme/locked").data.decode()
+    assert "No access" in page
+    assert "Couldn't load pull requests" in page
+
+
+def test_unknown_project_is_404(client):
+    assert client(CONFIG, gh()).get("/project/acme/nope").status_code == 404
+
+
+def test_picker_opens_project(client):
+    response = client(CONFIG, gh()).get("/go?repo=acme/web")
+    assert response.headers["Location"] == "/project/acme/web"
