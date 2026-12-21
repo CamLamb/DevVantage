@@ -2,8 +2,8 @@
 """Tests for versions."""
 
 import pytest
-
 from conftest import FakeGitHub
+
 from devvantage.github import GitHub, GitHubError
 from devvantage.versions import below, packages, python_version
 
