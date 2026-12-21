@@ -14,7 +14,11 @@
         <button class="btn">Open</button>
     </form>
     <h1>{{ p.name }}</h1>
-    <p><a class="mono" href="{{ gh }}">{{ p.repo }}</a></p>
+    <p class="pills">
+        <a class="pill" href="{{ gh }}"><span>repo:</span> <span class="mono">{{ p.repo }}</span></a>
+        {% for pill in page.pills %}<a class="pill"
+                                       href="{{ pill.url }}">{{ pill.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+    </p>
     <div class="cards">
         {% if page.alerts_error %}
             <a class="card amber" href="{{ gh }}/security/dependabot"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>

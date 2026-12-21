@@ -343,3 +343,21 @@ thead th {
 .links a:hover {
   background: #f1f3f6;
 }
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.pill:hover {
+  background: #f1f3f6;
+}
