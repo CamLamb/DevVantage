@@ -20,3 +20,7 @@ jobs:
         run: uv run ruff format --check
       - name: ty
         run: uv run ty check --output-format=github
+      - name: Templates (djLint)
+        run: uv run djlint --check src/devvantage/templates
+      - name: CSS (Prettier)
+        run: npx --yes prettier@3 --check src/devvantage/static
