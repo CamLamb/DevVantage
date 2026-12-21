@@ -277,3 +277,13 @@ th small {
 td .mono {
   white-space: nowrap;
 }
+tr.group th {
+  background: #fff;
+  color: #5b6573;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 16px 16px 6px;
+}
