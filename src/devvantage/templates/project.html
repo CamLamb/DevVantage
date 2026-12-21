@@ -17,19 +17,28 @@
     <p><a class="mono" href="{{ gh }}">{{ p.repo }}</a></p>
     <div class="cards">
         {% if page.alerts_error %}
-            <a class="card amber" href="{{ gh }}/security/dependabot"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>
+            <a class="card amber"
+               href="{{ gh }}/security/dependabot"
+               target="_blank"
+               rel="noopener"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>
         {% else %}
             <a class="card {{ 'red' if page.alerts | selectattr('severity', 'in', ['critical', 'high']) | list }}"
-               href="{{ gh }}/security/dependabot">
+               href="{{ gh }}/security/dependabot"
+               target="_blank"
+               rel="noopener">
                 <span>Dependabot alerts</span><b>{{ page.alerts | length }}</b></a>
         {% endif %}
         {% if page.ci and page.ci.run %}
-            <a class="card {{ 'red' if page.ci.run.conclusion == 'failure' }}"
-               href="{{ page.ci.run.html_url }}">
-                <span>Latest CI on {{ page.ci.branch }}</span><b>{{ (page.ci.run.conclusion or page.ci.run.status) | capitalize }}</b><small>{{ page.ci.run.name }}</small></a>
+            <a class="card {{ 'red' if page.ci.run.conclusion in ('failure', 'startup_failure', 'timed_out') }}"
+               href="{{ page.ci.run.html_url }}"
+               target="_blank"
+               rel="noopener">
+                <span>Latest CI on {{ page.ci.branch }}</span><b>{{ (page.ci.run.conclusion or page.ci.run.status) | replace('_', ' ') | capitalize }}</b><small>{{ page.ci.run.name }}</small></a>
         {% else %}
             <a class="card"
-               href="{{ gh }}/actions"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
+               href="{{ gh }}/actions"
+               target="_blank"
+               rel="noopener"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
         {% endif %}
     </div>
     <div class="layout">

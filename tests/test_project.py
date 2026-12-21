@@ -71,6 +71,18 @@ def test_picker_opens_project(client):
     assert response.headers["Location"] == "/project/acme/web"
 
 
+def test_ci_status_is_readable_and_cards_open_in_new_tab(client):
+    """CI status is readable and cards open in a new tab."""
+    routes = gh().routes
+    routes["/repos/acme/web/actions/runs"]["workflow_runs"][0].update(
+        conclusion="startup_failure"
+    )
+    page = client(CONFIG, FakeGitHub(routes)).get("/project/acme/web").data.decode()
+    assert "Startup failure" in page
+    assert "startup_failure" not in page
+    assert page.count("noopener") >= 2
+
+
 def test_codeowners(client):
     """Owners are listed with links to users and teams, and the file is linked."""
     files = {
