@@ -50,3 +50,33 @@ def home(gh: GitHub, projects: list[Project], config: dict[str, Any]) -> list[Ro
     with ThreadPoolExecutor(max_workers=8) as pool:
         rows = list(pool.map(lambda p: summary(gh, p, config), projects))
     return sorted(rows, key=urgency, reverse=True)
+
+
+def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
+    """Everything the Project page shows. Each part fails on its own, with a reason."""
+    repo = project["repo"]
+    page: Row = {
+        "project": project,
+        "alerts": [],
+        "alerts_error": None,
+        "pulls": [],
+        "pulls_error": None,
+        "ci": None,
+    }
+    try:
+        page["alerts"] = alerts(gh, repo, config.get("sla_days") or {})
+    except GitHubError as e:
+        page["alerts_error"] = str(e)
+    try:
+        page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
+    except GitHubError as e:
+        page["pulls_error"] = str(e)
+    try:
+        branch = gh.get(f"/repos/{repo}")["default_branch"]
+        runs = gh.get(f"/repos/{repo}/actions/runs", branch=branch, per_page=1)[
+            "workflow_runs"
+        ]
+        page["ci"] = {"branch": branch, "run": runs[0] if runs else None}
+    except GitHubError as e:
+        page["ci_error"] = str(e)
+    return page
