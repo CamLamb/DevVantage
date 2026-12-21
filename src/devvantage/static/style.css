@@ -8,7 +8,7 @@ pre{background:var(--panel);padding:10px 12px;border-radius:8px;overflow-x:auto;
 h2{font-size:22px;margin:28px 0 6px}h3{font-size:16px;margin:0 0 10px}
 .top{display:flex;align-items:center;gap:20px;padding:12px max(3vw,16px);border-bottom:1px solid var(--rule);flex-wrap:wrap}
 .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
-.top nav{display:flex;gap:14px;flex:1}.top nav a{text-decoration:none;color:var(--mute);font-weight:600}
+.top nav{display:flex;gap:14px;flex:1}.top nav a{text-decoration:none;color:var(--mute);font-weight:600;padding:8px 2px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}.top nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--teal)}
 button{font:inherit;cursor:pointer;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 14px;min-height:36px}
 button.primary{background:var(--teal);border-color:var(--teal);color:#fff;margin-top:16px}
 main{padding:8px max(3vw,16px) 40px;max-width:1280px;margin:0 auto}

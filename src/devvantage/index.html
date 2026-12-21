@@ -13,8 +13,9 @@
 <header class="top">
   <a class="brand" href="/" hx-get="/f/home" hx-target="#main" hx-push-url="/">DevVantage</a>
   <nav>
-    <a href="/" hx-get="/f/home" hx-target="#main" hx-push-url="/">Home</a>
-    <a href="/f/setup" hx-get="/f/setup" hx-target="#main">Setup</a>
+    <a href="/" data-tab="home" hx-get="/f/home" hx-target="#main" hx-push-url="/">Home</a>
+    <a href="/projects" data-tab="projects" hx-get="/f/projects" hx-target="#main" hx-push-url="/projects">Projects</a>
+    <a href="/setup" data-tab="setup" hx-get="/f/setup" hx-target="#main" hx-push-url="/setup">Setup</a>
   </nav>
   <button type="button" class="refresh" hx-get="/f/refresh" hx-target="#main" title="Fetch fresh data from GitHub">Refresh</button>
 </header>

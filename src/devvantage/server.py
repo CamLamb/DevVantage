@@ -47,7 +47,7 @@ class App:
         return config is not None, out
 
     def page(self, path: str) -> tuple[int, str, bytes]:
-        if path == "/" or path.startswith("/project/"):
+        if path in ("/", "/projects", "/setup") or path.startswith("/project/"):
             html = resources.files("devvantage").joinpath("index.html").read_text(encoding="utf-8")
             html = html.replace("{{main_url}}", views.e("/f" + (path if path != "/" else "/home")))
             html = html.replace("{{version}}", __version__)
@@ -74,6 +74,11 @@ class App:
         projects, errors = core.discover(self.gh, config)
         if path == "/home":
             return views.home(config, core.build_home(self.gh, config, projects), errors)
+        if path == "/projects":
+            if not projects:
+                return views.home(config, [], errors)
+            # The Projects tab opens on the first project; the picker switches between them.
+            path = "/project/" + sorted(projects, key=lambda p: p.name.lower())[0].name
         if path.startswith("/project/"):
             name = unquote(path.removeprefix("/project/"))
             project = next((p for p in projects if p.name == name), None)

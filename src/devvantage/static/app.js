@@ -4,6 +4,7 @@ document.addEventListener("change", (ev) => {
   if (el.id === "project-picker" && window.htmx) {
     htmx.ajax("GET", "/f" + el.value, { target: "#main" });
     history.pushState({}, "", el.value);
+    markTab();
   }
 });
 
@@ -24,3 +25,16 @@ document.addEventListener("click", async (ev) => {
 window.addEventListener("popstate", () => {
   if (window.htmx) htmx.ajax("GET", "/f" + (location.pathname === "/" ? "/home" : location.pathname), { target: "#main" });
 });
+
+// Mark the current tab.
+function markTab() {
+  const path = location.pathname;
+  const tab = path === "/" ? "home" : path.startsWith("/project") ? "projects" : path.slice(1);
+  document.querySelectorAll(".top nav a").forEach((a) => {
+    if (a.dataset.tab === tab) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+document.addEventListener("DOMContentLoaded", markTab);
+document.addEventListener("htmx:afterSettle", markTab);
+window.addEventListener("popstate", markTab);

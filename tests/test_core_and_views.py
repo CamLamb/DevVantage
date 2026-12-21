@@ -140,3 +140,12 @@ def test_token_not_in_repr():
     from devvantage.github import GitHub
 
     assert "secret" not in repr(GitHub("secret"))
+
+
+def test_projects_tab_opens_first_project(fake, tmp_path):
+    path = tmp_path / "devvantage.yaml"
+    path.write_text("github: {org: acme}\ndiscover: true\n")
+    app = App(ConfigLoader(path), make_gh(fake), "test")
+    body = app.page("/f/projects")[2]
+    assert b'<h2>api</h2>' in body and b"project-picker" in body
+    assert b'data-tab="projects"' in app.page("/projects")[2]
