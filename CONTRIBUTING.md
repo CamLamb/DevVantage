@@ -34,5 +34,7 @@ CI runs the same checks and blocks the PR if any fail.
 ## Pull requests
 
 - Small PRs about one thing. Screen changes include 1440 px and 390 px
-  screenshots.
+  screenshots in the PR description, cropped or outlined so a reader sees at a
+  glance which part of the page changed. Host them on the `screenshots` branch
+  (images only, `pr-N/`), never in the PR branch.
 - The tech lead reviews every PR first. Only ready PRs go to the maintainer.
