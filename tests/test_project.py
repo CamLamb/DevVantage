@@ -2,8 +2,9 @@
 """Tests for project."""
 
 from conftest import FakeGitHub
-from devvantage.github import GitHubError
 from test_dependabot import alert
+
+from devvantage.github import GitHubError
 
 CONFIG = "projects: [{repo: acme/web}, {repo: acme/locked}]\nsla_days: {high: 30}"
 
