@@ -11,12 +11,16 @@ from werkzeug.wrappers import Response
 
 from devvantage import config as cfg
 from devvantage import data
+from devvantage.codeowners import owner_url
 from devvantage.github import GitHub, GitHubError, find_token
 
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
 app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
+
+
+app.add_template_filter(owner_url)
 
 
 @app.template_filter("code")
