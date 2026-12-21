@@ -49,7 +49,7 @@ def reason(e: urllib.error.HTTPError) -> str:
 
 
 class GitHub:
-    """Read-only access, cached in memory until `clear()` to the GitHub REST API."""
+    """Read-only access to the GitHub REST API, cached in memory until `clear()`."""
 
     def __init__(self, token: str) -> None:
         """Hold the token in memory only."""
