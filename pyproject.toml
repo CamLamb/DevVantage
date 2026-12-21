@@ -39,6 +39,7 @@ select = ["ALL"]
 allowed-confusables = ["–", "’"]  # typographic dash and apostrophe in UI text
 ignore = [
     "COM812",   # conflicts with the formatter
+    "CPY001",   # no copyright headers; the LICENSE covers the repo
     "D203",     # conflicts with D211
     "D213",     # conflicts with D212
     "E501",     # line length is the formatter's job; long strings are allowed
