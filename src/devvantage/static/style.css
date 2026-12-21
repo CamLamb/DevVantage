@@ -27,3 +27,4 @@ th small{display:block;font-weight:400;color:var(--mute)}
 .over{color:var(--red);font-weight:600}.soon{color:var(--amber);font-weight:600}.picker{display:flex;gap:8px;align-items:end}.picker select{min-height:44px;font-size:16px}
 .prs{list-style:none;padding:0}.prs li{padding:8px 0;border-bottom:1px solid var(--border)}.small{font-size:13px;font-weight:400}
 .scroll{overflow-x:auto}td .mono{white-space:nowrap}
+tr.group th{background:#E8ECF2;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--mute)}

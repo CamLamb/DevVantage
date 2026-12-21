@@ -117,3 +117,19 @@ def test_config_dir_flag(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["devvantage"])
     app_module.main()
     assert app_module.app.config["CONFIG"].endswith("/.devvantage/devvantage.yaml")
+
+
+def test_groups_make_subheadings(client):
+    """Groups make subheadings, the first group wins, the rest go under Other."""
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web], Also: [web, api]}"
+    page = client(yaml, FakeGitHub(ORG)).get("/").data.decode()
+    assert page.count('<tr class="group">') == 2
+    assert page.index("Core") < page.index("acme/web") < page.index("Also")
+    assert page.index("Also") < page.index("acme/api")
+    assert "Other" not in page
+
+
+def test_no_groups_no_subheadings(client):
+    """No groups means no subheading rows."""
+    page = client("discover: [{org: acme}]", FakeGitHub(ORG)).get("/").data
+    assert b'class="group"' not in page
