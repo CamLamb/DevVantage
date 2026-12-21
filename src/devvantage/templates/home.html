@@ -1,39 +1,60 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>Team overview</h1>
-{% for e in errors %}<p class="notice">{{ e }}</p>{% endfor %}
-<div class="cards">
-{% for sev, n in totals.items() %}
-  <div class="card {{ ('sev-' ~ sev) if n }}"><span>{{ sev | capitalize }}</span><b>{{ n }}</b></div>
-{% endfor %}
-  <div class="card {{ 'red' if below }}"><span>Below minimum or past EOL</span><b>{{ below }}</b></div>
-</div>
-{% if unchecked %}<p class="muted">{{ unchecked }} repo{{ "s" if unchecked != 1 }} not checked: Dependabot is off or not accessible.</p>{% endif %}
-{% for owner, owned in owners.items() %}
-<h2>{{ owner }}</h2>
-<div class="scroll"><table>
-  <thead><tr><th>Project</th><th>C</th><th>H</th><th>M</th><th>L</th><th>Release</th>
-    {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}</tr></thead>
-  <tbody>
-  {% for r in owned %}
-    <tr>
-      <td><a href="/project/{{ r.project.repo }}">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
-      {% if r.error %}
-      <td colspan="4"><a class="flag amber" href="/project/{{ r.project.repo }}" title="{{ r.error }}">{{ "Dependabot off" if r.off else "No access" }}</a></td>
-      {% else %}
-      {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
-      {% endif %}
-      {% set rel = r.release %}
-      <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="muted" href="{{ rel.compare_url }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
-      {% if r.versions_error %}<td colspan="{{ columns | length }}"><span class="flag amber" title="{{ r.versions_error }}">Unknown</span></td>
-      {% else %}{% for c in columns %}{% set v = r.versions[c] %}
-      <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
-      {% endfor %}{% endif %}
-    </tr>
-  {% endfor %}
-  </tbody>
-</table></div>
-{% else %}
-<p class="muted">No repos found. Add a <code>discover</code> or <code>projects</code> entry to your config.</p>
-{% endfor %}
+    <h1>Team overview</h1>
+    {% for e in errors %}<p class="notice">{{ e }}</p>{% endfor %}
+    <div class="cards">
+        {% for sev, n in totals.items() %}
+            <div class="card {{ ('sev-' ~ sev) if n }}"><span>{{ sev | capitalize }}</span><b>{{ n }}</b></div>
+        {% endfor %}
+        <div class="card {{ 'red' if below }}"><span>Below minimum or past EOL</span><b>{{ below }}</b></div>
+    </div>
+    {% if unchecked %}<p class="muted">{{ unchecked }} repo{{ "s" if unchecked != 1 }} not checked: Dependabot is off or not accessible.</p>{% endif %}
+    {% for owner, sections in owners.items() %}
+        <h2>{{ owner }}</h2>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>C</th>
+                        <th>H</th>
+                        <th>M</th>
+                        <th>L</th>
+                        <th>Release</th>
+                        {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for group, owned in sections %}
+                        {% if group %}<tr class="group"><th colspan="{{ 6 + columns | length }}">{{ group }}</th></tr>{% endif %}
+                        {% for r in owned %}
+                            <tr>
+                                <td><a href="/project/{{ r.project.repo }}">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
+                                {% if r.error %}
+                                    <td colspan="4"><a class="flag amber"
+                                                       href="/project/{{ r.project.repo }}"
+                                                       title="{{ r.error }}">{{ "Dependabot off" if r.off else "No access" }}</a></td>
+                                {% else %}
+                                    {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+                                {% endif %}
+                                {% set rel = r.release %}
+                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="muted" href="{{ rel.compare_url }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+                                {% if r.versions_error %}
+                                    <td colspan="{{ columns | length }}"><span class="flag amber"
+                                                                               title="{{ r.versions_error }}">Unknown</span></td>
+                                {% else %}
+                                    {% for c in columns %}
+                                        {% set v = r.versions[c] %}
+                                        <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+                                    {% endfor %}
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No repos found. Add a <code>discover</code> or <code>projects</code> entry to your config.</p>
+    {% endfor %}
 {% endblock %}
