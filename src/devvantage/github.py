@@ -23,6 +23,7 @@ class GitHubError(Exception):
         """Keep the HTTP status so callers can tell 403 and 404 apart."""
         super().__init__(f"GitHub returned {status}: {message}")
         self.status = status
+        self.message = message
 
 
 def find_token() -> str | None:
@@ -39,6 +40,14 @@ def find_token() -> str | None:
         if out.returncode == 0 and out.stdout.strip():
             return out.stdout.strip()
     return os.environ.get("GITHUB_TOKEN") or None
+
+
+def reason(e: urllib.error.HTTPError) -> str:
+    """GitHub's own explanation (e.g. "Dependabot alerts are disabled"), else the status text."""
+    try:
+        return str(json.load(e).get("message") or e.reason)
+    except (ValueError, AttributeError):
+        return str(e.reason)
 
 
 class GitHub:
@@ -71,7 +80,7 @@ class GitHub:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 return json.load(resp), resp.headers.get("Link", "")
         except urllib.error.HTTPError as e:
-            raise GitHubError(e.code, e.reason) from None
+            raise GitHubError(e.code, reason(e)) from None
         except urllib.error.URLError as e:  # offline, DNS, TLS
             raise GitHubError(0, str(e.reason)) from None
 

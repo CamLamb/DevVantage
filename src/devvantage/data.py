@@ -23,6 +23,15 @@ def alerts(gh: GitHub, repo: str, sla_days: dict[str, int]) -> list[dict[str, An
     return sorted(out, key=lambda a: (SEVERITIES.index(a["severity"]), -a["days_open"]))
 
 
+def alerts_error(e: GitHubError) -> str:
+    """Say why alerts can't be read: switched off for the repo, or we lack permission."""
+    if e.status == 403 and "disabled" in e.message:
+        return "Dependabot alerts are turned off for this repo"
+    if e.status in (403, 404):
+        return "No access to Dependabot alerts"
+    return str(e)
+
+
 def safe_versions(
     gh: GitHub, project: Project, config: dict[str, Any]
 ) -> tuple[list, str | None]:
@@ -49,9 +58,8 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
             s: sum(a["severity"] == s for a in found_alerts) for s in SEVERITIES
         }
     except GitHubError as e:
-        row["error"] = (
-            "No access to Dependabot alerts" if e.status in (403, 404) else str(e)
-        )
+        row["error"] = alerts_error(e)
+        row["off"] = "disabled" in e.message
     return row
 
 
@@ -94,7 +102,8 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     try:
         page["alerts"] = alerts(gh, repo, config.get("sla_days") or {})
     except GitHubError as e:
-        page["alerts_error"] = str(e)
+        page["alerts_error"] = alerts_error(e)
+        page["alerts_off"] = "disabled" in e.message
     try:
         page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
     except GitHubError as e:

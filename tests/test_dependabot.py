@@ -26,6 +26,9 @@ def gh():
                 alert("moderate", 2),
             ],
             "/repos/acme/locked/dependabot/alerts": GitHubError(403, "Forbidden"),
+            "/repos/acme/off/dependabot/alerts": GitHubError(
+                403, "Dependabot alerts are disabled for this repository."
+            ),
         }
     )
 
@@ -48,3 +51,10 @@ def test_alert_order_and_sla():
     assert [a["severity"] for a in found] == ["high", "medium"]
     assert found[0]["days_open"] == 40
     assert found[0]["sla"] == 30
+
+
+def test_dependabot_off_is_not_no_access(client):
+    """A 403 that says alerts are disabled gets its own chip."""
+    page = client("projects: [{repo: acme/off}]", gh()).get("/").data.decode()
+    assert "Dependabot off" in page
+    assert "No access" not in page
