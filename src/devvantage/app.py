@@ -7,6 +7,7 @@ from flask import Flask, abort, redirect, render_template, request
 from werkzeug.wrappers import Response
 
 from devvantage import config as cfg
+from devvantage import data
 from devvantage.github import GitHub, GitHubError, find_token
 
 PORT = 8765
@@ -67,7 +68,11 @@ def home() -> str:
     if config is None:
         return setup_page(results)
     projects, errors = cfg.projects(app.config["GH"], config)
-    return render_template("home.html", projects=projects, errors=errors)
+    rows = data.home(app.config["GH"], projects, config)
+    totals = {
+        s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
+    }
+    return render_template("home.html", rows=rows, totals=totals, errors=errors)
 
 
 @app.route("/refresh")
