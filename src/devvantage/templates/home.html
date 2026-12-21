@@ -68,7 +68,7 @@
                                 {% else %}
                                     {% for c in columns %}
                                         {% set v = r.versions[c] %}
-                                        <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+                                        <td title="{{ v.tip or v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono{{ ' range' if v.tip }}">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}{{ ' range' if v.tip }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
                                     {% endfor %}
                                 {% endif %}
                             </tr>

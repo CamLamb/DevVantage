@@ -4,7 +4,7 @@ import pytest
 from conftest import FakeGitHub
 
 from devvantage.github import GitHub, GitHubError
-from devvantage.versions import below, packages, python_version
+from devvantage.versions import below, bounds, packages, python_version
 
 SBOM = {
     "sbom": {
@@ -12,6 +12,8 @@ SBOM = {
             {"name": "pip:django", "versionInfo": "5.1.4"},
             {"name": "pip:wagtail", "versionInfo": ">=7.0"},
             {"name": "pip:requests"},
+            {"name": "pip:celery", "versionInfo": ">=4.2,<6,!=5.1"},
+            {"name": "pip:junk", "versionInfo": "latest!"},
         ]
     }
 }
@@ -81,8 +83,10 @@ def test_sbom_marks_inexact_versions():
     """A range or blank version counts as present but unknown."""
     assert packages(gh(), "acme/web") == {
         "django": "5.1.4",
-        "wagtail": None,
+        "wagtail": ">=7.0",
         "requests": None,
+        "celery": ">=4.2,<6,!=5.1",
+        "junk": None,
     }
 
 
@@ -91,6 +95,50 @@ def test_unused_packages_show_a_dash(client):
     yaml = "projects: [{repo: acme/web}]\nwatch: [django, flask]"
     page = client(yaml, gh()).get("/").data.decode()
     assert 'title="Not used by this repo"><span class="muted">–</span>' in page
+
+
+def test_ranges_show_as_written(client):
+    """A range shows its ends in the cell; the specifier and what it skips are in the tooltip."""
+    page = client(CONFIG.replace("wagtail", "celery"), gh()).get("/").data.decode()
+    assert '<span class="mono range">≥ 4.2, &lt; 6</span>' in page
+    assert "Range from the dependency graph: &gt;=4.2,&lt;6,!=5.1\nSkips 5.1\n" in page
+    assert "unknown" not in page.split("<tbody>")[1]
+
+
+@pytest.mark.parametrize(
+    ("spec", "shown"),
+    [
+        (">=7.0", "≥ 7.0"),
+        (">=4.2,<6,!=5.1", "≥ 4.2, < 6"),
+        (">3,<=4", "> 3, ≤ 4"),
+        ("~=4.2", "≥ 4.2, < 5"),
+        ("~=4.2.1", "≥ 4.2.1, < 4.3"),
+        ("<6", "< 6"),
+        ("==5.1.*", "==5.1.*"),
+    ],
+)
+def test_bounds(spec, shown):
+    """A range is boiled down to its ends."""
+    assert bounds(spec) == shown
+
+
+def test_range_is_checked_against_the_minimum(client):
+    """A range is red if it rules out the team minimum, fine if it allows it."""
+    config = "projects: [{repo: acme/web}]\nwatch: [wagtail, celery]\nminimums: {wagtail: '5.2', celery: '5.2'}"
+    page = client(config, gh()).get("/").data.decode()
+    assert "Range &gt;=7.0 doesn&#39;t allow the team minimum of 5.2" in page
+    assert '<span class="flag mono red range">≥ 7.0</span>' in page
+    assert "Range &gt;=4.2,&lt;6,!=5.1 allows the team minimum of 5.2" in page
+    assert '<span class="mono range">≥ 4.2, &lt; 6</span>' in page
+
+
+def test_blank_versions_show_a_dash(client):
+    """A package without any version shows a dash with the reason, not amber unknown."""
+    page = client(CONFIG.replace("wagtail", "requests"), gh()).get("/").data.decode()
+    assert (
+        'title="No exact version in the dependency graph"><span class="muted">–</span>'
+        in page
+    )
 
 
 def test_home_flags_versions(client):
