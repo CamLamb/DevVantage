@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-A local, read-only dashboard of your team's GitHub repos. For each repo it shows open Dependabot alerts against your SLA, the Python, Django and other package versions against your minimums, end-of-life dates, pull requests, CI and deploys. It runs on your machine with your own GitHub sign-in, and it never writes to GitHub.
+A local, read-only dashboard of your team's GitHub repos. For each repo it shows open Dependabot alerts against your SLA, the Python, Django and other package versions against your minimums, end-of-life dates, pull requests and CI. It runs on your machine with your own GitHub sign-in, and it never writes to GitHub.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ To upgrade, run `uv tool upgrade devvantage`.
 
 DevVantage uses the token from `gh auth token`, or the `GITHUB_TOKEN` environment variable. It needs these scopes:
 
-- `repo`, to read private repos, pull requests, CI and deploys.
+- `repo`, to read private repos, pull requests and CI.
 - `read:org`, to list an org or team's repos.
 - `security_events`, to read Dependabot alerts.
 
