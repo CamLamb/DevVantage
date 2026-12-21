@@ -1,3 +1,6 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
+"""Shared test helpers: a fake GitHub and a Flask test client."""
+
 import base64
 
 import pytest
@@ -10,6 +13,7 @@ class FakeGitHub(GitHub):
     """Canned responses by path. Anything else is a 404."""
 
     def __init__(self, routes=None, files=None):
+        """Serve routes as given, and files as contents API responses."""
         super().__init__("test-token")
         self.routes = {"/user": {"login": "me"}, **(routes or {})}
         for repo, tree in (files or {}).items():
@@ -18,7 +22,8 @@ class FakeGitHub(GitHub):
                 content = base64.b64encode(text.encode()).decode()
                 self.routes[f"/repos/{repo}/contents/{name}"] = {"content": content}
 
-    def get(self, path, **params):
+    def get(self, path, **_params):
+        """Return the canned response for path."""
         value = self.routes.get(path)
         if value is None:
             raise GitHubError(404, "Not Found")

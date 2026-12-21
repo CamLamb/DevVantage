@@ -1,3 +1,4 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """The local server. It binds to 127.0.0.1 and only answers requests addressed to it."""
 
 import argparse
@@ -16,13 +17,14 @@ app = Flask(__name__)
 
 @app.before_request
 def only_localhost() -> None:
+    """Refuse requests whose Host isn't this machine."""
     # Stops DNS rebinding: another site's page can't reach us under its own host name.
     if request.host.split(":")[0] not in ("127.0.0.1", "localhost"):
         abort(400)
 
 
 def checks() -> tuple[dict | None, list[Check]]:
-    """Returns (config if everything is ready, else None; what the Setup page lists)."""
+    """Check config and sign-in: (config if ready, else None; the Setup page's list)."""
     gh: GitHub | None = app.config["GH"]
     results: list[Check] = []
     config = None
@@ -47,6 +49,7 @@ def checks() -> tuple[dict | None, list[Check]]:
 
 
 def setup_page(results: list[Check]) -> str:
+    """Render the Setup page."""
     return render_template(
         "setup.html", checks=results, config_path=app.config["CONFIG"]
     )
@@ -54,11 +57,13 @@ def setup_page(results: list[Check]) -> str:
 
 @app.route("/setup")
 def setup() -> str:
+    """Show what's set up and what isn't."""
     return setup_page(checks()[1])
 
 
 @app.route("/")
 def home() -> str:
+    """Show every repo, most urgent first."""
     config, results = checks()
     if config is None:
         return setup_page(results)
@@ -68,6 +73,7 @@ def home() -> str:
 
 @app.route("/refresh")
 def refresh() -> Response:
+    """Drop cached GitHub data and reload the page you were on."""
     if app.config["GH"]:
         app.config["GH"].clear()
     back = request.referrer or "/"
@@ -76,10 +82,12 @@ def refresh() -> Response:
 
 @app.errorhandler(cfg.ConfigError)
 def config_error(e: cfg.ConfigError) -> str:
+    """Explain a config problem on the Setup page."""
     return setup_page([("Config", False, str(e))])
 
 
 def main() -> None:
+    """Start the server on 127.0.0.1."""
     parser = argparse.ArgumentParser(prog="devvantage")
     parser.add_argument(
         "--config", default=os.environ.get("DEVVANTAGE_CONFIG", "devvantage.yaml")

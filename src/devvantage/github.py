@@ -1,3 +1,4 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """A tiny read-only GitHub client. The token stays in memory and is never logged."""
 
 import json
@@ -16,7 +17,10 @@ CACHE_SECONDS = 300
 
 
 class GitHubError(Exception):
+    """A failed GitHub request. status is 0 when GitHub couldn't be reached."""
+
     def __init__(self, status: int, message: str) -> None:
+        """Keep the HTTP status so callers can tell 403 and 404 apart."""
         super().__init__(f"GitHub returned {status}: {message}")
         self.status = status
 
@@ -38,19 +42,25 @@ def find_token() -> str | None:
 
 
 class GitHub:
+    """Read-only, cached access to the GitHub REST API."""
+
     def __init__(self, token: str) -> None:
+        """Hold the token in memory only."""
         self._token = token
         self._cache: dict[str, tuple[float, Any]] = {}
 
     def __repr__(self) -> str:
+        """Show no token."""
         return "GitHub()"  # never show the token
 
     def clear(self) -> None:
+        """Forget cached responses."""
         self._cache.clear()
 
     def _fetch(self, url: str) -> tuple[Any, str]:
         if not url.startswith(API):
-            raise GitHubError(0, f"refusing to fetch {url}")
+            msg = f"refusing to fetch {url}"
+            raise GitHubError(0, msg)
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self._token}",
