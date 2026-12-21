@@ -14,7 +14,7 @@
 
 <div class="cards">
   {% if page.alerts_error %}
-  <a class="card amber" href="{{ gh }}/security/dependabot"><span>Dependabot alerts</span><b>No access</b><small>{{ page.alerts_error }}</small></a>
+  <a class="card amber" href="{{ gh }}/security/dependabot"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>
   {% else %}
   <a class="card {{ 'red' if page.alerts | selectattr('severity', 'in', ['critical', 'high']) | list }}" href="{{ gh }}/security/dependabot">
     <span>Dependabot alerts</span><b>{{ page.alerts | length }}</b></a>

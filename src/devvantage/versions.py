@@ -115,10 +115,10 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
     ]
     try:
         pkgs, why = packages(gh, repo), "No exact version in the dependency graph"
-    except GitHubError:
+    except GitHubError as e:
         pkgs, why = (
             None,
-            "Turn on the dependency graph for this repo to see package versions",
+            f"Turn on the dependency graph for this repo to see package versions ({e.message})",
         )
     for n in config["watch"]:
         v = check(
