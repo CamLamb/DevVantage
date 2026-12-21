@@ -37,17 +37,37 @@ The config is `~/.devvantage/devvantage.yaml`. To use another folder, or to keep
 uv tool run devvantage --config-dir ~/work-config
 ```
 
-[`devvantage.example.yaml`](devvantage.example.yaml) lists every setting. Which repos to show is set by `discover:` rules, which you can combine:
+[`devvantage.example.yaml`](devvantage.example.yaml) is a complete starting point. Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
 
 ```yaml
+# Which repos to show. Rules are combined. Archived repos and forks are left out.
 discover:
-  - org: your-org                              # every repo in the org
-  - {org: your-org, team: platform}            # only the team's repos
-  - {user: your-login}                         # a user's repos
-  - {org: your-org, topics: [web]}             # only repos with one of these topics
+  - org: your-org                       # every repo in the org
+  - {org: your-org, team: platform}     # only the team's repos
+  - {org: your-org, topics: [web]}      # only repos with one of these topics
+  - {user: your-login}                  # a user's repos
+
+exclude: [old-prototype]                # repo names to leave out
+
+projects:                               # repos to add by hand
+  - repo: other-org/web-portal
+
+groups:                                 # subheadings on the Home page, display only
+  Platform: [web-portal, api]           # short names, or owner/name
+  Internal tools: [admin, scripts]      # repos in no group go under "Other"
+
+watch: [django, wagtail]                # packages to show on every row
+minimums:                               # anything older is flagged red
+  python: "3.12"
+  django: "5.2"
+
+# eol: false                              # turn endoflife.date off
+# security_only: amber                    # also flag releases that only get security fixes
+
+sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot alert may stay open
 ```
 
-Archived repos and forks are left out. Use `exclude:` to hide others by name, and `projects:` to add a repo by hand.
+Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
 ## Development
 
