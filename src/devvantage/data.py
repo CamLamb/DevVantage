@@ -56,12 +56,12 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
 
 
 def urgency(row: Row) -> tuple[int, ...]:
-    """Sort key: critical or high alerts first, then repos we couldn't read, then the rest."""
+    """Sort key (highest first): repos we could read, by severity; repos we couldn't read last."""
     c = row["counts"] or dict.fromkeys(SEVERITIES, 0)
     below = sum(v["level"] == "bad" for v in row["versions"].values())
     return (
+        int(row["error"] is None),
         int(c["critical"] + c["high"] > 0),
-        int(row["error"] is not None),
         c["critical"],
         c["high"],
         below,

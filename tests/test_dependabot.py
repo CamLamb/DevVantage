@@ -36,8 +36,8 @@ CONFIG = "projects: [{repo: acme/calm}, {repo: acme/locked}, {repo: acme/hot}]"
 def test_counts_and_sorting(client):
     """Counts and sorting."""
     page = client(CONFIG, gh()).get("/").data.decode()
-    # High alerts first, then the repo we can't read, then the rest.
-    assert page.index("acme/hot") < page.index("acme/locked") < page.index("acme/calm")
+    # High alerts first, then the rest, and the repo we can't read at the bottom.
+    assert page.index("acme/hot") < page.index("acme/calm") < page.index("acme/locked")
     assert '<span class="sev medium">1</span>' in page  # "moderate" counts as medium
     assert "No access" in page
 
