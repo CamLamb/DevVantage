@@ -1,3 +1,6 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
+"""Tests for dependabot."""
+
 from datetime import UTC, datetime, timedelta
 
 from conftest import FakeGitHub
@@ -6,6 +9,7 @@ from devvantage.github import GitHubError
 
 
 def alert(sev, days):
+    """Alert."""
     created = (
         (datetime.now(UTC) - timedelta(days=days)).isoformat().replace("+00:00", "Z")
     )
@@ -13,6 +17,7 @@ def alert(sev, days):
 
 
 def gh():
+    """Gh."""
     return FakeGitHub(
         {
             "/repos/acme/calm/dependabot/alerts": [alert("low", 3)],
@@ -29,6 +34,7 @@ CONFIG = "projects: [{repo: acme/calm}, {repo: acme/locked}, {repo: acme/hot}]"
 
 
 def test_counts_and_sorting(client):
+    """Counts and sorting."""
     page = client(CONFIG, gh()).get("/").data.decode()
     # High alerts first, then the repo we can't read, then the rest.
     assert page.index("acme/hot") < page.index("acme/locked") < page.index("acme/calm")
@@ -37,6 +43,7 @@ def test_counts_and_sorting(client):
 
 
 def test_alert_order_and_sla():
+    """Alert order and sla."""
     found = alerts(gh(), "acme/hot", {"high": 30})
     assert [a["severity"] for a in found] == ["high", "medium"]
     assert found[0]["days_open"] == 40
