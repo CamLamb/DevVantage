@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Sign-in, setup, host checks and repo discovery."""
 
 import urllib.error

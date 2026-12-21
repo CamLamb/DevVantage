@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """A tiny read-only GitHub client. The token stays in memory and is never logged."""
 
 import json

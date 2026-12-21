@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Shared test helpers: a fake GitHub and a Flask test client."""
 
 import base64

@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Reading devvantage.yaml and finding the repos it describes."""
 
 from pathlib import Path

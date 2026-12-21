@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """The local server. It binds to 127.0.0.1 and only answers requests addressed to it."""
 
 import argparse
