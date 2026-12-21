@@ -29,4 +29,4 @@ def test_pages_link_to_github(client):
     project = c.get("/project/acme/a").data.decode()
     assert "Code scanning alerts" in project
     assert "https://github.com/acme/a/security/secret-scanning" in project
-    assert "unavailable" in c.get("/project/acme/b").data.decode()
+    assert "Unavailable" in c.get("/project/acme/b").data.decode()

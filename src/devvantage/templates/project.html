@@ -25,7 +25,7 @@
         {% for kind, label, path in (("code", "Code scanning alerts", "code-scanning"), ("secrets", "Secret scanning alerts", "secret-scanning")) %}
             {% set n = page.scanning[kind] %}
             <a class="card {{ 'amber' if n is none }}"
-               href="{{ gh }}/security/{{ path }}"><span>{{ label }}</span><b>{{ "unavailable" if n is none else n }}</b></a>
+               href="{{ gh }}/security/{{ path }}"><span>{{ label }}</span><b>{{ "n/a" if n is none else n }}</b>{% if n is none %}<small>Unavailable: no access, or not turned on</small>{% endif %}</a>
         {% endfor %}
         {% if page.ci and page.ci.run %}
             <a class="card {{ 'red' if page.ci.run.conclusion in ('failure', 'startup_failure', 'timed_out') }}"
