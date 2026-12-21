@@ -390,6 +390,17 @@ thead th {
 .links a:hover {
   background: #f1f3f6;
 }
+.links.team {
+  margin: 24px 0 8px;
+}
+.links.team .groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+.links.team a {
+  gap: 12px;
+}
 .pills {
   display: flex;
   flex-wrap: wrap;
