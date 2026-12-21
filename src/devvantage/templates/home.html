@@ -12,7 +12,7 @@
 {% for owner, owned in owners.items() %}
 <h2>{{ owner }}</h2>
 <div class="scroll"><table>
-  <thead><tr><th>Project</th><th>C</th><th>H</th><th>M</th><th>L</th>
+  <thead><tr><th>Project</th><th>C</th><th>H</th><th>M</th><th>L</th><th>Code</th><th>Secrets</th>
     {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for r in owned %}
@@ -23,6 +23,9 @@
       {% else %}
       {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
       {% endif %}
+      {% for kind, path in (("code", "code-scanning"), ("secrets", "secret-scanning")) %}{% set n = r.scanning[kind] %}
+      <td class="n"><a href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{% if n is none %}<span class="muted">unavailable</span>{% else %}{{ n }}{% endif %}</a></td>
+      {% endfor %}
       {% if r.versions_error %}<td colspan="{{ columns | length }}"><span class="flag amber" title="{{ r.versions_error }}">Unknown</span></td>
       {% else %}{% for c in columns %}{% set v = r.versions[c] %}
       <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
