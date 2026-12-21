@@ -103,6 +103,8 @@ It writes that one file (or none, with `--copy` alone) and publishes nothing. `-
 
 ## Development
 
+In a checkout, `uv sync` already includes Playwright, so no `--extra png`. Install the browser once with `uv run playwright install chromium`, then `uv run devvantage export --copy`.
+
 To work on DevVantage itself, clone the repo and use `uv run devvantage` instead. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Keep your real `devvantage.yaml` private, and don't publish the dashboard: it lists unpatched vulnerabilities.
