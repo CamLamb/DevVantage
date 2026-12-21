@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from importlib.metadata import version
 from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request
@@ -15,6 +16,7 @@ from devvantage.github import GitHub, GitHubError, find_token
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
+app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
 
 
 @app.template_filter("code")
