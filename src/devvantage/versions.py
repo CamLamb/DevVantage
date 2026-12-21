@@ -8,6 +8,7 @@ import re
 import tomllib
 from typing import Any
 
+from devvantage import eol
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
 
@@ -68,12 +69,19 @@ def check(
     source: str,
     minimum: str | None,
     why_unknown: str = "",
+    *,
+    eol_rules: dict[str, Any] | None = None,
 ) -> Version:
-    """Compare one version with its minimum."""
+    """The minimum is checked first; if it passes, the end-of-life rule (if any) decides.
+
+    level is ok, note (shown like ok), warn (amber), bad (red) or unknown.
+    """
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
     elif minimum and below(value, minimum):
         level, reason = "bad", f"Below the team minimum of {minimum}"
+    elif eol_rules is not None and (found := eol.rule(name, value, **eol_rules)):
+        level, reason = found
     else:
         level, reason = "ok", f"At or above {minimum}" if minimum else "No minimum set"
     return {
@@ -89,6 +97,12 @@ def check(
 def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Version]:
     """Python plus each watched package, each compared with its minimum."""
     repo, minimums = project["repo"], config["minimums"]
+    # `eol: false` turns endoflife.date off; `security_only: amber` flags those releases.
+    rules = (
+        None
+        if config.get("eol") is False
+        else {"amber": config.get("security_only") == "amber"}
+    )
     found = python_version(gh, repo)
     out = [
         check(
@@ -96,6 +110,7 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             *(found or (None, "")),
             minimums.get("python"),
             "No .python-version or requires-python",
+            eol_rules=rules,
         )
     ]
     try:
@@ -109,7 +124,7 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             "Turn on the dependency graph for this repo to see package versions",
         )
     out += [
-        check(n, pkgs.get(name_key(n)), GRAPH, minimums.get(n), why)
+        check(n, pkgs.get(name_key(n)), GRAPH, minimums.get(n), why, eol_rules=rules)
         for n in config["watch"]
     ]
     return out

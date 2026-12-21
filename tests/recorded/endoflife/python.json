@@ -1,0 +1,10 @@
+{"schema_version": "1.2.0", "result": {"name": "python", "releases": [
+{"name": "3.15", "isLts": false, "isEoas": false, "eoasFrom": "2028-10-09", "isEol": false, "eolFrom": "2031-10-31", "isMaintained": true, "latest": {"name": "3.15.3"}},
+{"name": "3.14", "isLts": false, "isEoas": false, "eoasFrom": "2027-10-01", "isEol": false, "eolFrom": "2030-10-31", "isMaintained": true, "latest": {"name": "3.14.11"}},
+{"name": "3.13", "isLts": false, "isEoas": true, "eoasFrom": "2026-10-01", "isEol": false, "eolFrom": "2029-10-31", "isMaintained": true, "latest": {"name": "3.13.18"}},
+{"name": "3.12", "isLts": false, "isEoas": true, "eoasFrom": "2025-04-02", "isEol": false, "eolFrom": "2028-10-31", "isMaintained": true, "latest": {"name": "3.12.16"}},
+{"name": "3.11", "isLts": false, "isEoas": true, "eoasFrom": "2024-04-01", "isEol": false, "eolFrom": "2027-10-31", "isMaintained": true, "latest": {"name": "3.11.18"}},
+{"name": "3.10", "isLts": false, "isEoas": true, "eoasFrom": "2023-04-05", "isEol": true, "eolFrom": "2026-10-01", "isMaintained": false, "latest": {"name": "3.10.22"}},
+{"name": "3.9", "isLts": false, "isEoas": true, "eoasFrom": "2022-05-17", "isEol": true, "eolFrom": "2025-10-31", "isMaintained": false, "latest": {"name": "3.9.25"}},
+{"name": "3.1", "isLts": false, "isEoas": false, "eoasFrom": null, "isEol": true, "eolFrom": "2012-04-09", "isMaintained": false, "latest": {"name": "3.1.5"}}
+]}}

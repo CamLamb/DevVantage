@@ -1,0 +1,81 @@
+"""End-of-life rules from endoflife.date (API v1), cached for a day.
+
+Only the product name is sent. If the site is down, versions just get no EOL rule.
+"""
+
+import json
+import threading
+import time
+import urllib.request
+from datetime import UTC, date, datetime
+from typing import Any
+
+API = "https://endoflife.date/api/v1/products"
+PRODUCTS = ("python", "django", "wagtail")
+SOON_DAYS = 90
+_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+_lock = threading.Lock()
+
+
+def fetch(product: str) -> list[dict[str, Any]]:
+    url = f"{API}/{product}"
+    req = urllib.request.Request(url, headers={"User-Agent": "devvantage"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        return json.loads(resp.read())["result"]["releases"]
+
+
+def releases(product: str) -> list[dict[str, Any]]:
+    """A product's release cycles, or [] for 5 minutes if the site can't be reached."""
+    with _lock:
+        hit = _cache.get(product)
+        if hit and time.monotonic() < hit[0]:
+            return hit[1]
+        try:
+            found, ttl = fetch(product), 24 * 60 * 60
+        except (OSError, ValueError, KeyError):
+            found, ttl = [], 5 * 60
+        _cache[product] = (time.monotonic() + ttl, found)
+        return found
+
+
+def parts(value: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in value.split(".") if n.isdigit())
+
+
+def day(d: date) -> str:
+    return f"{d.day} {d:%b %Y}"
+
+
+def rule(
+    name: str, value: str, *, amber: bool = False, today: date | None = None
+) -> tuple[str, str] | None:
+    """(level, reason) for the version's release cycle, or None if there's none.
+
+    Past EOL is bad; EOL within 90 days is warn; security fixes only is a note
+    unless `amber`; behind the latest patch is a note. Notes show like ok.
+    """
+    if name not in PRODUCTS:
+        return None
+    have = parts(value)
+    cycles = [
+        r for r in releases(name) if have[: len(parts(r["name"]))] == parts(r["name"])
+    ]
+    if not cycles:
+        return None
+    c = max(cycles, key=lambda r: len(parts(r["name"])))  # 3.1 isn't 3.10
+    today = today or datetime.now(UTC).date()
+    eol = date.fromisoformat(c["eolFrom"]) if c.get("eolFrom") else None
+    latest = (c.get("latest") or {}).get("name") or ""
+    on = f" on {day(eol)}" if eol else ""
+    until = f" until {day(eol)}" if eol else ""
+    if c.get("isEol") or (eol and eol <= today):
+        found = "bad", f"Past end of life{on}"
+    elif eol and (eol - today).days <= SOON_DAYS:
+        found = "warn", f"End of life{on}"
+    elif c.get("isEoas"):
+        found = ("warn" if amber else "note"), f"Security fixes{until}"
+    elif latest and len(have) > len(parts(c["name"])) and have < parts(latest):
+        found = "note", f"{latest} is available"
+    else:
+        found = "ok", f"Supported{until}"
+    return found
