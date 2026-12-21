@@ -5,6 +5,7 @@ import urllib.request
 
 from conftest import FakeGitHub
 
+from devvantage import app as app_module
 from devvantage.github import GitHub, GitHubError
 
 ORG = {
@@ -104,3 +105,15 @@ def test_home_has_one_table_per_owner(client):
     assert page.count(b"<table>") == 2
     assert b"<h2>acme</h2>" in page
     assert b"<h2>me</h2>" in page
+
+
+def test_config_dir_flag(monkeypatch, tmp_path):
+    """--config-dir picks the folder holding devvantage.yaml; the default is ~/.devvantage."""
+    monkeypatch.setattr(app_module.app, "run", lambda **_: None)
+    monkeypatch.setattr(app_module, "find_token", lambda: None)
+    monkeypatch.setattr("sys.argv", ["devvantage", "--config-dir", str(tmp_path)])
+    app_module.main()
+    assert app_module.app.config["CONFIG"] == str(tmp_path / "devvantage.yaml")
+    monkeypatch.setattr("sys.argv", ["devvantage"])
+    app_module.main()
+    assert app_module.app.config["CONFIG"].endswith("/.devvantage/devvantage.yaml")

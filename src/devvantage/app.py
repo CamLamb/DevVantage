@@ -1,8 +1,8 @@
 """The local server. It binds to 127.0.0.1 and only answers requests addressed to it."""
 
 import argparse
-import os
 import re
+from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request
 from markupsafe import Markup, escape
@@ -142,10 +142,13 @@ def main() -> None:
     """Start the server on 127.0.0.1."""
     parser = argparse.ArgumentParser(prog="devvantage")
     parser.add_argument(
-        "--config", default=os.environ.get("DEVVANTAGE_CONFIG", "devvantage.yaml")
+        "--config-dir",
+        default="~/.devvantage",
+        help="folder holding devvantage.yaml; use one per set of repos",
     )
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args()
     token = find_token()
-    app.config.update(CONFIG=args.config, GH=GitHub(token) if token else None)
+    config = Path(args.config_dir).expanduser() / "devvantage.yaml"
+    app.config.update(CONFIG=str(config), GH=GitHub(token) if token else None)
     app.run(host="127.0.0.1", port=args.port)
