@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>DevVantage</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" hx-get="/f/home" hx-target="#main" hx-push-url="/">DevVantage</a>
+  <nav>
+    <a href="/" hx-get="/f/home" hx-target="#main" hx-push-url="/">Home</a>
+    <a href="/f/setup" hx-get="/f/setup" hx-target="#main">Setup</a>
+  </nav>
+  <button type="button" class="refresh" hx-get="/f/refresh" hx-target="#main" title="Fetch fresh data from GitHub">Refresh</button>
+</header>
+<main id="main" hx-get="{{main_url}}" hx-trigger="load" hx-indicator="#loading">
+  <p id="loading" class="loading">Loading from GitHub…</p>
+</main>
+<footer class="foot">DevVantage {{version}} · read-only · running on this machine only</footer>
+</body>
+</html>

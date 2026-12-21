@@ -1,0 +1,53 @@
+# DevVantage config. Copy to devvantage.yaml and edit.
+# Keep your real config somewhere private: it will hold internal URLs.
+# The file is re-read when it changes, so edits show on the next refresh.
+
+github:
+  org: your-org                      # default owner for repo names below
+
+# Which repos to show. Pick one or more; results are merged.
+discover:
+  - org: your-org                    # every repo in the org
+  # - org: your-org
+  #   team: platform                 # only repos the team has access to
+  # - user: your-github-login        # repos you own (private ones too, if it's you)
+  # - org: your-org
+  #   topics: [web]                  # only repos with any of these topics
+
+exclude: [old-prototype]             # repo names to leave out
+include_archived: false
+include_forks: false
+
+watch:                               # packages to show in the Versions column
+  pypi: [django, wagtail]
+
+minimums:                            # team policy; anything older is flagged red
+  python: "3.12"
+  node: "24"
+  django: "5.2"
+  wagtail: "7.4"
+
+sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # example values; use your own policy
+
+link_templates:                      # {service}, {repo}, {name} are filled per project
+  datadog_dashboard: "https://app.datadoghq.eu/dashboard/abc-123?tpl_var_service={service}"
+
+team_links:
+  - {name: GitHub security overview, url: "https://github.com/orgs/your-org/security"}
+
+defaults:
+  lockfiles: auto                    # poetry.lock, uv.lock or requirements*.txt at the repo root
+
+# Optional: add detail to any repo. Repos listed here are shown even without discover.
+projects:
+  - name: web-portal
+    repo: web-portal
+    deploy_repo: web-portal-deploy
+    datadog_service: web-portal
+    lockfiles:                       # override auto-detection; files are merged
+      - path: backend/poetry.lock
+    environments:
+      - {name: Production, url: "https://example.com"}
+      - {name: Staging, url: "https://staging.example.com"}
+    links:
+      - {name: Hosted docs, url: "https://docs.example.com"}
