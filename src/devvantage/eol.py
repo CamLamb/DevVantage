@@ -52,7 +52,7 @@ def rule(
     """(level, reason) for the version's release cycle, or None if there's none.
 
     Past EOL is bad; EOL within 90 days is warn; security fixes only is a note
-    (level ok) unless `amber`; behind the latest patch is a note.
+    unless `amber`; behind the latest patch is a note. Notes show like ok.
     """
     if name not in PRODUCTS:
         return None
@@ -65,19 +65,17 @@ def rule(
     c = max(cycles, key=lambda r: len(_parts(r["name"])))  # 3.1 isn't 3.10
     today = today or datetime.now(UTC).date()
     eol = date.fromisoformat(c["eolFrom"]) if c.get("eolFrom") else None
-    label = f"{name} {c['name']}"
     latest = (c.get("latest") or {}).get("name") or ""
-    until = f", until {_day(eol)}" if eol else ""
+    on = f" on {_day(eol)}" if eol else ""
+    until = f" until {_day(eol)}" if eol else ""
     if c.get("isEol") or (eol and eol <= today):
-        on = f" on {_day(eol)}" if eol else ""
-        found = "bad", f"Past end of life: {label} reached end of life{on}"
+        found = "bad", f"Past end of life{on}"
     elif eol and (eol - today).days <= SOON_DAYS:
-        found = "warn", f"End of life soon: {label} reaches end of life on {_day(eol)}"
+        found = "warn", f"End of life{on}"
     elif c.get("isEoas"):
-        level = "warn" if amber else "ok"
-        found = level, f"Security fixes only: {label} gets security fixes only{until}"
+        found = ("warn" if amber else "note"), f"Security fixes{until}"
     elif latest and len(have) > len(_parts(c["name"])) and have < _parts(latest):
-        found = "ok", f"Patch behind: {latest} is available"
+        found = "note", f"{latest} is available"
     else:
-        found = "ok", "Supported" + (f" until {_day(eol)}" if eol else "")
+        found = "ok", f"Supported{until}"
     return found

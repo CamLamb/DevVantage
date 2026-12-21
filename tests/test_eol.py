@@ -11,56 +11,14 @@ TODAY = date(2026, 12, 21)  # the day the responses were recorded
 @pytest.mark.parametrize(
     ("name", "value", "amber", "level", "reason"),
     [
-        (
-            "python",
-            "3.10.4",
-            False,
-            "bad",
-            "Past end of life: python 3.10 reached end of life on 1 Oct 2026",
-        ),
-        (
-            "wagtail",
-            "8.0.2",
-            False,
-            "warn",
-            "End of life soon: wagtail 8.0 reaches end of life on 2 Feb 2027",
-        ),
-        (
-            "django",
-            "5.2.20",
-            False,
-            "ok",
-            "Security fixes only: django 5.2 gets security fixes only, until 30 Apr 2028",
-        ),
-        (
-            "django",
-            "5.2.20",
-            True,
-            "warn",
-            "Security fixes only: django 5.2 gets security fixes only, until 30 Apr 2028",
-        ),
-        ("python", "3.14.2", False, "ok", "Patch behind: 3.14.11 is available"),
-        (
-            "python",
-            "3.14",
-            False,
-            "ok",
-            "Supported until 31 Oct 2030",
-        ),  # no patch number
-        (
-            "python",
-            "3.1.5",
-            False,
-            "bad",
-            "Past end of life: python 3.1 reached end of life on 9 Apr 2012",
-        ),  # not 3.10
-        (
-            "wagtail",
-            "8.1.1",
-            False,
-            "ok",
-            "Supported until 4 May 2027",
-        ),  # EOL 134 days away
+        ("python", "3.10.4", False, "bad", "Past end of life on 1 Oct 2026"),
+        ("wagtail", "8.0.2", False, "warn", "End of life on 2 Feb 2027"),
+        ("django", "5.2.20", False, "note", "Security fixes until 30 Apr 2028"),
+        ("django", "5.2.20", True, "warn", "Security fixes until 30 Apr 2028"),
+        ("python", "3.14.2", False, "note", "3.14.11 is available"),
+        ("python", "3.14", False, "ok", "Supported until 31 Oct 2030"),  # no patch
+        ("python", "3.1.5", False, "bad", "Past end of life on 9 Apr 2012"),  # not 3.10
+        ("wagtail", "8.1.1", False, "ok", "Supported until 4 May 2027"),  # 134 days
     ],
 )
 def test_rules(name, value, amber, level, reason):

@@ -22,7 +22,7 @@
       {% endif %}
       {% if r.versions_error %}<td colspan="{{ columns | length }}"><span class="flag amber" title="{{ r.versions_error }}">Unknown</span></td>
       {% else %}{% for c in columns %}{% set v = r.versions[c] %}
-      <td title="{{ v.reason }}">{% if v.level == "ok" %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+      <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
       {% endfor %}{% endif %}
     </tr>
   {% else %}

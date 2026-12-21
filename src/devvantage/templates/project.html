@@ -59,9 +59,9 @@
   {% for v in page.versions %}
   <tr>
     <td>{{ v.name }}</td>
-    <td title="{{ v.reason }}">{% if v.level == "ok" %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+    <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
     <td class="mono">{{ v.minimum or "–" }}</td>
-    <td class="{{ 'over' if v.level == 'bad' }}">{{ v.reason }}</td>
+    <td class="{{ {'bad': 'over', 'warn': 'soon', 'note': 'muted'}.get(v.level, '') }}">{{ v.reason }}</td>
     <td class="muted">{{ v.source }}</td>
   </tr>
   {% endfor %}

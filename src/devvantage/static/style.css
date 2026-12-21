@@ -21,5 +21,5 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}th
 .flag{border:1px solid;border-radius:6px;padding:1px 8px}.flag.amber{background:var(--amber-bg);color:var(--amber);border-color:#FCD34D}.flag.red{background:var(--red-bg);color:var(--red);border-color:#FCA5A5}
 .card.amber{background:#FFFBEB;border-color:#FCD34D;color:var(--amber)}a.card{text-decoration:none;color:inherit}.card small{color:var(--mute)}
 th small{display:block;font-weight:400;color:var(--mute)}
-.over{color:var(--red);font-weight:600}.picker{display:flex;gap:8px;align-items:end}.picker select{min-height:44px;font-size:16px}
+.over{color:var(--red);font-weight:600}.soon{color:#D97706}.picker{display:flex;gap:8px;align-items:end}.picker select{min-height:44px;font-size:16px}
 .prs{list-style:none;padding:0}.prs li{padding:8px 0;border-bottom:1px solid var(--border)}.small{font-size:13px;font-weight:400}

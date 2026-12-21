@@ -65,7 +65,10 @@ def check(
     *,
     eol_rules: dict[str, Any] | None = None,
 ) -> Version:
-    """The minimum is checked first; if it passes, the end-of-life rule (if any) decides."""
+    """The minimum is checked first; if it passes, the end-of-life rule (if any) decides.
+
+    level is ok, note (shown like ok), warn (amber), bad (red) or unknown.
+    """
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
     elif minimum and below(value, minimum):
