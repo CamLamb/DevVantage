@@ -77,9 +77,20 @@ def test_python_source_order():
     assert found(**{".tool-versions": tools}) == ("3.10.4", ".tool-versions")
 
 
-def test_sbom_keeps_exact_versions_only():
-    """Sbom keeps exact versions only."""
-    assert packages(gh(), "acme/web") == {"django": "5.1.4"}
+def test_sbom_marks_inexact_versions():
+    """A range or blank version counts as present but unknown."""
+    assert packages(gh(), "acme/web") == {
+        "django": "5.1.4",
+        "wagtail": None,
+        "requests": None,
+    }
+
+
+def test_unused_packages_show_a_dash(client):
+    """Watched packages the repo doesn't use show a dash, not unknown."""
+    yaml = "projects: [{repo: acme/web}]\nwatch: [django, flask]"
+    page = client(yaml, gh()).get("/").data.decode()
+    assert 'title="Not used by this repo"><span class="muted">–</span>' in page
 
 
 def test_home_flags_versions(client):
