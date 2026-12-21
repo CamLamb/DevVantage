@@ -80,12 +80,34 @@ def test_copy_feeds_the_image_to_the_tool(monkeypatch, tmp_path):
     assert calls == [(["wl-copy"], b"png")]
 
 
-def test_copy_failure_says_the_file_was_saved(monkeypatch, tmp_path):
-    """Copy failure says the file was saved."""
+def test_copy_failure_says_what_failed(monkeypatch, tmp_path):
+    """Copy failure says what failed."""
     path = tmp_path / "out.png"
     path.write_bytes(b"png")
     monkeypatch.setattr(
         export, "copy_command", lambda _path: ["no-such-clipboard-tool"]
     )
-    with pytest.raises(SystemExit, match="Saved .*out.png, but couldn't copy"):
+    with pytest.raises(SystemExit, match="Couldn't copy the image"):
         export.copy_to_clipboard(path)
+
+
+def test_copy_without_a_path_uses_a_temporary_file(monkeypatch):
+    """Copy without a path uses a temporary file."""
+    seen = []
+
+    def render(_app, path):
+        path.write_bytes(b"png")
+
+    monkeypatch.setattr(export, "render", render)
+    monkeypatch.setattr(export, "copy_to_clipboard", lambda path: seen.append(path))
+    export_png(app_module.app, None, copy=True)
+    assert seen[0].name == "home.png"
+    assert not seen[0].exists()
+
+
+def test_export_needs_a_path_or_copy(monkeypatch):
+    """Export needs a path or copy."""
+    monkeypatch.setattr(sys, "argv", ["devvantage", "export"])
+    monkeypatch.setattr(app_module, "find_token", lambda: None)
+    with pytest.raises(SystemExit, match="2"):
+        app_module.main()

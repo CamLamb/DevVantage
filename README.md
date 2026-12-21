@@ -95,10 +95,11 @@ Save the Home page as an image. It needs the optional `png` extra and a browser 
 ```sh
 uv tool install 'devvantage[png]' && uvx playwright install chromium
 devvantage export home.png
-devvantage export home.png --copy   # also put the image on the clipboard
+devvantage export --copy           # just copy it to the clipboard, saving no file
+devvantage export home.png --copy   # save it and copy it
 ```
 
-It writes that one file and publishes nothing. `--copy` needs `wl-copy` or `xclip` on Linux; macOS and Windows need nothing extra.
+It writes that one file (or none, with `--copy` alone) and publishes nothing. `--copy` needs `wl-copy` or `xclip` on Linux; macOS and Windows need nothing extra.
 
 ## Development
 

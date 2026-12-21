@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from threading import Thread
 
@@ -56,13 +57,27 @@ def copy_to_clipboard(path: Path) -> None:
         with path.open("rb") as image:
             subprocess.run(command, stdin=image, env=env, check=True)
     except (subprocess.CalledProcessError, OSError) as e:
-        raise SystemExit(
-            f"Saved {path}, but couldn't copy it to the clipboard: {e}"
-        ) from None
+        raise SystemExit(f"Couldn't copy the image to the clipboard: {e}") from None
 
 
-def export_png(app: Flask, path: Path, copy: bool = False) -> None:
-    """Render Home to `path` with headless Chromium, and optionally copy it to the clipboard."""
+def export_png(app: Flask, path: Path | None, copy: bool = False) -> None:
+    """Save Home as a PNG at `path` and/or copy it to the clipboard.
+
+    With `copy` and no `path`, the image goes through a temporary file that is deleted.
+    """
+    if path is not None:
+        render(app, path)
+    if copy:
+        if path is not None:
+            copy_to_clipboard(path)
+        else:
+            with tempfile.TemporaryDirectory() as folder:
+                render(app, Path(folder) / "home.png")
+                copy_to_clipboard(Path(folder) / "home.png")
+
+
+def render(app: Flask, path: Path) -> None:
+    """Render Home to `path` with headless Chromium."""
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
@@ -84,5 +99,3 @@ def export_png(app: Flask, path: Path, copy: bool = False) -> None:
         ) from None
     finally:
         server.shutdown()
-    if copy:
-        copy_to_clipboard(path)
