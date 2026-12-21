@@ -88,11 +88,34 @@ To show a link as a small chip beside the Project title (after the repo link) in
 
 `team_links:` takes the same groups of `label: url` pairs, but the URLs are fixed (no `{name}` placeholders) and the card appears on Home, for links the whole team uses. Only the card is supported, so `pill: true` is ignored there.
 
-`deployments: true` adds a Deployments table to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date and ref (linked to the commit). It is off unless you turn it on.
+`deployments: true` adds Deployment cards to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date, how many days ago, and its ref (linked to the commit). It is off unless you turn it on.
 
-Under a project, `environments:` maps an environment name to its web address (e.g. `production: https://portal.your-org.com`). Each one shows as a pill beside the Project title, with or without `deployments: true`. With it on, the name in the Deployments table links there too; use the environment's name as GitHub spells it. When a project lists `environments:`, the Deployments table shows only those; without it, every environment is shown. Addresses must start with `https://` or `http://`.
+Under a project, `environments:` maps an environment name to its web address (e.g. `production: https://portal.your-org.com`). Each one shows as a pill beside the Project title, with or without `deployments: true`. With it on, its card has a Site link there too; use the environment's name as GitHub spells it. When a project lists `environments:`, the cards show only those, in that order (one with no deployment says so); without it, every environment is shown. Addresses must start with `https://` or `http://`.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
+
+## Export as PNG
+
+Save the Home page as an image. It needs the optional `png` extra, which pulls in [Playwright](https://playwright.dev/python/), and a Chromium for Playwright to drive. Install both once.
+
+**Installed with `uv tool`:**
+
+```sh
+uv tool install 'devvantage[png]'
+uv tool run --from 'devvantage[png]' playwright install chromium
+```
+
+**In a checkout of this repo:** `uv sync` already includes Playwright, so there is no `--extra png`. Run `uv run playwright install chromium` once, and put `uv run` before the commands below.
+
+Then:
+
+```sh
+devvantage export home.png          # save the image
+devvantage export --copy            # copy it to the clipboard, saving no file
+devvantage export home.png --copy   # save it and copy it
+```
+
+`--config-dir` works as usual. The command writes only the file you name (none with `--copy` alone) and publishes nothing. `--copy` needs `wl-copy` or `xclip` on Linux; macOS and Windows need nothing extra.
 
 ## Development
 
