@@ -117,41 +117,6 @@
         </table>
     </div>
 {% endif %}
-{% if page.deployments is not none or page.deployments_error %}
-    <h2>Deployments <a class="small" href="{{ gh }}/deployments">All deployments ↗</a></h2>
-    {% if page.deployments_error %}<p class="notice">Couldn't load deployments: {{ page.deployments_error }}</p>{% else %}
-        <div class="scroll">
-            <table class="deploys">
-                <thead>
-                    <tr>
-                        <th>Environment</th>
-                        <th>Deployed</th>
-                        <th>Ref</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for d in page.deployments %}
-                        <tr>
-                            <td>
-                                {% if d.site %}
-                                    <a href="{{ d.site }}" target="_blank" rel="noopener">{{ d.environment }} ↗</a>
-                                {% else %}
-                                    {{ d.environment }}
-                                {% endif %}
-                            </td>
-                            <td>{{ d.date }}</td>
-                            <td><a class="mono" href="{{ d.url }}">{{ d.ref }}</a></td>
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="3" class="muted">No deployments.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% endif %}
-{% endif %}
 {% if page.pulls or page.pulls_error %}
     <details>
         <summary>
@@ -207,14 +172,50 @@
     </details>
 {% endif %}
 </div>
-{% if page.links %}
-    <aside class="links">
-        <h2>Links</h2>
-        {% for g in page.links %}
-            <h3>{{ g.group }}</h3>
-            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
-        {% endfor %}
-    </aside>
+{% set deploys = page.deployments is not none or page.deployments_error %}
+{% if deploys or page.links %}
+    <div class="side">
+        {% if deploys %}
+            <section>
+                <h2>Deployments <a class="small" href="{{ gh }}/deployments">All ↗</a></h2>
+                {% if page.deployments_error %}
+                    <p class="notice">Couldn't load deployments: {{ page.deployments_error }}</p>
+                {% else %}
+                    <div class="deploys">
+                        {% for d in page.deployments %}
+                            <div class="deploy">
+                                <div class="env">
+                                    {{ d.environment }}
+                                    {% if d.site %}<a class="small"
+                                                      href="{{ d.site }}"
+                                                      target="_blank"
+                                                      rel="noopener">Site ↗</a>{% endif %}
+                                </div>
+                                {% if d.date %}
+                                    <b>{{ d.date }}</b>
+                                    <span class="muted small">{{ d.ago }}</span>
+                                    <a class="mono ref" href="{{ d.url }}">{{ d.ref }}</a>
+                                {% else %}
+                                    <span class="muted">No deployments</span>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <p class="muted">No deployments.</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+        {% if page.links %}
+            <aside class="links">
+                <h2>Links</h2>
+                {% for g in page.links %}
+                    <h3>{{ g.group }}</h3>
+                    {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                {% endfor %}
+            </aside>
+        {% endif %}
+    </div>
 {% endif %}
 </div>
 {% endblock %}

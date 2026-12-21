@@ -12,7 +12,7 @@ discover:
 # Repos to add by hand, or details for discovered ones.
 # projects:
 #   - repo: your-org/web-portal
-#     environments:          # a pill beside the title (also links the Deployments table)
+#     environments:          # a pill beside the title (also links the Deployments cards)
 #       production: https://portal.your-org.com
 
 # Optional: group repos under subheadings on the Home page (display only; a repo
