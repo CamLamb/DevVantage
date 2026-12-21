@@ -57,7 +57,6 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "versions_error": versions_error,
         "release": freshness(gh, project["repo"]),
         "scanning": scanning(gh, project["repo"]),
-        "links": links(config["links"], project)[0],
     }
     row["versions"] = {v["name"]: v for v in found}
     try:

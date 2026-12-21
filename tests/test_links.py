@@ -4,7 +4,7 @@ import pytest
 from test_project import gh
 
 from devvantage.config import ConfigError
-from devvantage.links import links
+from devvantage.links import links, team_links
 
 PROJECT = {"repo": "acme/web portal", "owner": "acme"}
 
@@ -71,11 +71,17 @@ def test_pills_shown_after_repo_pill(client):
     assert "<h3>Docs</h3>" in page
 
 
-def test_links_shown_on_home(client):
-    """Each row on Home lists its configured links, escaped; no column without links."""
-    config = 'projects: [{repo: acme/web}]\nlinks: {Docs: {Wiki: "https://d/{name}?a=1&b=<2>"}}'
+def test_team_links_shown_on_home(client):
+    """`team_links` make a Links card on Home with fixed URLs, escaped; none without it."""
+    config = 'projects: [{repo: acme/web}]\nteam_links: {Tools: {Status: "https://s.example/?a=1&b=<2>"}}'
     page = client(config, gh()).get("/").data.decode()
-    assert '<th class="links-cell">Links</th>' in page
-    assert 'href="https://d/web?a=1&amp;b=&lt;2&gt;">Wiki' in page
+    assert 'href="https://s.example/?a=1&amp;b=&lt;2&gt;"' in page
+    assert "<h3>Tools</h3>" in page
     page = client("projects: [{repo: acme/web}]", gh()).get("/").data.decode()
-    assert '<th class="links-cell">Links</th>' not in page
+    assert '<aside class="links">' not in page
+
+
+def test_team_links_reject_placeholders():
+    """Home links have no repo to fill in, so a placeholder is a config error."""
+    with pytest.raises(ConfigError, match="Wiki"):
+        team_links({"Docs": {"Wiki": "https://w/{name}"}})

@@ -256,16 +256,6 @@ a.card {
 .home th:nth-child(n + 6) {
   width: 120px;
 }
-.home th.links-cell {
-  width: 200px;
-}
-.links-cell a {
-  display: block;
-  white-space: nowrap;
-}
-.links-cell span {
-  margin-left: 4px;
-}
 @media (max-width: 600px) {
   .top {
     gap: 12px;
@@ -282,9 +272,6 @@ a.card {
 @media (max-width: 1020px) {
   .home {
     min-width: 980px;
-  }
-  .home.linked {
-    min-width: 1200px;
   }
   .scroll {
     overflow-x: auto;
