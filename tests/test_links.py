@@ -78,7 +78,7 @@ def test_team_links_shown_on_home(client):
     assert 'href="https://s.example/?a=1&amp;b=&lt;2&gt;"' in page
     assert "<h3>Tools</h3>" in page
     page = client("projects: [{repo: acme/web}]", gh()).get("/").data.decode()
-    assert '<aside class="links">' not in page
+    assert 'class="links team"' not in page
 
 
 def test_team_links_reject_placeholders():
