@@ -23,8 +23,8 @@
                         {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
                     </tr>
                 </thead>
-                <tbody>
-                    {% for group, counts, owned in sections %}
+                {% for group, counts, owned in sections %}
+                    <tbody>
                         {% if group %}
                             <tr class="group">
                                 <th>{{ group }}</th>
@@ -61,8 +61,8 @@
                                 {% endif %}
                             </tr>
                         {% endfor %}
-                    {% endfor %}
-                </tbody>
+                    </tbody>
+                {% endfor %}
             </table>
         </div>
     {% else %}
