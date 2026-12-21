@@ -1,7 +1,8 @@
 """Which versions a repo runs, compared against the team's minimums.
 
 Python comes from pyproject.toml, .python-version or .tool-versions. Packages come from
-GitHub's dependency graph (SBOM): an exact version, or the range as written.
+GitHub's dependency graph (SBOM): an exact version, or the range as written. Where the graph
+is inexact or blank, uv.lock or poetry.lock (same `[[package]]` layout) fills in the exact version.
 """
 
 import re
@@ -105,6 +106,23 @@ def packages(gh: GitHub, repo: str) -> dict[str, str | None]:
     return out
 
 
+def lockfile(gh: GitHub, repo: str) -> tuple[dict[str, str], str]:
+    """Exact versions from the repo's uv.lock or poetry.lock, and which file they came from."""
+    for path in ("uv.lock", "poetry.lock"):
+        try:
+            text = gh.read_file(repo, path)
+            found = tomllib.loads(text).get("package", []) if text else []
+        except (GitHubError, tomllib.TOMLDecodeError):
+            return {}, ""  # unreadable lockfile: keep what the graph says
+        if text:
+            return {
+                name_key(p["name"]): p["version"]
+                for p in found
+                if "name" in p and "version" in p
+            }, path
+    return {}, ""
+
+
 def check(
     name: str,
     value: str | None,
@@ -170,11 +188,18 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             None,
             f"Turn on the dependency graph for this repo to see package versions ({e.message})",
         )
+    inexact = any(
+        not ((pkgs or {}).get(name_key(n)) or "")[:1].isdigit() for n in config["watch"]
+    )
+    locked, lock_name = lockfile(gh, repo) if inexact else ({}, "")
     for n in config["watch"]:
+        value, source = (pkgs or {}).get(name_key(n)), GRAPH
+        if not (value or "")[:1].isdigit() and name_key(n) in locked:
+            value, source = locked[name_key(n)], lock_name
         v = check(
             n,
-            (pkgs or {}).get(name_key(n)),
-            GRAPH,
+            value,
+            source,
             minimums.get(n),
             why,
             eol_rules=rules,
