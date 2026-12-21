@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Tests for dependabot."""
 
 from datetime import UTC, datetime, timedelta
