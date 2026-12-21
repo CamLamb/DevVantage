@@ -32,38 +32,40 @@
                href="{{ gh }}/actions"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
         {% endif %}
     </div>
-    <h2>Dependabot alerts</h2>
-    {% if page.alerts_error %}
-        <p class="notice">{{ page.alerts_error }}.{% if page.alerts_off %} Turn it on under the repo's Settings, Advanced Security (<a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts">how to enable Dependabot alerts</a>).{% else %} You need admin or security manager access, and the <code>security_events</code> scope.{% endif %}</p>
-    {% else %}
-        <div class="scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Severity</th>
-                        <th>Package</th>
-                        <th>Advisory</th>
-                        <th>Open</th>
-                        <th>SLA</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for a in page.alerts %}
-                        <tr>
-                            <td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
-                            <td class="mono">{{ a.dependency.package.name }}</td>
-                            <td><a href="{{ a.html_url }}">{{ a.security_advisory.summary }}</a></td>
-                            <td>{{ a.days_open }} days</td>
-                        {% if a.sla is none %}<td class="muted">–</td>
-                    {% elif a.days_open > a.sla %}<td class="over">Over by {{ a.days_open - a.sla }} days</td>
-    {% else %}<td>{{ a.sla - a.days_open }} days left</td>{% endif %}
-        </tr>
-    {% else %}
-        <tr>
-            <td colspan="5" class="muted">No open alerts.</td>
-        </tr>
-    {% endfor %}
-    </tbody>
+    <div class="layout">
+        <div class="main-col">
+            <h2>Dependabot alerts</h2>
+            {% if page.alerts_error %}
+                <p class="notice">{{ page.alerts_error }}.{% if page.alerts_off %} Turn it on under the repo's Settings, Advanced Security (<a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts">how to enable Dependabot alerts</a>).{% else %} You need admin or security manager access, and the <code>security_events</code> scope.{% endif %}</p>
+            {% else %}
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Package</th>
+                                <th>Advisory</th>
+                                <th>Open</th>
+                                <th>SLA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in page.alerts %}
+                                <tr>
+                                    <td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
+                                    <td class="mono">{{ a.dependency.package.name }}</td>
+                                    <td><a href="{{ a.html_url }}">{{ a.security_advisory.summary }}</a></td>
+                                    <td>{{ a.days_open }} days</td>
+                                {% if a.sla is none %}<td class="muted">–</td>
+                            {% elif a.days_open > a.sla %}<td class="over">Over by {{ a.days_open - a.sla }} days</td>
+            {% else %}<td>{{ a.sla - a.days_open }} days left</td>{% endif %}
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="muted">No open alerts.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
     </table>
     </div>
 {% endif %}
@@ -131,4 +133,15 @@
     </table>
 </div>
 {% endif %}
+</div>
+{% if page.links %}
+    <aside class="links">
+        <h2>Links</h2>
+        {% for g in page.links %}
+            <h3>{{ g.group }}</h3>
+            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+        {% endfor %}
+    </aside>
+{% endif %}
+</div>
 {% endblock %}
