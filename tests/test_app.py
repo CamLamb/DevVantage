@@ -103,7 +103,7 @@ def test_home_has_one_table_per_owner(client):
     """Home has one table per owner."""
     cfg = "projects: [{repo: acme/web}, {repo: me/tool}, {repo: acme/api}]"
     page = client(cfg, FakeGitHub()).get("/").data
-    assert page.count(b"<table>") == 2
+    assert page.count(b'<table class="home">') == 2
     assert b"<h2>acme</h2>" in page
     assert b"<h2>me</h2>" in page
 
