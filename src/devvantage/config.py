@@ -46,6 +46,22 @@ def rule_path(rule: dict[str, str], me: str) -> str:
     return f"/orgs/{rule['org']}/repos"
 
 
+def discovered(gh: GitHub, rule: Any, exclude: list[str]) -> list[Project]:
+    """The repos one `discover` rule finds, minus archived repos, forks and `exclude`."""
+    if not isinstance(rule, dict) or not ({"org", "user"} & rule.keys()):
+        msg = "Each `discover` entry needs an org (and optional team) or a user"
+        raise ConfigError(msg)
+    path = rule_path(rule, gh.get("/user")["login"])
+    extra = {"affiliation": "owner"} if path == "/user/repos" else {}
+    topics = set(rule.get("topics", []))
+    return [
+        {"repo": r["full_name"]}
+        for r in gh.get(path, per_page=100, **extra)
+        if not (r.get("archived") or r.get("fork") or r["name"] in exclude)
+        and (not topics or topics & set(r.get("topics", [])))
+    ]
+
+
 def projects(gh: GitHub, config: dict[str, Any]) -> tuple[list[Project], list[str]]:
     """Every repo to show: those `discover` finds, plus any in `projects`.
 
@@ -54,21 +70,12 @@ def projects(gh: GitHub, config: dict[str, Any]) -> tuple[list[Project], list[st
     found: dict[str, Project] = {}
     errors: list[str] = []
     for rule in config["discover"]:
-        if not isinstance(rule, dict) or not ({"org", "user"} & rule.keys()):
-            msg = "Each `discover` entry needs an org (and optional team) or a user"
-            raise ConfigError(msg)
         try:
-            path = rule_path(rule, gh.get("/user")["login"])
-            extra = {"affiliation": "owner"} if path == "/user/repos" else {}
-            repos = gh.get(path, per_page=100, **extra)
+            repos = discovered(gh, rule, config["exclude"])
         except GitHubError as e:
             errors.append(f"Couldn't list repos for {rule}: {e}")
             continue
-        topics = set(rule.get("topics", []))
-        for r in repos:
-            skip = r.get("archived") or r.get("fork") or r["name"] in config["exclude"]
-            if not skip and (not topics or topics & set(r.get("topics", []))):
-                found[r["full_name"].lower()] = {"repo": r["full_name"]}
+        found.update({p["repo"].lower(): p for p in repos})
     for p in config["projects"]:
         if not isinstance(p, dict) or "/" not in str(p.get("repo", "")):
             msg = "Each `projects` entry needs `repo: owner/name`"
