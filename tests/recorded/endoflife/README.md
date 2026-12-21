@@ -1,7 +1,7 @@
 # Recorded endoflife.date responses
 
 `<product>.json` files in the shape of `https://endoflife.date/api/<product>.json`, recorded on
-21 Dec 2026. Tests pin "today" to that date (see `tests/test_eol.py`), so the statuses they
+21 Dec 2026 and cut down to the cycles the tests use. Tests pin "today" to that date (see `tests/test_eol.py`), so the statuses they
 expect stay true as real dates pass.
 
 These were built from the release data in the

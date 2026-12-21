@@ -98,8 +98,7 @@ LEVELS = ("bad", "warn", "note", "ok", "unknown")  # strictest first
 class VersionStatus:
     """A Version compared against the team's minimum and its end-of-life dates.
 
-    level is the strictest rule that applied, label names that rule, and reason says why
-    (it becomes the tooltip). cycle is the endoflife.date release cycle, when one was found.
+    level is the strictest rule that applied, label names it, and reason (the tooltip) says why.
     """
 
     version: Version
@@ -108,7 +107,7 @@ class VersionStatus:
     reason: str
     label: str = ""
     cycle: Cycle | None = None
-    eol_error: str | None = None
+    eol_level: str = ""  # "bad" past EOL, "warn" EOL within 90 days, else ""
 
 
 SEVERITIES = ("critical", "high", "medium", "low")

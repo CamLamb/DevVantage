@@ -67,21 +67,32 @@ def counts(report: ProjectReport) -> str:
 def version_chip(v: VersionStatus) -> str:
     label = f"{v.version.name} {v.version.value}"
     tip = f"{v.reason}. Read from {v.version.source}"
-    return f'<span class="chip {v.level}" title="{e(tip)}">{e(label)}</span>'
+    # Notes (security fixes only, patch behind) aren't needs-attention signals, so Home shows them as OK.
+    level = "ok" if v.level == "note" else v.level
+    return f'<span class="chip {level}" title="{e(tip)}">{e(label)}</span>'
+
+
+def status_cell(v: VersionStatus) -> str:
+    if v.level == "note":
+        text = f"{v.cycle.latest} available" if v.label == "Patch behind" and v.cycle else v.label
+        return f'<span class="muted" title="{e(v.reason)}">{e(text)}</span>'
+    if v.level == "ok":
+        return f'<span class="ok-text" title="{e(v.reason)}">OK</span>'
+    if v.level == "unknown":
+        return f'<span class="muted" title="{e(v.reason)}">–</span>'
+    return f'<span class="chip {v.level}" title="{e(v.reason)}">{e(v.label or "–")}</span>'
 
 
 def eol_cell(v: VersionStatus) -> str:
     """The end-of-life date for the version's cycle, linked to its endoflife.date page."""
     c = v.cycle
     if c is None:
-        if v.eol_error:
-            return f'<span class="muted" title="{e(v.eol_error)}">Unavailable</span>'
         return '<span class="muted">–</span>'
     if isinstance(c.eol, date):
         text = f"{c.eol.day} {c.eol:%b %Y}"
     else:
         text = "Ended" if c.eol is True else "Not set"
-    return ext_link(c.url, text)
+    return ext_link(c.url, text, f"eol-date {v.eol_level}".strip())
 
 
 def team_links(config: Config) -> str:
@@ -222,7 +233,7 @@ def project(config: Config, report: ProjectReport, projects: list[Project]) -> s
         rows = "".join(
             f"<tr><td>{e(v.version.name)}</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
             f"<td>{eol_cell(v)}</td>"
-            f'<td><span class="chip {v.level}" title="{e(v.reason)}">{e(v.label or "–")}</span></td>'
+            f"<td>{status_cell(v)}</td>"
             f"<td class='muted'>{e(v.version.source)}</td></tr>"
             for v in report.versions
         )

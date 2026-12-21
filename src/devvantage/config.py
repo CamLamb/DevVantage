@@ -55,6 +55,7 @@ class Config:
     include_archived: bool = False
     include_forks: bool = False
     eol_products: dict[str, str] = field(default_factory=dict)  # component name -> endoflife.date product
+    security_only_amber: bool = False  # `security_only: amber` shows security-only releases amber, not as a note
 
     def project(self, name: str) -> Project | None:
         return next((p for p in self.projects if p.name == name), None)
@@ -199,6 +200,7 @@ def parse(data: Any, path: Path) -> Config:
         lockfiles_default=str(defaults.get("lockfiles", "auto")),
         projects=tuple(projects),
         eol_products=_eol(data.get("eol")),
+        security_only_amber=str(data.get("security_only", "ok")).lower() == "amber",
     )
 
 

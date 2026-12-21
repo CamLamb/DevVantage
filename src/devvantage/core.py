@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from devvantage import lockfiles, rules
 from devvantage.config import Config, DiscoverRule
-from devvantage.eol import EndOfLife, EOLError
+from devvantage.eol import EndOfLife
 from devvantage.github import GitHub, GitHubError
 from devvantage.models import (
     SEVERITIES,
@@ -119,15 +119,14 @@ def status(
     config: Config | None = None,
     eol: EndOfLife | None = None,
 ) -> VersionStatus:
-    """Compare a version with the team minimum and, when there's a client and a product, endoflife.date."""
-    cycle, error = None, None
+    """Compare a version with the team minimum and, given a client, its endoflife.date cycle."""
     product = config.eol_products.get(version.name.lower()) if (config and eol) else None
-    if product and eol:
-        try:
-            cycle = eol.lookup(product, version.value)
-        except EOLError as e:
-            error = str(e)
-    return rules.evaluate(version, minimum, note, cycle, today=eol.today() if eol else None, eol_error=error)
+    return rules.evaluate(
+        version, minimum, note,
+        cycle=eol.lookup(product, version.value) if (eol and product) else None,
+        today=eol.today() if eol else None,
+        security_only_amber=bool(config and config.security_only_amber),
+    )
 
 
 def fetch_pulls(gh: GitHub, project: Project) -> list[PullRequest]:

@@ -63,7 +63,14 @@ See [`devvantage.example.yaml`](devvantage.example.yaml) for every option.
 | Open PRs, latest CI | The pulls and Actions runs APIs |
 | End-of-life and support dates | `https://endoflife.date/api/<product>.json`, cached for a day (`eol:` in the config maps names to products, or `eol: false` turns it off) |
 
-A version is red when it is below your team minimum or past end of life, amber when end of life is within 90 days or it only gets security fixes, and has a subtle note when it is behind the latest patch of its release cycle. The strictest rule wins, and the tooltip says which rule applied.
+A version is red when it is below your team minimum or past end of life, and amber when end of life is within 90 days. A release that only gets security fixes, or is behind the latest patch, gets a quiet note on its Project page. The strictest rule wins, and the tooltip says which rule applied.
+
+```yaml
+eol:                        # optional: python, node, django, wagtail, postgres, redis, opensearch are built in
+  postgres: amazon-rds-postgresql   # point a name at another endoflife.date product
+  wagtail: false                    # or skip one; `eol: false` turns the checks off
+security_only: amber        # optional: show security-fixes-only releases amber (default: a quiet note)
+```
 
 GitHub responses are cached in memory for 5 minutes, endoflife.date for a day. **Refresh** fetches fresh data.
 
