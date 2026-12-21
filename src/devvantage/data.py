@@ -7,6 +7,7 @@ from typing import Any
 
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
+from devvantage.links import links
 from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -98,6 +99,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls": [],
         "pulls_error": None,
         "ci": None,
+        "links": links(config["links"], project),
     }
     try:
         page["alerts"] = alerts(gh, repo, config.get("sla_days") or {})

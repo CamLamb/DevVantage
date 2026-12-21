@@ -10,7 +10,7 @@
   <button class="btn">Open</button>
 </form>
 <h1>{{ p.name }}</h1>
-<p><a class="mono" href="{{ gh }}">{{ p.repo }}</a></p>
+<p><a class="mono" href="{{ gh }}">{{ p.repo }}</a>{% for l in page.links %} · <a href="{{ l.url }}">{{ l.label }} ↗</a>{% endfor %}</p>
 
 <div class="cards">
   {% if page.alerts_error %}
