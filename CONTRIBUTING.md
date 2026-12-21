@@ -24,7 +24,9 @@ CI runs the same checks and blocks the PR if any fail.
   `# noqa: F401 - re-exported`.
 - No leading underscore on module-level functions: drop it, or move the
   function to a `services/` module. An underscore is fine on internal state
-  and on methods that are internal steps of their class.
+  and on methods that are internal steps of their class. Methods that
+  subclasses are meant to override (such as `get_context`) are public API,
+  so no underscore.
 - Tests use `FakeGitHub` from `tests/conftest.py`, never the real API.
 - DevVantage is read-only and local: GET-only HTTPS calls to GitHub and endoflife.date only, never log
   or store the token, escape all HTML.
