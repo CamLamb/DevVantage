@@ -21,7 +21,7 @@ CI runs the same checks and blocks the PR if any fail.
 - Don't loosen the Ruff or ty config in a feature PR. Change it in its own PR
   and say why.
 - No blanket `# noqa` or `# type: ignore`. Name the rule and give a reason:
-  `# noqa: S310 - HTTPS checked above`.
+  `# noqa: F401 - re-exported`.
 - Tests use `FakeGitHub` from `tests/conftest.py`, never the real API.
 - DevVantage is read-only and local: GET-only HTTPS calls to GitHub and endoflife.date only, never log
   or store the token, escape all HTML.
