@@ -63,3 +63,26 @@ def test_project_page_without_access(client):
 def test_unknown_project_is_404(client):
     """Unknown project is 404."""
     assert client(CONFIG, gh()).get("/project/acme/nope").status_code == 404
+
+
+def test_codeowners(client):
+    """Owners are listed with links to users and teams, and the file is linked."""
+    files = {
+        ".github/CODEOWNERS": "# c\n*.py @alice @acme/core  # x\ndocs/ dev@x.io\nlone\n"
+    }
+    fake = gh()
+    fake.routes["/repos/acme/web/contents/.github/CODEOWNERS"] = FakeGitHub(
+        files={"acme/web": files}
+    ).routes["/repos/acme/web/contents/.github/CODEOWNERS"]
+    page = client(CONFIG, fake).get("/project/acme/web").data.decode()
+    assert 'href="https://github.com/alice"' in page
+    assert 'href="https://github.com/orgs/acme/teams/core"' in page
+    assert "dev@x.io" in page
+    assert "blob/HEAD/.github/CODEOWNERS" in page
+    assert "lone" not in page
+
+
+def test_no_codeowners(client):
+    """A repo without the file says so."""
+    page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
+    assert "No CODEOWNERS file." in page
