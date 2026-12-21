@@ -1,7 +1,10 @@
 """Tests for deployments."""
 
+from datetime import date
+
 from conftest import FakeGitHub
 
+from devvantage.deployments import latest
 from devvantage.github import GitHubError
 
 CONFIG = "projects: [{repo: acme/web}]\n"
@@ -71,7 +74,7 @@ def test_environments_show_as_pills_and_link_deployments(client):
     assert 'href="https://portal.acme.com"' in off
     assert "Deployments" not in off
     on = client(config + "deployments: true", gh(rows)).get("/project/acme/web")
-    assert on.data.decode().count('href="https://portal.acme.com"') == 2  # pill + table
+    assert on.data.decode().count('href="https://portal.acme.com"') == 2  # pill + card
 
 
 def test_environment_url_must_be_http(client):
@@ -97,3 +100,39 @@ def test_only_listed_environments_are_shown(client):
     assert "commit/prod" in page
     assert "commit/pages" not in page
     assert "commit/none" not in page
+
+
+def test_cards_follow_config_order_and_show_days_ago(client):
+    """Cards are in `environments:` order, not date order, each with its age."""
+    rows = [
+        deployment("production", "2026-12-01T10:00:00Z", sha="prod"),
+        deployment("staging", "2026-12-10T10:00:00Z", sha="stg"),
+    ]
+    config = (
+        "projects: [{repo: acme/web, environments: "
+        "{production: 'https://a.com', staging: 'https://b.com'}}]\n"
+        "deployments: true"
+    )
+    today = date(2026, 12, 11)
+    found = latest(gh(rows), "acme/web", {"production": "x", "staging": "y"}, today)
+    assert [d["environment"] for d in found] == ["production", "staging"]
+    assert [d["ago"] for d in found] == ["10 days ago", "1 day ago"]
+    page = client(config, gh(rows)).get("/project/acme/web").data.decode()
+    assert page.index("production") < page.index("staging")
+
+
+def test_configured_environment_without_deployments(client):
+    """It still gets a card, saying there are no deployments."""
+    config = (
+        "projects: [{repo: acme/web, environments: {production: 'https://a.com'}}]\n"
+        "deployments: true"
+    )
+    page = client(config, gh([])).get("/project/acme/web").data.decode()
+    assert "No deployments" in page
+
+
+def test_deployed_today():
+    """A deployment on the same day reads "today"."""
+    rows = [deployment("production", "2026-12-11T10:00:00Z")]
+    found = latest(gh(rows), "acme/web", None, date(2026, 12, 11))
+    assert found[0]["ago"] == "today"
