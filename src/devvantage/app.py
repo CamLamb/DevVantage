@@ -77,6 +77,7 @@ def home() -> str:
 
 @app.route("/project/<path:repo>")
 def project(repo: str) -> str:
+    """Show one repo in detail."""
     config, results = checks()
     if config is None:
         return setup_page(results)
@@ -90,6 +91,7 @@ def project(repo: str) -> str:
 
 @app.route("/go")
 def go() -> Response:
+    """Open the project chosen in the picker."""
     return redirect(f"/project/{request.args.get('repo', '')}")
 
 
