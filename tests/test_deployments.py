@@ -80,3 +80,20 @@ def test_environment_url_must_be_http(client):
     page = client(config, gh([])).get("/project/acme/web").data.decode()
     assert "javascript:" not in page
     assert "should start with http(s)://" in page
+
+
+def test_only_listed_environments_are_shown(client):
+    """With `environments:` set, other environments (e.g. github-pages) are hidden."""
+    rows = [
+        deployment("production", "2026-12-01T10:00:00Z", sha="prod"),
+        deployment("github-pages", "2026-12-02T10:00:00Z", sha="pages"),
+        deployment("", "2026-12-03T10:00:00Z", sha="none"),
+    ]
+    config = (
+        "projects: [{repo: acme/web, environments: {production: 'https://a.com'}}]\n"
+        "deployments: true"
+    )
+    page = client(config, gh(rows)).get("/project/acme/web").data.decode()
+    assert "commit/prod" in page
+    assert "commit/pages" not in page
+    assert "commit/none" not in page
