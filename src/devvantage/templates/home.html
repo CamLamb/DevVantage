@@ -21,7 +21,7 @@
       {% if r.error %}
       <td colspan="4"><a class="flag amber" href="/project/{{ r.project.repo }}" title="{{ r.error }}">No access</a></td>
       {% else %}
-      {% for sev in r.counts %}<td>{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+      {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
       {% endif %}
       {% if r.versions_error %}<td colspan="{{ columns | length }}"><span class="flag amber" title="{{ r.versions_error }}">Unknown</span></td>
       {% else %}{% for c in columns %}{% set v = r.versions[c] %}
