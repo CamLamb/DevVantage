@@ -10,7 +10,7 @@ uv run ruff check --fix   # lint
 uv run ruff format        # format
 uv run ty check           # types
 uv run djlint --reformat src/devvantage/templates   # HTML templates
-npx prettier@3 --write src/devvantage/static        # CSS (needs Node)
+npx prettier@3.10.3 --write src/devvantage/static        # CSS (needs Node)
 uv run pytest             # tests
 ```
 
