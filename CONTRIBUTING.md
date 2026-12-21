@@ -10,7 +10,7 @@ uv run ruff check --fix   # lint
 uv run ruff format        # format
 uv run ty check           # types
 uv run djlint --reformat src/devvantage/templates   # HTML templates
-npx prettier@3 --write src/devvantage/static        # CSS (needs Node)
+npx prettier@3.10.3 --write src/devvantage/static        # CSS (needs Node)
 uv run pytest             # tests
 ```
 
@@ -47,15 +47,15 @@ Only the maintainer tags and publishes. PyPI uses trusted publishing: the
 `pypi` GitHub environment and the PyPI publisher for `publish.yml` already
 exist, so no token is needed.
 
-1. Bump `version` in `pyproject.toml`, run `uv lock`, and merge that PR.
-   PyPI rejects a version it already has.
-2. Check `uv build` works locally (`dist/` is git-ignored).
-3. Open the draft release that Release Drafter keeps up to date under
-   Releases. It lists merged PRs grouped by label. Check that its tag matches
-   the new version, and edit the notes if needed.
-4. Publish the release. `.github/workflows/publish.yml` then runs
+1. Check `uv build` works locally (`dist/` is git-ignored).
+2. Open the draft release that Release Drafter keeps up to date under
+   Releases. It lists merged PRs grouped by label. Set its tag to the new
+   version, e.g. `v0.2.1`, and edit the notes if needed. The tag is the
+   version (via hatch-vcs), so there is no version-bump PR. PyPI rejects a
+   version it already has.
+3. Publish the release. `.github/workflows/publish.yml` then runs
    `uv build` and `uv publish`.
-5. Check the new version on https://pypi.org/project/devvantage/.
+4. Check the new version on https://pypi.org/project/devvantage/.
 
 Label every PR `feature`, `bug` or `chore` so it lands in the right section of
 the notes, or `skip-changelog` to leave it out. If a label doesn't exist yet,

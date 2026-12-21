@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 from importlib.metadata import version
 
+import pytest
 from conftest import FakeGitHub
 
 from devvantage import app as app_module
@@ -103,7 +104,7 @@ def test_home_has_one_table_per_owner(client):
     """Home has one table per owner."""
     cfg = "projects: [{repo: acme/web}, {repo: me/tool}, {repo: acme/api}]"
     page = client(cfg, FakeGitHub()).get("/").data
-    assert page.count(b"<table>") == 2
+    assert page.count(b'<table class="home">') == 2
     assert b"<h2>acme</h2>" in page
     assert b"<h2>me</h2>" in page
 
@@ -140,3 +141,55 @@ def test_header_shows_version(client):
     """Every page's header shows the running version."""
     page = client("projects: [{repo: acme/web}]", FakeGitHub()).get("/").text
     assert f"v{version('devvantage')}" in page
+
+
+def test_group_names_matching_no_repo_are_reported(client):
+    """A group entry that matches no repo shows a notice instead of failing silently."""
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web, acme/nope]}"
+    page = client(yaml, FakeGitHub(ORG)).get("/").data.decode()
+    assert "Group Core: no repo called acme/nope" in page
+    assert "no repo called web" not in page
+
+
+def test_group_must_be_a_list(client):
+    """A group written as a string is a config error, not silently split into letters."""
+    page = client("groups: {Core: 'web, api'}", FakeGitHub(ORG)).get("/").data
+    assert b"<code>Core</code> should be a list" in page
+
+
+def test_github_data_is_cached_until_refresh():
+    """Going back to Home reuses what we fetched; only Refresh asks GitHub again."""
+    calls = []
+
+    class Counting(GitHub):
+        def _fetch(self, url):
+            calls.append(url)
+            return {"login": "me"}, ""
+
+    gh = Counting("token")
+    gh.get("/user")
+    gh.get("/user")
+    assert len(calls) == 1
+    gh.clear()
+    gh.get("/user")
+    assert len(calls) == 2
+
+
+def test_token_only_goes_to_api_github_com():
+    """A look-alike host that merely starts with the API address is refused."""
+    with pytest.raises(GitHubError, match="refusing"):
+        GitHub("token")._fetch("https://api.github.com.example.org/x")
+
+
+def test_group_row_sums_counts_and_skips_unchecked_repos(client):
+    """A group row adds up its repos' alerts; repos that couldn't be checked add nothing."""
+    alerts = [
+        {
+            "security_advisory": {"severity": "high"},
+            "created_at": "2026-12-01T00:00:00+00:00",
+        }
+    ] * 3
+    routes = {**ORG, "/repos/acme/web/dependabot/alerts": alerts}
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web, api]}"
+    page = client(yaml, FakeGitHub(routes)).get("/").data.decode()
+    assert '<span class="sev high">3</span>' in page.split("acme/web")[0]

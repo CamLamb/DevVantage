@@ -3,24 +3,23 @@
 {% set gh = "https://github.com/" ~ p.repo %}
 {% block title %}{{ p.name }} · DevVantage{% endblock %}
 {% block main %}
-    <form action="/go" class="picker">
-        <label>
-            Project
-            <select name="repo">
-                {% for o in projects %}<option value="{{ o.repo }}"
-                                               {{ "selected" if o.repo == p.repo }}>{{ o.name }}</option>{% endfor %}
-            </select>
-        </label>
-        <button class="btn">Open</button>
-    </form>
     <h1>{{ p.name }}</h1>
-    <p><a class="mono" href="{{ gh }}">{{ p.repo }}</a></p>
+    <p class="pills">
+        <a class="pill" href="{{ gh }}"><span>repo:</span> <span class="mono">{{ p.repo }}</span></a>
+        {% for pill in page.pills %}<a class="pill"
+                                       href="{{ pill.url }}">{{ pill.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+    </p>
     <div class="cards">
         {% if page.alerts_error %}
-            <a class="card amber" href="{{ gh }}/security/dependabot"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>
+            <a class="card amber"
+               href="{{ gh }}/security/dependabot"
+               target="_blank"
+               rel="noopener"><span>Dependabot alerts</span><b>{{ "Off" if page.alerts_off else "No access" }}</b><small>{{ page.alerts_error }}</small></a>
         {% else %}
             <a class="card {{ 'red' if page.alerts | selectattr('severity', 'in', ['critical', 'high']) | list }}"
-               href="{{ gh }}/security/dependabot">
+               href="{{ gh }}/security/dependabot"
+               target="_blank"
+               rel="noopener">
                 <span>Dependabot alerts</span><b>{{ page.alerts | length }}</b></a>
         {% endif %}
         {% for kind, label, path in (("code", "Code scanning alerts", "code-scanning"), ("secrets", "Secret scanning alerts", "secret-scanning")) %}
@@ -29,53 +28,57 @@
                href="{{ gh }}/security/{{ path }}"><span>{{ label }}</span><b>{{ "unavailable" if n is none else n }}</b></a>
         {% endfor %}
         {% if page.ci and page.ci.run %}
-            <a class="card {{ 'red' if page.ci.run.conclusion == 'failure' }}"
-               href="{{ page.ci.run.html_url }}">
-                <span>Latest CI on {{ page.ci.branch }}</span><b>{{ (page.ci.run.conclusion or page.ci.run.status) | capitalize }}</b><small>{{ page.ci.run.name }}</small></a>
+            <a class="card {{ 'red' if page.ci.run.conclusion in ('failure', 'startup_failure', 'timed_out') }}"
+               href="{{ page.ci.run.html_url }}"
+               target="_blank"
+               rel="noopener">
+                <span>Latest CI on {{ page.ci.branch }}</span><b>{{ (page.ci.run.conclusion or page.ci.run.status) | replace('_', ' ') | capitalize }}</b><small>{{ page.ci.run.name }}</small></a>
         {% else %}
             <a class="card"
-               href="{{ gh }}/actions"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
+               href="{{ gh }}/actions"
+               target="_blank"
+               rel="noopener"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
         {% endif %}
     </div>
-    <h2>Dependabot alerts</h2>
-    {% if page.alerts_error %}
-        <p class="notice">{{ page.alerts_error }}.{% if page.alerts_off %} Turn it on under the repo's Settings, Advanced Security (<a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts">how to enable Dependabot alerts</a>).{% else %} You need admin or security manager access, and the <code>security_events</code> scope.{% endif %}</p>
-    {% else %}
-        <div class="scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Severity</th>
-                        <th>Package</th>
-                        <th>Advisory</th>
-                        <th>Open</th>
-                        <th>SLA</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for a in page.alerts %}
-                        <tr>
-                            <td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
-                            <td class="mono">{{ a.dependency.package.name }}</td>
-                            <td><a href="{{ a.html_url }}">{{ a.security_advisory.summary }}</a></td>
-                            <td>{{ a.days_open }} days</td>
-                        {% if a.sla is none %}<td class="muted">–</td>
-                    {% elif a.days_open > a.sla %}<td class="over">Over by {{ a.days_open - a.sla }} days</td>
-    {% else %}<td>{{ a.sla - a.days_open }} days left</td>{% endif %}
-        </tr>
-    {% else %}
-        <tr>
-            <td colspan="5" class="muted">No open alerts.</td>
-        </tr>
-    {% endfor %}
-    </tbody>
+    <div class="layout">
+        <div class="main-col">
+            <h2>Dependabot alerts</h2>
+            {% if page.alerts_error %}
+                <p class="notice">{{ page.alerts_error }}.{% if page.alerts_off %} Turn it on under the repo's Settings, Advanced Security (<a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts">how to enable Dependabot alerts</a>).{% else %} You need admin or security manager access, and the <code>security_events</code> scope.{% endif %}</p>
+            {% elif not page.alerts %}
+                <p class="ok">✓ No open alerts</p>
+            {% else %}
+                <div class="scroll">
+                    <table class="alerts">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Package</th>
+                                <th>Advisory</th>
+                                <th>Open</th>
+                                <th>SLA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in page.alerts %}
+                                <tr>
+                                    <td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
+                                    <td class="mono">{{ a.dependency.package.name }}</td>
+                                    <td><a href="{{ a.html_url }}">{{ a.security_advisory.summary }}</a></td>
+                                    <td>{{ a.days_open }} days</td>
+                                {% if a.sla is none %}<td class="muted">–</td>
+                            {% elif a.days_open > a.sla %}<td class="over">Over by {{ a.days_open - a.sla }} days</td>
+            {% else %}<td>{{ a.sla - a.days_open }} days left</td>{% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
     </table>
     </div>
 {% endif %}
 <h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
 {% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
     <div class="scroll">
-        <table>
+        <table class="versions">
             <thead>
                 <tr>
                     <th>Component</th>
@@ -99,13 +102,65 @@
         </table>
     </div>
 {% endif %}
-<h2>Open pull requests <a class="small" href="{{ gh }}/pulls">All PRs ↗</a></h2>
-{% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
-<ul class="prs">
-    {% for pr in page.pulls %}
-        <li><a href="{{ pr.html_url }}">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span></li>
-    {% else %}
-        {% if not page.pulls_error %}<li class="muted">No open pull requests.</li>{% endif %}
-    {% endfor %}
-</ul>
+{% if page.pulls or page.pulls_error %}
+    <details>
+        <summary>
+            <h2 class="inline">
+                Open pull requests{% if page.pulls %}<span class="muted"> ({{ page.pulls | length }})</span>{% endif %}
+            </h2>
+            <a class="small right"
+               href="{{ gh }}/pulls"
+               target="_blank"
+               rel="noopener">All PRs ↗</a>
+        </summary>
+        {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
+        <ul class="prs">
+            {% for pr in page.pulls %}
+                <li>
+                    <a href="{{ pr.html_url }}" target="_blank" rel="noopener">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </details>
+{% endif %}
+{% if page.codeowners or page.codeowners_error %}
+    <h2>Code owners{% if page.codeowners %} <a class="small"
+                                               href="{{ gh }}/blob/HEAD/{{ page.codeowners.path }}">{{ page.codeowners.path }} ↗</a>{% endif %}</h2>
+    {% if page.codeowners_error %}<p class="notice">Couldn't read CODEOWNERS: {{ page.codeowners_error }}</p>
+{% else %}
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:30%">Pattern</th>
+                    <th>Owners</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in page.codeowners.rules %}
+                    <tr>
+                        <td class="mono">{{ r.pattern }}</td>
+                        <td>{% for o in r.owners %}{% set url = o | owner_url %}{% if url %}<a href="{{ url }}">{{ o }}</a>{% else %}{{ o }}{% endif %}{{ " " }}{% endfor %}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2" class="muted">The file lists no owners.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endif %}
+</div>
+{% if page.links %}
+    <aside class="links">
+        <h2>Links</h2>
+        {% for g in page.links %}
+            <h3>{{ g.group }}</h3>
+            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+        {% endfor %}
+    </aside>
+{% endif %}
+</div>
 {% endblock %}

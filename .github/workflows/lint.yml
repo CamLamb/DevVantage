@@ -9,8 +9,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.11"
       - run: uv sync --locked
@@ -23,4 +23,4 @@ jobs:
       - name: Templates (djLint)
         run: uv run djlint --check src/devvantage/templates
       - name: CSS (Prettier)
-        run: npx --yes prettier@3 --check src/devvantage/static
+        run: npx --yes prettier@3.10.3 --check src/devvantage/static
