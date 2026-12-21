@@ -15,6 +15,7 @@ SECTIONS: dict[str, type] = {
     "watch": list,
     "minimums": dict,
     "groups": dict,
+    "links": dict,
 }
 
 
