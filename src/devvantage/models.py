@@ -5,6 +5,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from devvantage.eol import Cycle
 
 
 @dataclass(frozen=True)
@@ -87,14 +91,24 @@ class CIRun:
     created_at: datetime
 
 
+LEVELS = ("bad", "warn", "note", "ok", "unknown")  # strictest first
+
+
 @dataclass
 class VersionStatus:
-    """A Version compared against the team's policy."""
+    """A Version compared against the team's minimum and its end-of-life dates.
+
+    level is the strictest rule that applied, label names that rule, and reason says why
+    (it becomes the tooltip). cycle is the endoflife.date release cycle, when one was found.
+    """
 
     version: Version
     minimum: str | None
-    level: str  # "ok" | "warn" | "bad" | "unknown"
+    level: str  # "bad" (red) | "warn" (amber) | "note" (subtle) | "ok" | "unknown"
     reason: str
+    label: str = ""
+    cycle: Cycle | None = None
+    eol_error: str | None = None
 
 
 SEVERITIES = ("critical", "high", "medium", "low")
@@ -116,6 +130,7 @@ class ProjectReport:
 
     @property
     def below_minimum(self) -> int:
+        """Versions shown red: below the team minimum or past end of life."""
         return sum(1 for v in self.versions if v.level == "bad")
 
     @property

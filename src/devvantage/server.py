@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 from devvantage import __version__, core, views
 from devvantage.config import ConfigError, ConfigLoader
+from devvantage.eol import EndOfLife
 from devvantage.github import GitHub, GitHubError, find_token
 
 HOST = "127.0.0.1"
@@ -22,10 +23,11 @@ PORT = 8765
 class App:
     """Everything a request needs. Kept separate from the HTTP handler so it can be tested."""
 
-    def __init__(self, loader: ConfigLoader, gh: GitHub, token_source: str):
+    def __init__(self, loader: ConfigLoader, gh: GitHub, token_source: str, eol: EndOfLife | None = None):
         self.loader = loader
         self.gh = gh
         self.token_source = token_source
+        self.eol = eol  # kept for a day; Refresh only clears the GitHub cache
 
     def checks(self) -> tuple[bool, list[tuple[str, bool, str]]]:
         out: list[tuple[str, bool, str]] = []
@@ -73,13 +75,13 @@ class App:
             path = "/home"
         projects, errors = core.discover(self.gh, config)
         if path == "/home":
-            return views.home(config, core.build_home(self.gh, config, projects), errors)
+            return views.home(config, core.build_home(self.gh, config, projects, self.eol), errors)
         if path.startswith("/project/"):
             name = unquote(path.removeprefix("/project/"))
             project = next((p for p in projects if p.name == name), None)
             if project is None:
                 return views.not_found(name)
-            report = core.build_report(self.gh, config, project, detail=True)
+            report = core.build_report(self.gh, config, project, detail=True, eol=self.eol)
             return views.project(config, report, projects)
         return views.not_found(path)
 
@@ -122,7 +124,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     token, source = find_token()
-    app = App(ConfigLoader(args.config), GitHub(token), source)
+    app = App(ConfigLoader(args.config), GitHub(token), source, EndOfLife())
     httpd = ThreadingHTTPServer((HOST, args.port), make_handler(app))
     url = f"http://{HOST}:{args.port}/"
     print(f"DevVantage {__version__} running at {url} (Ctrl+C to stop)")

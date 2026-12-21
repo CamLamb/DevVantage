@@ -27,6 +27,15 @@ minimums:                            # team policy; anything older is flagged re
   django: "5.2"
   wagtail: "7.4"
 
+# End-of-life dates come from endoflife.date and are cached for a day. Red: past EOL.
+# Amber: EOL within 90 days, or security fixes only. A subtle note: behind on patches.
+# python, node, django, wagtail, postgres, redis and opensearch are looked up already;
+# map other names here, point one at a different product, or set one to false to skip it.
+# `eol: false` turns the checks off and stops all calls to endoflife.date.
+eol:
+  node: nodejs
+  # postgres: amazon-rds-postgresql  # managed services have their own EOL dates
+
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # example values; use your own policy
 
 link_templates:                      # {service}, {repo}, {name} are filled per project

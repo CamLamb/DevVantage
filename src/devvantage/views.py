@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from html import escape
 from urllib.parse import quote
 
@@ -69,6 +70,20 @@ def version_chip(v: VersionStatus) -> str:
     return f'<span class="chip {v.level}" title="{e(tip)}">{e(label)}</span>'
 
 
+def eol_cell(v: VersionStatus) -> str:
+    """The end-of-life date for the version's cycle, linked to its endoflife.date page."""
+    c = v.cycle
+    if c is None:
+        if v.eol_error:
+            return f'<span class="muted" title="{e(v.eol_error)}">Unavailable</span>'
+        return '<span class="muted">–</span>'
+    if isinstance(c.eol, date):
+        text = f"{c.eol.day} {c.eol:%b %Y}"
+    else:
+        text = "Ended" if c.eol is True else "Not set"
+    return ext_link(c.url, text)
+
+
 def team_links(config: Config) -> str:
     if not config.team_links:
         return ""
@@ -83,7 +98,7 @@ def summary_cards(reports: list[ProjectReport]) -> str:
         n = sum(r.count(s) for r in reports)
         cards.append(f'<div class="card {s if n else ""}"><b>{n}</b><span>{labels[s]}</span></div>')
     below = sum(r.below_minimum for r in reports)
-    cards.append(f'<div class="card {"bad" if below else ""}"><b>{below}</b><span>Below minimum version</span></div>')
+    cards.append(f'<div class="card {"bad" if below else ""}"><b>{below}</b><span>Below minimum or past EOL</span></div>')
     return f'<div class="cards">{"".join(cards)}</div>'
 
 
@@ -115,7 +130,7 @@ def home(config: Config, reports: list[ProjectReport], errors: list[str] | None 
         )
     return (
         f"{warnings(errors or [])}{team_links(config)}{summary_cards(reports)}"
-        '<h2>Projects</h2><p class="muted small">Most urgent first: critical, then high alerts, then versions below the team minimum.</p>'
+        '<h2>Projects</h2><p class="muted small">Most urgent first: critical, then high alerts, then versions below the team minimum or past end of life.</p>'
         '<div class="scroll"><table class="projects"><thead><tr><th>Project</th>'
         '<th class="num" title="Critical">C</th><th class="num" title="High">H</th>'
         '<th class="num" title="Medium">M</th><th class="num" title="Low">L</th>'
@@ -204,16 +219,16 @@ def project(config: Config, report: ProjectReport, projects: list[Project]) -> s
     elif not report.versions:
         versions = '<p class="muted">No versions found. Add packages under <code>watch.pypi</code> or set <code>lockfiles</code> for this project.</p>'
     else:
-        labels = {"ok": "OK", "warn": "Check", "bad": "Below minimum", "unknown": "–"}
         rows = "".join(
             f"<tr><td>{e(v.version.name)}</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
-            f'<td><span class="chip {v.level}" title="{e(v.reason)}">{labels[v.level]}</span></td>'
+            f"<td>{eol_cell(v)}</td>"
+            f'<td><span class="chip {v.level}" title="{e(v.reason)}">{e(v.label or "–")}</span></td>'
             f"<td class='muted'>{e(v.version.source)}</td></tr>"
             for v in report.versions
         )
         versions = (
             '<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Version</th><th>Minimum</th>'
-            f"<th>Status</th><th>Read from</th></tr></thead><tbody>{rows}</tbody></table></div>"
+            f"<th>End of life</th><th>Status</th><th>Read from</th></tr></thead><tbody>{rows}</tbody></table></div>"
         )
 
     # Pull requests

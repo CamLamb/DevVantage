@@ -54,6 +54,7 @@ class Config:
     exclude: tuple[str, ...] = ()
     include_archived: bool = False
     include_forks: bool = False
+    eol_products: dict[str, str] = field(default_factory=dict)  # component name -> endoflife.date product
 
     def project(self, name: str) -> Project | None:
         return next((p for p in self.projects if p.name == name), None)
@@ -118,6 +119,26 @@ def _discover(raw: Any, org: str | None) -> tuple[DiscoverRule, ...]:
     return tuple(rules)
 
 
+def _eol(raw: Any) -> dict[str, str]:
+    """eol: false turns end-of-life checks off; a mapping adds or changes products (false drops one)."""
+    from devvantage.eol import DEFAULT_PRODUCTS
+
+    if raw is False:
+        return {}
+    products = dict(DEFAULT_PRODUCTS)
+    if raw is None or raw is True:
+        return products
+    if not isinstance(raw, dict):
+        raise ConfigError("eol should be false, or a mapping of component name to endoflife.date product")
+    for k, v in raw.items():
+        name = str(k).lower()
+        if v is False or v is None:
+            products.pop(name, None)
+        else:
+            products[name] = str(v).strip().lower()
+    return products
+
+
 def parse(data: Any, path: Path) -> Config:
     if data is None:
         data = {}
@@ -177,6 +198,7 @@ def parse(data: Any, path: Path) -> Config:
         team_links=_links(data.get("team_links"), "team_links"),
         lockfiles_default=str(defaults.get("lockfiles", "auto")),
         projects=tuple(projects),
+        eol_products=_eol(data.get("eol")),
     )
 
 

@@ -6,8 +6,9 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from devvantage import lockfiles
+from devvantage import lockfiles, rules
 from devvantage.config import Config, DiscoverRule
+from devvantage.eol import EndOfLife, EOLError
 from devvantage.github import GitHub, GitHubError
 from devvantage.models import (
     SEVERITIES,
@@ -18,7 +19,6 @@ from devvantage.models import (
     PullRequest,
     Version,
     VersionStatus,
-    below,
 )
 
 WORKERS = 8
@@ -89,7 +89,7 @@ def _reader(gh: GitHub, repo: str) -> Callable[[str], str | None]:
     return read
 
 
-def fetch_versions(gh: GitHub, project: Project, config: Config) -> list[VersionStatus]:
+def fetch_versions(gh: GitHub, project: Project, config: Config, eol: EndOfLife | None = None) -> list[VersionStatus]:
     read = _reader(gh, project.repo)
     found: list[tuple[Version, str | None]] = []
 
@@ -109,17 +109,25 @@ def fetch_versions(gh: GitHub, project: Project, config: Config) -> list[Version
         if v := packages.get(lockfiles.normalise(name)):
             found.append((v, None))
 
-    return [status(v, config.minimums.get(v.name), note) for v, note in found]
+    return [status(v, config.minimums.get(v.name), note, config, eol) for v, note in found]
 
 
-def status(version: Version, minimum: str | None, note: str | None = None) -> VersionStatus:
-    if minimum and below(version.value, minimum):
-        return VersionStatus(version, minimum, "bad", f"Below the team minimum of {minimum}")
-    if note:
-        return VersionStatus(version, minimum, "warn", note)
-    if minimum:
-        return VersionStatus(version, minimum, "ok", f"At or above the team minimum of {minimum}")
-    return VersionStatus(version, None, "unknown", "No minimum set")
+def status(
+    version: Version,
+    minimum: str | None,
+    note: str | None = None,
+    config: Config | None = None,
+    eol: EndOfLife | None = None,
+) -> VersionStatus:
+    """Compare a version with the team minimum and, when there's a client and a product, endoflife.date."""
+    cycle, error = None, None
+    product = config.eol_products.get(version.name.lower()) if (config and eol) else None
+    if product and eol:
+        try:
+            cycle = eol.lookup(product, version.value)
+        except EOLError as e:
+            error = str(e)
+    return rules.evaluate(version, minimum, note, cycle, today=eol.today() if eol else None, eol_error=error)
 
 
 def fetch_pulls(gh: GitHub, project: Project) -> list[PullRequest]:
@@ -158,14 +166,16 @@ def fetch_ci(gh: GitHub, project: Project, branch: str) -> CIRun | None:
     )
 
 
-def build_report(gh: GitHub, config: Config, project: Project, detail: bool = False) -> ProjectReport:
+def build_report(
+    gh: GitHub, config: Config, project: Project, detail: bool = False, eol: EndOfLife | None = None
+) -> ProjectReport:
     report = ProjectReport(project=project)
     try:
         report.alerts = fetch_alerts(gh, project, config.sla_days)
     except GitHubError as e:
         report.alerts_error = describe_error(e)
     try:
-        report.versions = fetch_versions(gh, project, config)
+        report.versions = fetch_versions(gh, project, config, eol)
     except GitHubError as e:
         report.versions_error = describe_error(e)
     if detail:
@@ -235,10 +245,12 @@ def discover(gh: GitHub, config: Config) -> tuple[list[Project], list[str]]:
     return projects, errors
 
 
-def build_home(gh: GitHub, config: Config, projects: list[Project] | None = None) -> list[ProjectReport]:
+def build_home(
+    gh: GitHub, config: Config, projects: list[Project] | None = None, eol: EndOfLife | None = None
+) -> list[ProjectReport]:
     if projects is None:
         projects = list(config.projects)
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        reports = list(pool.map(lambda p: build_report(gh, config, p), projects))
+        reports = list(pool.map(lambda p: build_report(gh, config, p, eol=eol), projects))
     reports.sort(key=lambda r: r.urgency, reverse=True)
     return reports

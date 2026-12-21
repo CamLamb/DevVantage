@@ -61,8 +61,11 @@ See [`devvantage.example.yaml`](devvantage.example.yaml) for every option.
 | Python version | `.python-version`, `requires-python` in `pyproject.toml`, `runtime.txt`, Dockerfile `FROM python:`, `.tool-versions` (first match wins; a disagreement is flagged) |
 | Node version | `.nvmrc`, `.node-version`, `engines.node`, `.tool-versions`, Dockerfile `FROM node:` |
 | Open PRs, latest CI | The pulls and Actions runs APIs |
+| End-of-life and support dates | `https://endoflife.date/api/<product>.json`, cached for a day (`eol:` in the config maps names to products, or `eol: false` turns it off) |
 
-Responses are cached in memory for 5 minutes. **Refresh** fetches fresh data.
+A version is red when it is below your team minimum or past end of life, amber when end of life is within 90 days or it only gets security fixes, and has a subtle note when it is behind the latest patch of its release cycle. The strictest rule wins, and the tooltip says which rule applied.
+
+GitHub responses are cached in memory for 5 minutes, endoflife.date for a day. **Refresh** fetches fresh data.
 
 ## Security
 
@@ -71,7 +74,7 @@ Responses are cached in memory for 5 minutes. **Refresh** fetches fresh data.
 - It only reads. It never dismisses alerts, merges or writes anything.
 - **Don't publish the output.** Which repos have open critical alerts is sensitive, even for public repos.
 - Keep your real `devvantage.yaml` private. It's in `.gitignore` here.
-- No telemetry. The only outbound calls are to GitHub.
+- No telemetry. The only outbound calls are to GitHub and endoflife.date (which is sent only product names such as `python`).
 
 ## Development
 
