@@ -42,7 +42,7 @@ def find_token() -> str | None:
     return os.environ.get("GITHUB_TOKEN") or None
 
 
-def _reason(e: urllib.error.HTTPError) -> str:
+def reason(e: urllib.error.HTTPError) -> str:
     """GitHub's own explanation (e.g. "Dependabot alerts are disabled"), else the status text."""
     try:
         return str(json.load(e).get("message") or e.reason)
@@ -80,7 +80,7 @@ class GitHub:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 return json.load(resp), resp.headers.get("Link", "")
         except urllib.error.HTTPError as e:
-            raise GitHubError(e.code, _reason(e)) from None
+            raise GitHubError(e.code, reason(e)) from None
         except urllib.error.URLError as e:  # offline, DNS, TLS
             raise GitHubError(0, str(e.reason)) from None
 
