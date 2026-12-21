@@ -69,6 +69,22 @@
 </table></div>
 {% endif %}
 
+{% if page.deployments is not none or page.deployments_error %}
+<h2>Deployments <a class="small" href="{{ gh }}/deployments">All ↗</a></h2>
+{% if page.deployments_error %}<p class="notice">Couldn't load deployments: {{ page.deployments_error }}</p>{% else %}
+<div class="scroll"><table class="deploys">
+  <thead><tr><th>Environment</th><th>Deployed</th><th>Ref</th></tr></thead>
+  <tbody>
+  {% for d in page.deployments %}
+  <tr><td>{{ d.environment }}</td><td>{{ d.date }}</td><td><a class="mono" href="{{ d.url }}">{{ d.ref }}</a></td></tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">No deployments.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endif %}
+
 <h2>Open pull requests <a class="small" href="{{ gh }}/pulls">All PRs ↗</a></h2>
 {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
 <ul class="prs">

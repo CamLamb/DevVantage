@@ -21,6 +21,7 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}th
 .flag{border:1px solid;border-radius:6px;padding:1px 8px}.flag.amber{background:var(--amber-bg);color:var(--amber);border-color:#FCD34D}.flag.red{background:var(--red-bg);color:var(--red);border-color:#FCA5A5}
 .card.amber{background:#FFFBEB;border-color:#FCD34D;color:var(--amber)}a.card{text-decoration:none;color:inherit}.card small{color:var(--mute)}
 th:nth-child(n+2):nth-child(-n+5){width:64px;text-align:center}td.n{text-align:center}
+.deploys th:nth-child(n+2){width:auto;text-align:left}.deploys td{white-space:nowrap}
 th:nth-child(n+6){width:120px}
 @media(max-width:600px){.card:last-child{grid-column:1/-1}.scroll{mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}}
 th small{display:block;font-weight:400;color:var(--mute)}

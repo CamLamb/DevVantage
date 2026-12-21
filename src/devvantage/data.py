@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any
 
+from devvantage import deployments
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
 from devvantage.versions import versions
@@ -98,6 +99,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls": [],
         "pulls_error": None,
         "ci": None,
+        "deployments": None,
     }
     try:
         page["alerts"] = alerts(gh, repo, config.get("sla_days") or {})
@@ -108,6 +110,11 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
     except GitHubError as e:
         page["pulls_error"] = str(e)
+    if config.get("deployments"):
+        try:
+            page["deployments"] = deployments.latest(gh, repo)
+        except GitHubError as e:
+            page["deployments_error"] = str(e)
     try:
         branch = gh.get(f"/repos/{repo}")["default_branch"]
         runs = gh.get(f"/repos/{repo}/actions/runs", branch=branch, per_page=1)[

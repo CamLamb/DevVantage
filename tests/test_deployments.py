@@ -1,0 +1,59 @@
+"""Tests for deployments."""
+
+from conftest import FakeGitHub
+
+from devvantage.github import GitHubError
+
+CONFIG = "projects: [{repo: acme/web}]\n"
+
+
+def deployment(env, created, ref="main", sha="abc123"):
+    """A deployment as GitHub returns it."""
+    return {"environment": env, "created_at": created, "ref": ref, "sha": sha}
+
+
+def gh(deployments):
+    """A repo with no alerts, pulls or CI, and these deployments."""
+    return FakeGitHub(
+        {
+            "/repos/acme/web": {"default_branch": "main"},
+            "/repos/acme/web/deployments": deployments,
+        }
+    )
+
+
+def test_latest_deployment_per_environment(client):
+    """Only the newest deployment of each environment is shown, linked to its commit."""
+    rows = [
+        deployment("production", "2026-12-01T10:00:00Z", "v2", "new"),
+        deployment("staging", "2026-12-10T10:00:00Z", "main", "stg"),
+        deployment("production", "2026-11-01T10:00:00Z", "v1", "old"),
+    ]
+    page = (
+        client(CONFIG + "deployments: true", gh(rows))
+        .get("/project/acme/web")
+        .data.decode()
+    )
+    assert "2026-12-01" in page
+    assert "2026-11-01" not in page
+    assert "https://github.com/acme/web/commit/new" in page
+    assert "https://github.com/acme/web/commit/old" not in page
+    assert page.index("staging") < page.index("production")  # newest first
+
+
+def test_off_unless_configured(client):
+    """Without `deployments: true` the section is absent."""
+    rows = [deployment("production", "2026-12-01T10:00:00Z")]
+    page = client(CONFIG, gh(rows)).get("/project/acme/web").data.decode()
+    assert "Deployments" not in page
+
+
+def test_error_is_shown(client):
+    """A failed request shows a notice, not a broken page."""
+    fake = gh(GitHubError(403, "Forbidden"))
+    page = (
+        client(CONFIG + "deployments: true", fake)
+        .get("/project/acme/web")
+        .data.decode()
+    )
+    assert "Couldn't load deployments" in page
