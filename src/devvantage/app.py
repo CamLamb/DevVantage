@@ -162,13 +162,7 @@ def project(repo: str) -> str:
     if match is None:
         abort(404)
     page = data.project(app.config["GH"], match, config)
-    return render_template("project.html", page=page, projects=projects)
-
-
-@app.route("/go")
-def go() -> Response:
-    """Open the project chosen in the picker."""
-    return redirect(f"/project/{request.args.get('repo', '')}")
+    return render_template("project.html", page=page)
 
 
 @app.route("/refresh")

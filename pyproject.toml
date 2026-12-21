@@ -1,6 +1,6 @@
 [project]
 name = "devvantage"
-version = "0.2.0"
+dynamic = ["version"]
 description = "A local, read-only dashboard of your team's GitHub repos: Dependabot alerts, versions against minimums, open PRs and CI."
 readme = "README.md"
 license = "MIT"
@@ -22,9 +22,12 @@ Homepage = "https://github.com/CamLamb/DevVantage"
 devvantage = "devvantage.app:main"
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-vcs>=0.5"]
 build-backend = "hatchling.build"
 
+[tool.hatch.version]
+source = "vcs"
+raw-options = { fallback_version = "0.0.0" }
 
 [dependency-groups]
 dev = [

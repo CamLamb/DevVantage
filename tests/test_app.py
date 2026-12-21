@@ -104,7 +104,7 @@ def test_home_has_one_table_per_owner(client):
     """Home has one table per owner."""
     cfg = "projects: [{repo: acme/web}, {repo: me/tool}, {repo: acme/api}]"
     page = client(cfg, FakeGitHub()).get("/").data
-    assert page.count(b"<table>") == 2
+    assert page.count(b'<table class="home">') == 2
     assert b"<h2>acme</h2>" in page
     assert b"<h2>me</h2>" in page
 
@@ -155,6 +155,24 @@ def test_group_must_be_a_list(client):
     """A group written as a string is a config error, not silently split into letters."""
     page = client("groups: {Core: 'web, api'}", FakeGitHub(ORG)).get("/").data
     assert b"<code>Core</code> should be a list" in page
+
+
+def test_github_data_is_cached_until_refresh():
+    """Going back to Home reuses what we fetched; only Refresh asks GitHub again."""
+    calls = []
+
+    class Counting(GitHub):
+        def _fetch(self, url):
+            calls.append(url)
+            return {"login": "me"}, ""
+
+    gh = Counting("token")
+    gh.get("/user")
+    gh.get("/user")
+    assert len(calls) == 1
+    gh.clear()
+    gh.get("/user")
+    assert len(calls) == 2
 
 
 def test_token_only_goes_to_api_github_com():

@@ -56,6 +56,15 @@ groups:                                 # subheadings on the Home page, display 
   Platform: [web-portal, api]           # short names, or owner/name
   Internal tools: [admin, scripts]      # repos in no group go under "Other"
 
+links:                                  # a Links card on each Project page
+  Datadog:                              # group heading
+    Service dashboard: "https://app.datadoghq.com/dashboard/lists?q={name}"
+  Docs:
+    Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
+
+pills:                                  # chips beside the Project title, after the repo
+  datadog: "https://app.datadoghq.com/services/{name}"
+
 watch: [django, wagtail]                # packages to show on every row
 minimums:                               # anything older is flagged red
   python: "3.12"
@@ -66,6 +75,10 @@ minimums:                               # anything older is flagged red
 
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot alert may stay open
 ```
+
+Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
+
+`pills:` works the same way but is flat (`label: url`). Each entry becomes a small chip beside the Project title, after the repo link, for the one or two links you want in view without scrolling.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
