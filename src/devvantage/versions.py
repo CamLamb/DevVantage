@@ -113,6 +113,8 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             eol_rules=rules,
         )
     ]
+    if found is None:  # nothing to read, so show a dash rather than an amber "unknown"
+        out[0].update(level="none", reason="No .python-version or requires-python")
     try:
         pkgs, why = packages(gh, repo), "No exact version in the dependency graph"
     except GitHubError as e:
