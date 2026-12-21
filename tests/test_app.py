@@ -2,6 +2,7 @@
 
 import urllib.error
 import urllib.request
+from importlib.metadata import version
 
 from conftest import FakeGitHub
 
@@ -133,3 +134,9 @@ def test_no_groups_no_subheadings(client):
     """No groups means no subheading rows."""
     page = client("discover: [{org: acme}]", FakeGitHub(ORG)).get("/").data
     assert b'class="group"' not in page
+
+
+def test_header_shows_version(client):
+    """Every page's header shows the running version."""
+    page = client("projects: [{repo: acme/web}]", FakeGitHub()).get("/").text
+    assert f"v{version('devvantage')}" in page

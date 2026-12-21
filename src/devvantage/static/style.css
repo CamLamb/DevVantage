@@ -4,7 +4,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Inter,system
 a{color:var(--link)}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
 pre{background:var(--ink);color:#E6EBF2;padding:10px;border-radius:6px;overflow-x:auto}
 .top{display:flex;gap:24px;align-items:center;padding:8px 32px;background:var(--ink)}
-.top a{color:#C9D1DC;text-decoration:none}.top .brand{color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:-.03em}.brand b{color:#7AA7FF;font-weight:500}.top nav{flex:1;display:flex;gap:16px}
+.top a{color:#C9D1DC;text-decoration:none}.top .version{color:#8D98A8;font-size:13px;font-family:'JetBrains Mono',monospace}.top .brand{color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:-.03em}.brand b{color:#7AA7FF;font-weight:500}.top nav{flex:1;display:flex;gap:16px}
 main{max-width:1376px;margin:0 auto;padding:32px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #4A5668;border-radius:6px;text-decoration:none}
 .btn.primary{background:var(--link);color:#fff;border-color:var(--link)}
@@ -22,7 +22,7 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}th
 .card.amber{background:#FFFBEB;border-color:#FCD34D;color:var(--amber)}a.card{text-decoration:none;color:inherit}.card small{color:var(--mute)}
 th:nth-child(n+2):nth-child(-n+5){width:64px;text-align:center}td.n{text-align:center}
 th:nth-child(n+6){width:120px}
-@media(max-width:600px){.card:last-child{grid-column:1/-1}.scroll{mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}}
+@media(max-width:600px){.top{gap:12px;padding:8px 16px}.card:last-child{grid-column:1/-1}.scroll{mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}}
 th small{display:block;font-weight:400;color:var(--mute)}
 .over{color:var(--red);font-weight:600}.soon{color:var(--amber);font-weight:600}.picker{display:flex;gap:8px;align-items:end}.picker select{min-height:44px;font-size:16px}
 .prs{list-style:none;padding:0}.prs li{padding:8px 0;border-bottom:1px solid var(--border)}.small{font-size:13px;font-weight:400}
