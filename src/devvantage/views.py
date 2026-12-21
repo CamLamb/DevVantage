@@ -206,7 +206,9 @@ def project(config: Config, report: ProjectReport, projects: list[Project]) -> s
     else:
         labels = {"ok": "OK", "warn": "Check", "bad": "Below minimum", "unknown": "–"}
         rows = "".join(
-            f"<tr><td>{e(v.version.name)}</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
+            f"<tr><td><span class='nowrap'>{e(v.version.name)}</span>"
+            + (f"<div class='muted small'>{e(v.version.ecosystem)}</div>" if v.version.ecosystem else "")
+            + f"</td><td>{e(v.version.value)}</td><td>{e(v.minimum or '–')}</td>"
             f'<td><span class="chip {v.level}" title="{e(v.reason)}">{labels[v.level]}</span></td>'
             f"<td class='muted'>{e(v.version.source)}</td></tr>"
             for v in report.versions

@@ -14,7 +14,7 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff;margin
 main{padding:8px max(3vw,16px) 40px;max-width:1280px;margin:0 auto}
 .foot{color:var(--mute);font-size:13px;text-align:center;padding:20px}
 .loading{color:var(--mute)}.htmx-request .loading,.loading.htmx-request{display:block}
-.muted{color:var(--mute)}.small{font-size:13px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}.muted{color:var(--mute)}.small{font-size:13px}.num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}

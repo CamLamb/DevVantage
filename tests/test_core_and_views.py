@@ -153,3 +153,13 @@ def test_npm_versions_from_auto_detected_js_lockfile(fake, config):
     versions = core.fetch_versions(gh, c.projects[0], c)
     got = {v.version.name: (v.version.value, v.version.source, v.level) for v in versions}
     assert got == {"react": ("17.0.2", "yarn.lock", "bad"), "@babel/core": ("7.24.0", "yarn.lock", "unknown")}
+
+
+def test_versions_table_shows_ecosystem_under_package_names(fake, config):
+    gh = make_gh(fake)
+    gh.add_repo_files("acme/shop", {".nvmrc": "24\n", "yarn.lock": '"@babel/core@^7":\n  version "7.24.0"\n'})
+    c = config({**BASE, "watch": {"npm": ["@babel/core"]}, "projects": [{"repo": "shop"}]})
+    report = core.build_report(gh, c, c.projects[0], detail=True)
+    assert [v.version.ecosystem for v in report.versions] == [None, "npm"]
+    html = views.project(c, report, list(c.projects))
+    assert "<span class='nowrap'>@babel/core</span><div class='muted small'>npm</div>" in html

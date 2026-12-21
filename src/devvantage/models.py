@@ -39,6 +39,7 @@ class Version:
     name: str
     value: str
     source: str
+    ecosystem: str | None = None  # "pypi" or "npm" for packages; None for runtimes
 
 
 @dataclass(frozen=True)

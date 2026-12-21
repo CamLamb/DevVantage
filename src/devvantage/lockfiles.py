@@ -245,7 +245,7 @@ def read_packages(
         except (ValueError, yaml.YAMLError, AttributeError, TypeError):
             continue
         for name, value in parsed.items():
-            out.setdefault(name, Version(name=name, value=value, source=path))
+            out.setdefault(name, Version(name=name, value=value, source=path, ecosystem=ecosystem_for(path)))
     return out
 
 
