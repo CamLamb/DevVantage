@@ -5,6 +5,7 @@ import urllib.error
 import urllib.request
 
 from conftest import FakeGitHub
+
 from devvantage.github import GitHub, GitHubError
 
 ORG = {

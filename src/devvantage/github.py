@@ -29,7 +29,7 @@ def find_token() -> str | None:
     """Your `gh` sign-in, or GITHUB_TOKEN."""
     gh = shutil.which("gh")
     if gh:
-        out = subprocess.run(  # noqa: S603 - fixed argv, gh found on PATH
+        out = subprocess.run(
             [gh, "auth", "token"],
             capture_output=True,
             text=True,
@@ -66,9 +66,9 @@ class GitHub:
             "Authorization": f"Bearer {self._token}",
             "User-Agent": "devvantage",
         }
-        req = urllib.request.Request(url, headers=headers)  # noqa: S310 - HTTPS GitHub API only, checked above
+        req = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310 - same
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 return json.load(resp), resp.headers.get("Link", "")
         except urllib.error.HTTPError as e:
             raise GitHubError(e.code, e.reason) from None
