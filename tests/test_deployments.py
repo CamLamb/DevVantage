@@ -34,8 +34,8 @@ def test_latest_deployment_per_environment(client):
         .get("/project/acme/web")
         .data.decode()
     )
-    assert "2026-12-01" in page
-    assert "2026-11-01" not in page
+    assert "1 Dec 2026" in page
+    assert "1 Nov 2026" not in page
     assert "https://github.com/acme/web/commit/new" in page
     assert "https://github.com/acme/web/commit/old" not in page
     assert page.index("staging") < page.index("production")  # newest first

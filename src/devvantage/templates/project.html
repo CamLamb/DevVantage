@@ -118,7 +118,7 @@
     </div>
 {% endif %}
 {% if page.deployments is not none or page.deployments_error %}
-    <h2>Deployments <a class="small" href="{{ gh }}/deployments">All ↗</a></h2>
+    <h2>Deployments <a class="small" href="{{ gh }}/deployments">All deployments ↗</a></h2>
     {% if page.deployments_error %}<p class="notice">Couldn't load deployments: {{ page.deployments_error }}</p>{% else %}
         <div class="scroll">
             <table class="deploys">

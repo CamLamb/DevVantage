@@ -1,8 +1,10 @@
 """The latest deployment of each environment, from GitHub's Deployments API."""
 
+from datetime import date
 from typing import Any
 
 from devvantage.config import ConfigError, Project
+from devvantage.eol import day
 from devvantage.github import GitHub
 
 
@@ -21,7 +23,7 @@ def latest(
             "environment": env,
             "site": (urls or {}).get(env),
             "ref": d["ref"],
-            "date": d["created_at"][:10],
+            "date": day(date.fromisoformat(d["created_at"][:10])),
             "url": f"https://github.com/{repo}/commit/{d['sha']}",
         }
         for env, d in sorted(
