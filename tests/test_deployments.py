@@ -79,4 +79,4 @@ def test_environment_url_must_be_http(client):
     config = "projects:\n  - repo: acme/web\n    environments: {staging: 'javascript:alert(1)'}"
     page = client(config, gh([])).get("/project/acme/web").data.decode()
     assert "javascript:" not in page
-    assert "should start with https://" in page
+    assert "should start with http(s)://" in page

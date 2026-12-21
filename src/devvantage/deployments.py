@@ -35,6 +35,6 @@ def environment_urls(project: Project) -> dict[str, str]:
     urls = {str(k): str(v) for k, v in (project.get("environments") or {}).items()}
     for name, url in urls.items():
         if not url.startswith(("https://", "http://")):
-            msg = f"`environments` entry {name} should start with https://"
+            msg = f"`environments` entry {name} should start with http(s)://"
             raise ConfigError(msg)
     return urls
