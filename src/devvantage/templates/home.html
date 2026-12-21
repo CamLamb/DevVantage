@@ -55,10 +55,12 @@
                                 {% endif %}
                                 {% for kind, path in (("code", "code-scanning"), ("secrets", "secret-scanning")) %}
                                     {% set n = r.scanning[kind] %}
-                                    <td class="n"><a href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{% if n is none %}<span class="muted">unavailable</span>{% else %}{{ n }}{% endif %}</a></td>
+                                    <td class="n"><a href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{% if n is none %}<span class="muted" title="Unavailable: no access, or not turned on">n/a</span>{% else %}{{ n }}{% endif %}</a></td>
                                 {% endfor %}
                                 {% set rel = r.release %}
-                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="muted" href="{{ rel.compare_url }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
+                                                                                                                                                                                                                href="{{ rel.compare_url }}"
+                                                                                                                                                                                                                title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length }}"><span class="flag amber"
                                                                                title="{{ r.versions_error }}">Unknown</span></td>

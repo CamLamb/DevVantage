@@ -25,7 +25,7 @@ def test_pages_link_to_github(client):
     c = client("projects: [{repo: acme/a}, {repo: acme/b}]", FakeGitHub(ROUTES))
     home = c.get("/").data.decode()
     assert "https://github.com/acme/a/security/code-scanning" in home
-    assert "unavailable" in home
+    assert "n/a" in home
     project = c.get("/project/acme/a").data.decode()
     assert "Code scanning alerts" in project
     assert "https://github.com/acme/a/security/secret-scanning" in project

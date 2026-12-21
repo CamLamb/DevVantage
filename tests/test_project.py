@@ -146,7 +146,15 @@ def test_release_freshness(client):
     assert "/compare/v1.2...HEAD" in page
     home = http.get("/").data.decode()
     assert ">12d<" in home
-    assert "+3" in home
+    assert 'class="flag amber"' in home and "+3" in home
+
+
+def test_release_colour_by_commits_since(client):
+    """0 commits is green, then yellow, orange and red as commits pile up."""
+    published = datetime.now(UTC).isoformat()
+    for ahead, colour in ((0, "green"), (5, "amber"), (6, "orange"), (21, "red")):
+        home = client(CONFIG, release_gh(published, ahead)).get("/").data.decode()
+        assert f'class="flag {colour}"' in home
 
 
 def test_release_none(client):
