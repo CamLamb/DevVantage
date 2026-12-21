@@ -77,6 +77,9 @@ def home() -> str:
         return setup_page(results)
     projects, errors = cfg.projects(app.config["GH"], config)
     rows = data.home(app.config["GH"], projects, config)
+    owners: dict[str, list] = {}
+    for r in rows:
+        owners.setdefault(r["project"]["owner"], []).append(r)
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
     }
@@ -91,7 +94,7 @@ def home() -> str:
     return render_template(
         "home.html",
         unchecked=unchecked,
-        rows=rows,
+        owners=owners,
         totals=totals,
         below=below,
         columns=columns,
