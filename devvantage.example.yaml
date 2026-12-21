@@ -20,6 +20,7 @@ include_forks: false
 
 watch:                               # packages to show in the Versions column
   pypi: [django, wagtail]
+  npm: [react, "@babel/core"]       # read from package-lock.json, yarn.lock or pnpm-lock.yaml
 
 minimums:                            # team policy; anything older is flagged red
   python: "3.12"
@@ -36,7 +37,7 @@ team_links:
   - {name: GitHub security overview, url: "https://github.com/orgs/your-org/security"}
 
 defaults:
-  lockfiles: auto                    # poetry.lock, uv.lock or requirements*.txt at the repo root
+  lockfiles: auto                    # Python and JS lockfiles at the repo root (see README)
 
 # Optional: add detail to any repo. Repos listed here are shown even without discover.
 projects:

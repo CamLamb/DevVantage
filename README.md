@@ -57,7 +57,7 @@ See [`devvantage.example.yaml`](devvantage.example.yaml) for every option.
 | What | From |
 |---|---|
 | Dependabot alerts | `GET /repos/{owner}/{repo}/dependabot/alerts?state=open` (needs the `security_events` scope and admin or security manager access) |
-| Package versions | `poetry.lock` (Poetry 2+), `uv.lock`, `requirements*.txt` |
+| Package versions | Python: `poetry.lock` (Poetry 2+), `uv.lock`, `requirements*.txt`. JavaScript: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock` (v1 and Berry), `pnpm-lock.yaml` |
 | Python version | `.python-version`, `requires-python` in `pyproject.toml`, `runtime.txt`, Dockerfile `FROM python:`, `.tool-versions` (first match wins; a disagreement is flagged) |
 | Node version | `.nvmrc`, `.node-version`, `engines.node`, `.tool-versions`, Dockerfile `FROM node:` |
 | Open PRs, latest CI | The pulls and Actions runs APIs |

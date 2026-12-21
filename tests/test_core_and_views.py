@@ -140,3 +140,16 @@ def test_token_not_in_repr():
     from devvantage.github import GitHub
 
     assert "secret" not in repr(GitHub("secret"))
+
+
+def test_npm_versions_from_auto_detected_js_lockfile(fake, config):
+    gh = make_gh(fake)
+    gh.add_repo_files("acme/shop", {
+        "poetry.lock": '[[package]]\nname = "react"\nversion = "0.1"\n',
+        "yarn.lock": 'react@^17.0.0:\n  version "17.0.2"\n\n"@babel/core@^7.24.0":\n  version "7.24.0"\n',
+    })
+    c = config({**BASE, "watch": {"pypi": ["django"], "npm": ["react", "@babel/core"]},
+                "minimums": {"react": "18"}, "projects": [{"repo": "shop"}]})
+    versions = core.fetch_versions(gh, c.projects[0], c)
+    got = {v.version.name: (v.version.value, v.version.source, v.level) for v in versions}
+    assert got == {"react": ("17.0.2", "yarn.lock", "bad"), "@babel/core": ("7.24.0", "yarn.lock", "unknown")}

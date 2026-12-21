@@ -104,9 +104,13 @@ def fetch_versions(gh: GitHub, project: Project, config: Config) -> list[Version
     paths = list(project.lockfiles)
     if not paths and config.lockfiles_default == "auto":
         paths = lockfiles.detect_lockfiles(read.root_names)  # type: ignore[attr-defined]
-    packages = lockfiles.read_packages(read, paths)
+    pypi = lockfiles.read_packages(read, paths, "pypi")
     for name in config.watch_pypi:
-        if v := packages.get(lockfiles.normalise(name)):
+        if v := pypi.get(lockfiles.normalise(name)):
+            found.append((v, None))
+    npm = lockfiles.read_packages(read, paths, "npm")
+    for name in config.watch_npm:
+        if v := npm.get(name):
             found.append((v, None))
 
     return [status(v, config.minimums.get(v.name), note) for v, note in found]

@@ -1,7 +1,8 @@
 """Reading package and runtime versions from files in a repo.
 
-v0.1 reads poetry.lock, uv.lock and requirements*.txt, plus the Python and Node
-runtime versions. Every Version records the file it came from.
+Python: poetry.lock, uv.lock and requirements*.txt. JavaScript: package-lock.json
+(and npm-shrinkwrap.json), yarn.lock (v1 and Berry) and pnpm-lock.yaml. Plus the
+Python and Node runtime versions. Every Version records the file it came from.
 """
 
 from __future__ import annotations
@@ -12,7 +13,14 @@ import tomllib
 from collections.abc import Callable
 from fnmatch import fnmatch
 
+import yaml
+
 from devvantage.models import Version, version_tuple
+
+try:  # the C loader is much faster on big pnpm lockfiles
+    _YamlLoader = yaml.CSafeLoader
+except AttributeError:  # pragma: no cover
+    _YamlLoader = yaml.SafeLoader
 
 
 def normalise(name: str) -> str:
@@ -45,11 +53,151 @@ def parse_requirements(text: str) -> dict[str, str]:
     return out
 
 
+# JavaScript lockfiles. npm names are kept as written (they are case-sensitive
+# and scoped, like @babel/core). When a lockfile holds several copies of one
+# package, the copy the project itself depends on wins; failing that, the highest.
+
+
+def _keep_highest(out: dict[str, str], name: str, value: str) -> None:
+    if name not in out or version_tuple(value) > version_tuple(out[name]):
+        out[name] = value
+
+
+def _npm_name_from_path(path: str) -> str | None:
+    """'node_modules/a/node_modules/@s/b' -> '@s/b'. Workspace folders -> None."""
+    i = path.rfind("node_modules/")
+    return path[i + len("node_modules/"):] if i >= 0 else None
+
+
+def parse_package_lock(text: str) -> dict[str, str]:
+    data = json.loads(text)
+    out: dict[str, str] = {}
+    if isinstance(data.get("packages"), dict):  # lockfileVersion 2 and 3
+        top: dict[str, str] = {}
+        for path, info in data["packages"].items():
+            name = _npm_name_from_path(path)
+            if not name or not isinstance(info, dict) or info.get("link") or "version" not in info:
+                continue
+            name = info.get("name") or name  # aliases: "my-react": "npm:react@18"
+            value = str(info["version"])
+            if path.startswith("node_modules/") and path.count("node_modules/") == 1:  # hoisted
+                _keep_highest(top, name, value)
+            else:
+                _keep_highest(out, name, value)
+        out.update(top)
+        return out
+
+    def walk(deps: dict, depth: int) -> None:  # lockfileVersion 1
+        for name, info in deps.items():
+            if not isinstance(info, dict):
+                continue
+            value = info.get("version")
+            if value and not str(value).startswith(("file:", "link:", "git")):
+                if depth == 0:
+                    top[name] = str(value)
+                else:
+                    _keep_highest(out, name, str(value))
+            walk(info.get("dependencies") or {}, depth + 1)
+
+    top = {}
+    walk(data.get("dependencies") or {}, 0)
+    out.update(top)
+    return out
+
+
+def _descriptor_name(descriptor: str) -> str | None:
+    """'@babel/core@^7.0.0' or '@babel/core@npm:^7.0.0' -> '@babel/core'."""
+    descriptor = descriptor.strip().strip('"').strip()
+    at = descriptor.find("@", 1)
+    return descriptor[:at] if at > 0 else None
+
+
+def parse_yarn_lock(text: str) -> dict[str, str]:
+    """Yarn v1 and Berry (v2+). Both put each entry's descriptors at column 0 and
+    an indented version line under them, so one line reader covers both."""
+    out: dict[str, str] = {}
+    names: list[str] = []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            header = line.rstrip().rstrip(":")
+            if header.startswith("__metadata") or "@workspace:" in header or "@link:" in header:
+                names = []
+                continue
+            names = [n for d in header.split(",") if (n := _descriptor_name(d))]
+            continue
+        m = re.match(r"^ {2}version:?\s+\"?([^\"\s]+)\"?\s*$", line)
+        if m and names:
+            value = m.group(1)
+            if value != "0.0.0-use.local":
+                for name in dict.fromkeys(names):
+                    _keep_highest(out, name, value)
+            names = []
+    return out
+
+
+_PNPM_PEERS = re.compile(r"[(_].*$")
+
+
+def _pnpm_version(value: object) -> str | None:
+    """'18.2.0(react@18.2.0)' or '1.0.0_react@18' -> the bare version; links -> None."""
+    if isinstance(value, dict):
+        value = value.get("version")
+    if value is None:
+        return None
+    value = _PNPM_PEERS.sub("", str(value))
+    return value if value[:1].isdigit() else None
+
+
+def _pnpm_key(key: str) -> tuple[str, str] | None:
+    """Package keys across lockfile versions:
+    v9 'react@18.2.0', v6 '/react@18.2.0(peer)', v5 '/react/18.2.0_peer'."""
+    key = _PNPM_PEERS.sub("", key.lstrip("/"))
+    at = key.find("@", 1)
+    if at > 0:
+        name, value = key[:at], key[at + 1:]
+    else:
+        name, _, value = key.rpartition("/")
+    if not name or not value[:1].isdigit():
+        return None
+    return name, value
+
+
+def parse_pnpm_lock(text: str) -> dict[str, str]:
+    # pnpm 10+ can put its own package-manager lock in a first YAML document;
+    # the project's lockfile is always the last one.
+    docs = [d for d in yaml.load_all(text, Loader=_YamlLoader) if isinstance(d, dict)]
+    data = docs[-1] if docs else {}
+    out: dict[str, str] = {}
+    for key in data.get("packages") or {}:
+        if parsed := _pnpm_key(str(key)):
+            _keep_highest(out, *parsed)
+    # The root project's own dependencies win over other copies.
+    root = (data.get("importers") or {}).get(".") or data
+    for group in ("dependencies", "devDependencies", "optionalDependencies"):
+        for name, value in (root.get(group) or {}).items():
+            if version := _pnpm_version(value):
+                out[str(name)] = version
+    return out
+
+
 PARSERS: list[tuple[str, Callable[[str], dict[str, str]]]] = [
     ("poetry.lock", parse_poetry_lock),
     ("uv.lock", parse_uv_lock),
     ("requirements*.txt", parse_requirements),
+    ("pnpm-lock.yaml", parse_pnpm_lock),
+    ("yarn.lock", parse_yarn_lock),
+    ("npm-shrinkwrap.json", parse_package_lock),
+    ("package-lock.json", parse_package_lock),
 ]
+
+# Parsers whose names are npm packages; every other parser reads PyPI names.
+NPM_PARSERS = {parse_package_lock, parse_yarn_lock, parse_pnpm_lock}
+
+_PY_LOCKS = ("poetry.lock", "uv.lock")
+# JS preference group, separate from the Python one: pnpm, then Yarn, then npm.
+_JS_LOCKS = ("pnpm-lock.yaml", "yarn.lock", "npm-shrinkwrap.json", "package-lock.json")
 
 
 def parser_for(path: str) -> Callable[[str], dict[str, str]] | None:
@@ -60,22 +208,43 @@ def parser_for(path: str) -> Callable[[str], dict[str, str]] | None:
     return None
 
 
+def ecosystem_for(path: str) -> str | None:
+    """'pypi' or 'npm' for a lockfile path, None if it isn't one we read."""
+    fn = parser_for(path)
+    if fn is None:
+        return None
+    return "npm" if fn in NPM_PARSERS else "pypi"
+
+
 def detect_lockfiles(root_names: list[str]) -> list[str]:
-    """Pick lockfiles from the repo root. A real lockfile beats requirements files."""
-    found = [n for n in root_names if parser_for(n)]
-    locks = [n for n in found if n in ("poetry.lock", "uv.lock")]
-    return locks or sorted(found)
+    """Pick lockfiles from the repo root.
+
+    Python: a real lockfile beats requirements files. JavaScript: every lockfile
+    found, pnpm then Yarn then npm, so a stale leftover from a switch loses."""
+    found = [n for n in root_names if ecosystem_for(n) == "pypi"]
+    locks = [n for n in found if n in _PY_LOCKS]
+    js = [n for n in _JS_LOCKS if n in root_names]
+    return (locks or sorted(found)) + js
 
 
-def read_packages(read: Callable[[str], str | None], paths: list[str]) -> dict[str, Version]:
-    """Read and merge lockfiles. The first file to name a package wins."""
+def read_packages(
+    read: Callable[[str], str | None], paths: list[str], ecosystem: str | None = None
+) -> dict[str, Version]:
+    """Read and merge lockfiles, only those of one ecosystem when given.
+    The first file to name a package wins. A file that fails to parse is skipped."""
     out: dict[str, Version] = {}
     for path in paths:
         fn = parser_for(path)
-        text = read(path)
-        if fn is None or text is None:
+        if fn is None or (ecosystem and ecosystem_for(path) != ecosystem):
             continue
-        for name, value in fn(text).items():
+        text = read(path)
+        if text is None:
+            continue
+        try:
+            parsed = fn(text)
+        except (ValueError, yaml.YAMLError, AttributeError, TypeError):
+            continue
+        for name, value in parsed.items():
             out.setdefault(name, Version(name=name, value=value, source=path))
     return out
 

@@ -202,7 +202,7 @@ def project(config: Config, report: ProjectReport, projects: list[Project]) -> s
     if report.versions_error:
         versions = f'<p class="muted">{e(report.versions_error)}</p>'
     elif not report.versions:
-        versions = '<p class="muted">No versions found. Add packages under <code>watch.pypi</code> or set <code>lockfiles</code> for this project.</p>'
+        versions = '<p class="muted">No versions found. Add packages under <code>watch.pypi</code> or <code>watch.npm</code>, or set <code>lockfiles</code> for this project.</p>'
     else:
         labels = {"ok": "OK", "warn": "Check", "bad": "Below minimum", "unknown": "–"}
         rows = "".join(
