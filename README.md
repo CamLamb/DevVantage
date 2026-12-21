@@ -90,14 +90,26 @@ Python's version comes from `pyproject.toml` (`requires-python`), else `.python-
 
 ## Export as PNG
 
-Save the Home page as an image. It needs the optional `png` extra and a browser for Playwright to drive:
+Save the Home page as an image. It needs the optional `png` extra, which pulls in [Playwright](https://playwright.dev/python/), and a Chromium for Playwright to drive. Install both once.
+
+**Installed with `uv tool`:**
 
 ```sh
-uv tool install 'devvantage[png]' && uvx playwright install chromium
-devvantage export home.png
+uv tool install 'devvantage[png]'
+uv tool run --from 'devvantage[png]' playwright install chromium
 ```
 
-It writes that one file and publishes nothing.
+**In a checkout of this repo:** `uv sync` already includes Playwright, so there is no `--extra png`. Run `uv run playwright install chromium` once, and put `uv run` before the commands below.
+
+Then:
+
+```sh
+devvantage export home.png          # save the image
+devvantage export --copy            # copy it to the clipboard, saving no file
+devvantage export home.png --copy   # save it and copy it
+```
+
+`--config-dir` works as usual. The command writes only the file you name (none with `--copy` alone) and publishes nothing. `--copy` needs `wl-copy` or `xclip` on Linux; macOS and Windows need nothing extra.
 
 ## Development
 

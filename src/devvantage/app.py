@@ -192,12 +192,19 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=PORT)
     sub = parser.add_subparsers(dest="command")
     png = sub.add_parser("export", help="save the Home page as a PNG file")
-    png.add_argument("path", type=Path)
+    png.add_argument("path", type=Path, nargs="?")
+    png.add_argument(
+        "--copy",
+        action="store_true",
+        help="copy the image to the clipboard (without a path, nothing is saved)",
+    )
     args = parser.parse_args()
     token = find_token()
     config = Path(args.config_dir).expanduser() / "devvantage.yaml"
     app.config.update(CONFIG=str(config), GH=GitHub(token) if token else None)
     if args.command == "export":
-        export_png(app, args.path)
+        if args.path is None and not args.copy:
+            png.error("give a path to save to, or --copy")
+        export_png(app, args.path, args.copy)
     else:
         app.run(host="127.0.0.1", port=args.port)
