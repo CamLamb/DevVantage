@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from importlib.metadata import version
 from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request
@@ -15,6 +16,7 @@ from devvantage.github import GitHub, GitHubError, find_token
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
+app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
 
 
 @app.template_filter("code")
@@ -69,6 +71,27 @@ def setup() -> str:
     return setup_page(checks()[1])
 
 
+def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, list]]:
+    """Split one owner's rows by group, in config order. Ungrouped repos go last.
+
+    A repo listed in several groups stays in the first. With no groups, one
+    unnamed section holds everything.
+    """
+    first = {}
+    for name, repos in groups.items():
+        for repo in repos or []:
+            first.setdefault(str(repo).lower(), name)
+    sections: dict[str, list] = {name: [] for name in groups}
+    for r in rows:
+        key = r["project"]["name"].lower()
+        name = first.get(key) or first.get(r["project"]["repo"].lower())
+        sections.setdefault(name or "", []).append(r)
+    sections = {n: rs for n, rs in sections.items() if rs}
+    if len(sections) == 1 and "" in sections:
+        return [("", sections.pop(""))]
+    return [(n or "Other", rs) for n, rs in sections.items()]
+
+
 @app.route("/")
 def home() -> str:
     """Show every repo, most urgent first."""
@@ -80,6 +103,7 @@ def home() -> str:
     owners: dict[str, list] = {}
     for r in rows:
         owners.setdefault(r["project"]["owner"], []).append(r)
+    owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
     }
