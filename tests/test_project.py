@@ -1,5 +1,7 @@
 """Tests for project."""
 
+from datetime import UTC, datetime, timedelta
+
 from conftest import FakeGitHub
 from test_dependabot import alert
 
@@ -116,3 +118,38 @@ def test_no_codeowners(client):
     """A repo without the file hides the section."""
     page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
     assert "Code owners" not in page
+
+
+def release_gh(published, ahead=3):
+    """A FakeGitHub whose repo has a release published at the given time."""
+    return FakeGitHub(
+        {
+            "/repos/acme/web": {"default_branch": "main"},
+            "/repos/acme/web/releases/latest": {
+                "tag_name": "v1.2",
+                "html_url": "https://github.com/acme/web/releases/tag/v1.2",
+                "published_at": published,
+            },
+            "/repos/acme/web/compare/v1.2...HEAD": {"ahead_by": ahead},
+        }
+    )
+
+
+def test_release_freshness(client):
+    """Days since the latest release and commits since, linked to release and compare."""
+    published = (datetime.now(UTC) - timedelta(days=12)).isoformat()
+    http = client(CONFIG, release_gh(published))
+    page = http.get("/project/acme/web").data.decode()
+    assert "12 days ago" in page
+    assert "3 commits since" in page
+    assert "releases/tag/v1.2" in page
+    assert "/compare/v1.2...HEAD" in page
+    home = http.get("/").data.decode()
+    assert ">12d<" in home
+    assert "+3" in home
+
+
+def test_release_none(client):
+    """A repo without releases shows a dash, not an error."""
+    page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
+    assert "No releases" in page

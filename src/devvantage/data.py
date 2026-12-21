@@ -9,6 +9,7 @@ from devvantage.codeowners import codeowners
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
 from devvantage.links import links
+from devvantage.release import freshness
 from devvantage.scanning import scanning
 from devvantage.versions import versions
 
@@ -53,6 +54,7 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "counts": None,
         "error": None,
         "versions_error": versions_error,
+        "release": freshness(gh, project["repo"]),
         "scanning": scanning(gh, project["repo"]),
     }
     row["versions"] = {v["name"]: v for v in found}
@@ -104,6 +106,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls": [],
         "pulls_error": None,
         "ci": None,
+        "release": freshness(gh, repo),
         "links": card,
         "pills": pills,
         "codeowners": None,
