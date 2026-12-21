@@ -8,6 +8,10 @@
         <a class="pill" href="{{ gh }}"><span>repo:</span> <span class="mono">{{ p.repo }}</span></a>
         {% for pill in page.pills %}<a class="pill"
                                        href="{{ pill.url }}">{{ pill.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+        {% for e in page.environments %}<a class="pill"
+                                           href="{{ e.url }}"
+                                           target="_blank"
+                                           rel="noopener">{{ e.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
     </p>
     <div class="cards">
         {% if page.alerts_error %}
@@ -112,6 +116,41 @@
             </tbody>
         </table>
     </div>
+{% endif %}
+{% if page.deployments is not none or page.deployments_error %}
+    <h2>Deployments <a class="small" href="{{ gh }}/deployments">All deployments ↗</a></h2>
+    {% if page.deployments_error %}<p class="notice">Couldn't load deployments: {{ page.deployments_error }}</p>{% else %}
+        <div class="scroll">
+            <table class="deploys">
+                <thead>
+                    <tr>
+                        <th>Environment</th>
+                        <th>Deployed</th>
+                        <th>Ref</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in page.deployments %}
+                        <tr>
+                            <td>
+                                {% if d.site %}
+                                    <a href="{{ d.site }}" target="_blank" rel="noopener">{{ d.environment }} ↗</a>
+                                {% else %}
+                                    {{ d.environment }}
+                                {% endif %}
+                            </td>
+                            <td>{{ d.date }}</td>
+                            <td><a class="mono" href="{{ d.url }}">{{ d.ref }}</a></td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="muted">No deployments.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
 {% endif %}
 {% if page.pulls or page.pulls_error %}
     <details>

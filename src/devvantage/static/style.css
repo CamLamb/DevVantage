@@ -53,6 +53,10 @@ pre {
   color: #8d98a8;
   font-size: 13px;
   font-family: "JetBrains Mono", monospace;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .top .brand {
   color: #fff;
@@ -400,4 +404,11 @@ thead th {
 }
 .pill:hover {
   background: #f1f3f6;
+}
+.deploys th:nth-child(n + 2) {
+  width: auto;
+  text-align: left;
+}
+.deploys td {
+  white-space: nowrap;
 }
