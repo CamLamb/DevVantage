@@ -395,6 +395,26 @@ thead th {
 .links a:hover {
   background: #f1f3f6;
 }
+.links.team {
+  margin: 24px 0 8px;
+}
+.links.team details {
+  margin-top: 0;
+}
+.links.team .groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 24px;
+  margin-top: 8px;
+}
+.links.team h3 {
+  margin: 8px 0 0;
+  padding: 4px 12px;
+}
+.links.team a {
+  gap: 12px;
+  padding: 6px 12px;
+}
 .pills {
   display: flex;
   flex-wrap: wrap;

@@ -29,15 +29,10 @@ def split(label: str, value: Any) -> tuple[Any, bool]:
     return value["url"], bool(value.get("pill"))
 
 
-def links(
-    groups: dict[str, Any], project: Project
+def grouped(
+    groups: dict[str, Any], values: dict[str, str]
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """The Project page's Links card as [{group, links}] and its header pills as [{label, url}]."""
-    values = {
-        "repo": project["repo"],
-        "owner": project["owner"],
-        "name": project["repo"].split("/")[1],
-    }
+    """Links card as [{group, links}] and header pills as [{label, url}], placeholders filled from values."""
     safe = {key: quote(value, safe="/") for key, value in values.items()}
     card, pills = [], []
     for group, entries in groups.items():
@@ -51,3 +46,20 @@ def links(
         if found:
             card.append({"group": str(group), "links": found})
     return card, pills
+
+
+def links(
+    groups: dict[str, Any], project: Project
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """The Project page's Links card as [{group, links}] and its header pills as [{label, url}]."""
+    values = {
+        "repo": project["repo"],
+        "owner": project["owner"],
+        "name": project["repo"].split("/")[1],
+    }
+    return grouped(groups, values)
+
+
+def team_links(groups: dict[str, Any]) -> list[dict[str, Any]]:
+    """The Home page's Links card: the same groups, but fixed URLs with no placeholders."""
+    return grouped(groups, {})[0]

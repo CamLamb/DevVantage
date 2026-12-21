@@ -14,6 +14,7 @@ from devvantage import data
 from devvantage.codeowners import owner_url
 from devvantage.export import export_png
 from devvantage.github import GitHub, GitHubError, find_token
+from devvantage.links import team_links
 
 PORT = 8765
 Check = tuple[str, bool, str]
@@ -148,6 +149,7 @@ def home() -> str:
         below=below,
         columns=columns,
         minimums=config["minimums"],
+        team_links=team_links(config["team_links"]),
         errors=errors,
     )
 

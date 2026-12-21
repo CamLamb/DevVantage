@@ -42,6 +42,12 @@ minimums:            # anything older is flagged red
 #     Hosted docs: "https://docs.your-org.com/{name}"
 #     Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
 
+# Links on Home for the whole team, not tied to a project (same groups of label: url pairs, fixed URLs).
+# team_links:
+#   Team:
+#     Runbook: "https://wiki.your-org.com/runbook"
+#     Status page: "https://status.your-org.com"
+
 # Latest deployment per environment (date and ref, from GitHub's Deployments API) on each Project page.
 # deployments: true
 

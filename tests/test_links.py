@@ -4,7 +4,7 @@ import pytest
 from test_project import gh
 
 from devvantage.config import ConfigError
-from devvantage.links import links
+from devvantage.links import links, team_links
 
 PROJECT = {"repo": "acme/web portal", "owner": "acme"}
 
@@ -69,3 +69,37 @@ def test_pills_shown_after_repo_pill(client):
     page = client(config, gh()).get("/project/acme/web").data.decode()
     assert page.index("repo:") < page.index('href="https://d/web?a=1&amp;b=&lt;2&gt;"')
     assert "<h3>Docs</h3>" in page
+
+
+def test_team_links_shown_on_home(client):
+    """`team_links` make a Links card on Home with fixed URLs, escaped; none without it."""
+    config = 'projects: [{repo: acme/web}]\nteam_links: {Tools: {Status: "https://s.example/?a=1&b=<2>"}}'
+    page = client(config, gh()).get("/").data.decode()
+    assert 'href="https://s.example/?a=1&amp;b=&lt;2&gt;"' in page
+    assert "<h3>Tools</h3>" in page
+    page = client("projects: [{repo: acme/web}]", gh()).get("/").data.decode()
+    assert 'class="links team"' not in page
+
+
+def test_team_links_reject_placeholders():
+    """Home links have no repo to fill in, so a placeholder is a config error."""
+    with pytest.raises(ConfigError, match="Wiki"):
+        team_links({"Docs": {"Wiki": "https://w/{name}"}})
+
+
+def test_many_team_links_start_collapsed(client):
+    """A long list starts closed, with a count, so it doesn't push the page down."""
+    few = 'team_links: {T: {A: "https://a", B: "https://b"}}'
+    many = (
+        "team_links: {T: {"
+        + ", ".join(f'L{i}: "https://x/{i}"' for i in range(9))
+        + "}}"
+    )
+    page = client(f"projects: [{{repo: acme/web}}]\n{few}", gh()).get("/").data.decode()
+    assert "<details open>" in page
+    assert "(2)" in page
+    page = (
+        client(f"projects: [{{repo: acme/web}}]\n{many}", gh()).get("/").data.decode()
+    )
+    assert "<details>" in page
+    assert "(9)" in page

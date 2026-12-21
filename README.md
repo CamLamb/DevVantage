@@ -65,6 +65,10 @@ links:                                  # a Links card on each Project page
   Docs:
     Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
 
+team_links:                             # a Links card on Home, not tied to a project
+  Team:
+    Runbook: "https://wiki.your-org.com/runbook"
+
 watch: [django, wagtail]                # packages to show on every row
 minimums:                               # anything older is flagged red
   python: "3.12"
@@ -81,6 +85,8 @@ sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot al
 Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
 
 To show a link as a small chip beside the Project title (after the repo link) instead of in the Links card, write it as `{url: "...", pill: true}`. Use it for the one or two links you want in view without scrolling. A group with only pills doesn't appear in the card.
+
+`team_links:` takes the same groups of `label: url` pairs, but the URLs are fixed (no `{name}` placeholders) and the card appears on Home, for links the whole team uses. Only the card is supported, so `pill: true` is ignored there.
 
 `deployments: true` adds Deployment cards to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date, how many days ago, and its ref (linked to the commit). It is off unless you turn it on.
 
