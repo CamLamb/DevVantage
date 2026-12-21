@@ -131,7 +131,11 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             why,
             eol_rules=rules,
         )
-        if pkgs is not None and name_key(n) not in pkgs:
-            v.update(level="none", reason="Not used by this repo")
+        if (
+            pkgs is not None and v["level"] == "unknown"
+        ):  # a dash, with the reason as tooltip
+            v["level"] = "none"
+            if name_key(n) not in pkgs:
+                v["reason"] = "Not used by this repo"
         out.append(v)
     return out

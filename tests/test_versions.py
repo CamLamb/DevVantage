@@ -93,6 +93,16 @@ def test_unused_packages_show_a_dash(client):
     assert 'title="Not used by this repo"><span class="muted">–</span>' in page
 
 
+def test_inexact_versions_show_a_dash(client):
+    """A package without an exact version shows a dash with the reason, not amber unknown."""
+    page = client(CONFIG, gh()).get("/").data.decode()
+    assert (
+        'title="No exact version in the dependency graph"><span class="muted">–</span>'
+        in page
+    )
+    assert "unknown" not in page.split("<tbody>")[1]
+
+
 def test_home_flags_versions(client):
     """Home flags versions."""
     page = client(CONFIG, gh()).get("/").data.decode()
