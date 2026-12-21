@@ -28,6 +28,7 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
+    "djlint>=1.54.9",
     "pytest>=8",
     "ruff>=0.16",
     "ty>=1.5",
@@ -47,3 +48,6 @@ include = ["src", "tests"]
 [tool.ty.rules]
 possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
+
+[tool.djlint]
+profile = "jinja"

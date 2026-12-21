@@ -1,21 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>{% block title %}DevVantage{% endblock %}</title>
-<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-<link rel="icon" href="{{ url_for('static', filename='favicon-32.png') }}" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<header class="top">
-  <a class="brand" href="/"><img src="{{ url_for('static', filename='mark-dark.svg') }}" alt="" width="32" height="32"><span>Dev<b>Vantage</b></span></a>
-  <span class="version">v{{ version }}</span>
-  <nav>{% block nav %}<a href="/">Home</a>{% endblock %}</nav>
-  <a class="btn" href="/refresh">Refresh</a>
-</header>
-<main>{% block main %}{% endblock %}</main>
-</body>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>{% block title %}DevVantage{% endblock %}</title>
+        <link rel="icon"
+              href="{{ url_for('static', filename='favicon.svg') }}"
+              type="image/svg+xml">
+        <link rel="icon"
+              href="{{ url_for('static', filename='favicon-32.png') }}"
+              sizes="32x32"
+              type="image/png">
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <header class="top">
+            <a class="brand" href="/">
+            <img src="{{ url_for('static', filename='mark-dark.svg') }}"
+                 alt=""
+                 width="32"
+                 height="32"><span>Dev<b>Vantage</b></span></a>
+            <span class="version">v{{ version }}</span>
+            <nav>{% block nav %}<a href="/">Home</a>{% endblock %}</nav>
+            <a class="btn" href="/refresh">Refresh</a>
+        </header>
+        <main>
+            {% block main %}{% endblock %}
+        </main>
+    </body>
 </html>
