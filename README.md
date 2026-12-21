@@ -4,8 +4,11 @@ A local, read-only dashboard of your team's GitHub repos. It runs on your machin
 
 ```sh
 gh auth login --scopes security_events
-cp devvantage.example.yaml devvantage.yaml   # then edit it
-uv run devvantage                            # opens on http://127.0.0.1:8765/
+mkdir -p ~/.devvantage
+cp devvantage.example.yaml ~/.devvantage/devvantage.yaml   # then edit it
+uv run devvantage                                          # opens on http://127.0.0.1:8765/
 ```
+
+The config lives in `~/.devvantage/`. To keep several configs, make one folder for each and pick it with `uv run devvantage --config-dir ~/work-config`.
 
 Keep your real `devvantage.yaml` private, and don't publish the dashboard: it lists unpatched vulnerabilities.

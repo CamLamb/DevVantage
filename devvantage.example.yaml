@@ -1,3 +1,4 @@
+# Save as ~/.devvantage/devvantage.yaml, or in another folder and start with --config-dir <folder>.
 # Which repos to show. Entries are combined.
 discover:
   - org: your-org                  # every repo in the org
