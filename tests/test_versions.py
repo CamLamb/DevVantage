@@ -1,0 +1,149 @@
+"""Tests for versions."""
+
+import pytest
+from conftest import FakeGitHub
+
+from devvantage.github import GitHub, GitHubError
+from devvantage.versions import below, packages, python_version
+
+SBOM = {
+    "sbom": {
+        "packages": [
+            {"name": "pip:django", "versionInfo": "5.1.4"},
+            {"name": "pip:wagtail", "versionInfo": ">=7.0"},
+            {"name": "pip:requests"},
+        ]
+    }
+}
+CONFIG = "projects: [{repo: acme/web}, {repo: acme/bad}]\nwatch: [django, wagtail]\nminimums: {python: '3.12', django: '5.2'}"
+
+
+def gh():
+    """Gh."""
+    return FakeGitHub(
+        {
+            "/repos/acme/web/dependency-graph/sbom": SBOM,
+            "/repos/acme/web/dependabot/alerts": [],
+            "/repos/acme/bad/dependency-graph/sbom": GitHubError(404, "Not Found"),
+            "/repos/acme/bad/dependabot/alerts": [],
+        },
+        files={
+            "acme/web": {".python-version": "3.11.9\n"},
+            "acme/bad": {"pyproject.toml": "not [valid toml"},
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("value", "minimum", "expected"),
+    [
+        ("3.11.9", "3.12", True),
+        ("3.12.0", "3.12", False),
+        ("3.13", "3.12", False),
+        ("v22.1", "24", True),
+        ("latest", "3.12", False),
+    ],
+)
+def test_below(value, minimum, expected):
+    """Below."""
+    assert below(value, minimum) is expected
+
+
+def test_requires_python_takes_the_lower_bound():
+    """Requires python takes the lower bound."""
+    fake = FakeGitHub(
+        files={"a/b": {"pyproject.toml": '[project]\nrequires-python = "<4,>=3.12"\n'}}
+    )
+    assert python_version(fake, "a/b") == ("3.12", "pyproject.toml requires-python")
+
+
+def test_python_source_order():
+    """pyproject.toml wins, then .python-version, then .tool-versions."""
+    pyproject = '[project]\nrequires-python = ">=3.12"\n'
+    pin = "3.11.9\n"
+    tools = "nodejs 20.1.0\npython 3.10.4\n"
+
+    def found(**files):
+        return python_version(FakeGitHub(files={"a/b": files}), "a/b")
+
+    assert found(**{"pyproject.toml": pyproject, ".python-version": pin}) == (
+        "3.12",
+        "pyproject.toml requires-python",
+    )
+    assert found(**{".python-version": pin, ".tool-versions": tools}) == (
+        "3.11.9",
+        ".python-version",
+    )
+    assert found(**{".tool-versions": tools}) == ("3.10.4", ".tool-versions")
+
+
+def test_sbom_keeps_exact_versions_only():
+    """Sbom keeps exact versions only."""
+    assert packages(gh(), "acme/web") == {"django": "5.1.4"}
+
+
+def test_home_flags_versions(client):
+    """Home flags versions."""
+    page = client(CONFIG, gh()).get("/").data.decode()
+    assert '<span class="flag mono red">3.11.9</span>' in page
+    assert '<span class="flag mono red">5.1.4</span>' in page
+    assert "min 3.12" in page
+
+
+def test_one_bad_repo_does_not_break_home(client):
+    """One bad repo does not break home."""
+    response = client(CONFIG, gh()).get("/")
+    assert response.status_code == 200
+    assert "Couldn&#39;t read versions" in response.data.decode()
+
+
+def test_project_versions_without_dependency_graph(client):
+    """Project versions without dependency graph."""
+    page = (
+        client(
+            CONFIG + "\nprojects: [{repo: acme/bad}]",
+            FakeGitHub(
+                {
+                    "/repos/acme/bad/dependency-graph/sbom": GitHubError(
+                        404, "Not Found"
+                    )
+                },
+                files={"acme/bad": {".python-version": "3.13\n"}},
+            ),
+        )
+        .get("/project/acme/bad")
+        .data.decode()
+    )
+    assert "Turn on the dependency graph" in page
+    assert "GitHub dependency graph" in page
+
+
+def test_package_names_match_the_pep_503_way():
+    """Django_Extensions in the graph matches django-extensions in watch."""
+    fake = FakeGitHub(
+        {
+            "/repos/a/b/dependency-graph/sbom": {
+                "sbom": {
+                    "packages": [
+                        {"name": "pip:Django_Extensions", "versionInfo": "3.2.3"}
+                    ]
+                }
+            }
+        }
+    )
+    assert packages(fake, "a/b") == {"django-extensions": "3.2.3"}
+
+
+def test_missing_files_are_cached():
+    """A 404 for .python-version isn't fetched again on the next page load."""
+    calls = []
+
+    class Counting(GitHub):
+        def _fetch(self, url):
+            calls.append(url)
+            raise GitHubError(404, "Not Found")
+
+    fake = Counting("token")
+    assert fake.read_file("a/b", ".python-version") is None
+    assert fake.read_file("a/b", ".python-version") is None
+    assert len(calls) == 1

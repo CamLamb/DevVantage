@@ -51,6 +51,24 @@
 </table>
 {% endif %}
 
+<h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
+{% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
+<table>
+  <thead><tr><th>Component</th><th>Version</th><th>Minimum</th><th>Status</th><th>Read from</th></tr></thead>
+  <tbody>
+  {% for v in page.versions %}
+  <tr>
+    <td>{{ v.name }}</td>
+    <td title="{{ v.reason }}">{% if v.level == "ok" %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+    <td class="mono">{{ v.minimum or "–" }}</td>
+    <td class="{{ 'over' if v.level == 'bad' }}">{{ v.reason }}</td>
+    <td class="muted">{{ v.source }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 <h2>Open pull requests <a class="small" href="{{ gh }}/pulls">All PRs ↗</a></h2>
 {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
 <ul class="prs">

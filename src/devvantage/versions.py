@@ -1,0 +1,115 @@
+"""Which versions a repo runs, compared against the team's minimums.
+
+Python comes from pyproject.toml, .python-version or .tool-versions. Packages come from
+GitHub's dependency graph (SBOM), exact versions only.
+"""
+
+import re
+import tomllib
+from typing import Any
+
+from devvantage.config import Project
+from devvantage.github import GitHub, GitHubError
+
+Version = dict[str, Any]
+GRAPH = "GitHub dependency graph"
+
+
+def name_key(name: str) -> str:
+    """Normalise a package name the PEP 503 way: Django_Extensions -> django-extensions."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def parts(value: str) -> tuple[int, ...]:
+    """Turn "v3.12.4" into (3, 12, 4)."""
+    m = re.match(r"v?(\d+(?:\.\d+)*)", value.strip())
+    return tuple(int(n) for n in m.group(1).split(".")) if m else ()
+
+
+def below(value: str, minimum: str) -> bool:
+    """3.11.9 is below 3.12; 3.12.4 isn't. Compares as many parts as the minimum has."""
+    have, need = parts(value), parts(minimum)
+    return bool(have and need) and (have + (0,) * len(need))[: len(need)] < need
+
+
+def python_version(gh: GitHub, repo: str) -> tuple[str, str] | None:
+    """Find the Python version and the file it came from.
+
+    pyproject.toml requires-python wins if set, then .python-version, then .tool-versions.
+    """
+    if text := gh.read_file(repo, "pyproject.toml"):
+        spec = tomllib.loads(text).get("project", {}).get("requires-python", "")
+        if m := re.search(r"(?:>=|~=|==)\s*(\d+(?:\.\d+)*)", spec):
+            return m.group(1), "pyproject.toml requires-python"
+    if text := gh.read_file(repo, ".python-version"):
+        return text.split()[0], ".python-version"
+    if m := re.search(
+        r"^python\s+(\S+)", gh.read_file(repo, ".tool-versions") or "", re.MULTILINE
+    ):
+        return m.group(1), ".tool-versions"
+    return None
+
+
+def packages(gh: GitHub, repo: str) -> dict[str, str]:
+    """Exact versions from GitHub's dependency graph, by lower-case package name."""
+    sbom = gh.get(f"/repos/{repo}/dependency-graph/sbom")["sbom"]
+    out: dict[str, str] = {}
+    for p in sbom.get("packages", []):
+        name = name_key(p.get("name", "").split(":")[-1])
+        value = p.get("versionInfo", "")
+        if re.fullmatch(r"\d[\w.+-]*", value):  # skip ranges such as ">=1.0" and blanks
+            out.setdefault(name, value)
+    return out
+
+
+def check(
+    name: str,
+    value: str | None,
+    source: str,
+    minimum: str | None,
+    why_unknown: str = "",
+) -> Version:
+    """Compare one version with its minimum."""
+    if value is None:
+        level, reason = "unknown", why_unknown or "Not found"
+    elif minimum and below(value, minimum):
+        level, reason = "bad", f"Below the team minimum of {minimum}"
+    else:
+        level, reason = "ok", f"At or above {minimum}" if minimum else "No minimum set"
+    return {
+        "name": name,
+        "value": value,
+        "source": source,
+        "minimum": minimum,
+        "level": level,
+        "reason": reason,
+    }
+
+
+def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Version]:
+    """Python plus each watched package, each compared with its minimum."""
+    repo, minimums = project["repo"], config["minimums"]
+    found = python_version(gh, repo)
+    out = [
+        check(
+            "python",
+            *(found or (None, "")),
+            minimums.get("python"),
+            "No .python-version or requires-python",
+        )
+    ]
+    try:
+        pkgs, why = (
+            packages(gh, repo),
+            "Not in the dependency graph, or no exact version",
+        )
+    except GitHubError:
+        pkgs, why = (
+            {},
+            "Turn on the dependency graph for this repo to see package versions",
+        )
+    out += [
+        check(n, pkgs.get(name_key(n)), GRAPH, minimums.get(n), why)
+        for n in config["watch"]
+    ]
+    return out

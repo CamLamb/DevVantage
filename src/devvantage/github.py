@@ -1,5 +1,6 @@
 """A tiny read-only GitHub client. The token stays in memory and is never logged."""
 
+import base64
 import json
 import os
 import re
@@ -88,3 +89,15 @@ class GitHub:
             data += page
         self._cache[url] = (time.monotonic(), data)
         return data
+
+    def read_file(self, repo: str, path: str) -> str | None:
+        """Return a file's text, or None if it doesn't exist (also cached)."""
+        url = f"/repos/{repo}/contents/{urllib.parse.quote(path)}"
+        try:
+            data = self.get(url)
+        except GitHubError as e:
+            if e.status != 404:
+                raise
+            data = {}
+            self._cache[API + url] = (time.monotonic(), data)
+        return base64.b64decode(data["content"]).decode() if "content" in data else None

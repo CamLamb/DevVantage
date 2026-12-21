@@ -1,15 +1,16 @@
 """What each page shows, worked out from GitHub's responses."""
 
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any
 
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
-
-Row = dict[str, Any]
+from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
+Row = dict[str, Any]
 
 
 def alerts(gh: GitHub, repo: str, sla_days: dict[str, int]) -> list[dict[str, Any]]:
@@ -22,12 +23,31 @@ def alerts(gh: GitHub, repo: str, sla_days: dict[str, int]) -> list[dict[str, An
     return sorted(out, key=lambda a: (SEVERITIES.index(a["severity"]), -a["days_open"]))
 
 
-def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
-    """One Home row: alert counts, or why we couldn't read them."""
-    row: Row = {"project": project, "counts": None, "error": None}
+def safe_versions(
+    gh: GitHub, project: Project, config: dict[str, Any]
+) -> tuple[list, str | None]:
+    """Versions, or an error message. One odd repo (bad TOML, API error) mustn't break a page."""
     try:
-        found = alerts(gh, project["repo"], config.get("sla_days") or {})
-        row["counts"] = {s: sum(a["severity"] == s for a in found) for s in SEVERITIES}
+        return versions(gh, project, config), None
+    except (GitHubError, tomllib.TOMLDecodeError, KeyError, ValueError) as e:
+        return [], f"Couldn't read versions: {e}"
+
+
+def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
+    """One Home row: alert counts and versions, or why we couldn't read them."""
+    found, versions_error = safe_versions(gh, project, config)
+    row: Row = {
+        "project": project,
+        "counts": None,
+        "error": None,
+        "versions_error": versions_error,
+    }
+    row["versions"] = {v["name"]: v for v in found}
+    try:
+        found_alerts = alerts(gh, project["repo"], config.get("sla_days") or {})
+        row["counts"] = {
+            s: sum(a["severity"] == s for a in found_alerts) for s in SEVERITIES
+        }
     except GitHubError as e:
         row["error"] = (
             "No access to Dependabot alerts" if e.status in (403, 404) else str(e)
@@ -38,10 +58,15 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
 def urgency(row: Row) -> tuple[int, ...]:
     """Sort key: critical or high alerts first, then repos we couldn't read, then the rest."""
     c = row["counts"] or dict.fromkeys(SEVERITIES, 0)
+    below = sum(v["level"] == "bad" for v in row["versions"].values())
     return (
         int(c["critical"] + c["high"] > 0),
         int(row["error"] is not None),
-        *(c[s] for s in SEVERITIES),
+        c["critical"],
+        c["high"],
+        below,
+        c["medium"],
+        c["low"],
     )
 
 
@@ -55,8 +80,11 @@ def home(gh: GitHub, projects: list[Project], config: dict[str, Any]) -> list[Ro
 def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """Everything the Project page shows. Each part fails on its own, with a reason."""
     repo = project["repo"]
+    found, versions_error = safe_versions(gh, project, config)
     page: Row = {
         "project": project,
+        "versions": found,
+        "versions_error": versions_error,
         "alerts": [],
         "alerts_error": None,
         "pulls": [],
