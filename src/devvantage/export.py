@@ -1,5 +1,9 @@
 """Save the Home page as a PNG, using Playwright (the optional `png` extra)."""
 
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from threading import Thread
 
@@ -10,8 +14,51 @@ WIDTH = 1440
 INSTALL = "uv tool install 'devvantage[png]' && uvx playwright install chromium"
 
 
-def export_png(app: Flask, path: Path) -> None:
-    """Render Home to `path` with headless Chromium. Writes the file and nothing else."""
+def copy_command(path: Path) -> list[str]:
+    """The command that puts the PNG at `path` on this machine's clipboard."""
+    if sys.platform == "darwin":
+        script = (
+            "set the clipboard to (read (POSIX file (item 1 of argv)) as «class PNGf»)"
+        )
+        return [
+            "osascript",
+            "-e",
+            "on run argv",
+            "-e",
+            script,
+            "-e",
+            "end run",
+            str(path),
+        ]
+    if sys.platform == "win32":
+        load = "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+        image = "[Drawing.Image]::FromFile($env:DEVVANTAGE_PNG)"
+        return [
+            "powershell",
+            "-Command",
+            f"{load} [Windows.Forms.Clipboard]::SetImage({image})",
+        ]
+    for tool in (
+        ["wl-copy", "--type", "image/png"],
+        ["xclip", "-selection", "clipboard", "-t", "image/png"],
+    ):
+        if shutil.which(tool[0]):
+            return tool
+    raise SystemExit("--copy needs wl-copy (Wayland) or xclip (X11) on Linux")
+
+
+def copy_to_clipboard(path: Path) -> None:
+    """Copy the PNG at `path` to the clipboard."""
+    command = copy_command(path.resolve())
+    env = {**os.environ, "DEVVANTAGE_PNG": str(path.resolve())}
+    with path.open("rb") as image:
+        # Only the Linux tools read the image from stdin; the others read the path.
+        stdin = image if command[0] in ("wl-copy", "xclip") else None
+        subprocess.run(command, stdin=stdin, env=env, check=True)
+
+
+def export_png(app: Flask, path: Path, copy: bool = False) -> None:
+    """Render Home to `path` with headless Chromium, and optionally copy it to the clipboard."""
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
@@ -33,3 +80,5 @@ def export_png(app: Flask, path: Path) -> None:
         ) from None
     finally:
         server.shutdown()
+    if copy:
+        copy_to_clipboard(path)
