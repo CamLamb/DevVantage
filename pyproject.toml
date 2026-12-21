@@ -35,37 +35,12 @@ line-length = 88
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = [
-    "F",     # Pyflakes
-    "E",     # pycodestyle errors
-    "W",     # pycodestyle warnings
-    "I",     # isort
-    "N",     # pep8-naming
-    "UP",    # pyupgrade
-    "B",     # flake8-bugbear
-    "A",     # flake8-builtins
-    "C4",    # flake8-comprehensions
-    "SIM",   # flake8-simplify
-    "RET",   # flake8-return
-    "PTH",   # use pathlib
-    "PIE",   # flake8-pie
-    "PL",    # Pylint
-    "RUF",   # Ruff-specific
-    "S",     # flake8-bandit (security)
-    "DTZ",   # timezone-aware datetimes
-    "T20",   # no print()
-    "ERA",   # no commented-out code
-    "TID",   # tidy imports
-    "TC",    # type-checking imports
-    "ANN",   # type annotations on every function
-    "FBT",   # no boolean positional args
-    "PT",    # pytest style
-    "LOG",   # logging
-    "G",     # logging format
-    "PGH",   # no blanket noqa / type: ignore
-]
+select = ["ALL"]
 allowed-confusables = ["–", "’"]  # typographic dash and apostrophe in UI text
 ignore = [
+    "COM812",   # conflicts with the formatter
+    "D203",     # conflicts with D211
+    "D213",     # conflicts with D212
     "E501",     # line length is the formatter's job; long strings are allowed
     "PLR0913",  # too many arguments: judged in review instead
     "PLR2004",  # magic values: too noisy for version numbers
