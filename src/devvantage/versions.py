@@ -1,6 +1,6 @@
 """Which versions a repo runs, compared against the team's minimums.
 
-Python comes from .python-version or requires-python. Packages come from
+Python comes from pyproject.toml, .python-version or .tool-versions. Packages come from
 GitHub's dependency graph (SBOM), exact versions only.
 """
 
@@ -33,13 +33,20 @@ def below(value: str, minimum: str) -> bool:
 
 
 def python_version(gh: GitHub, repo: str) -> tuple[str, str] | None:
-    """Find the Python version and the file it came from."""
-    if text := gh.read_file(repo, ".python-version"):
-        return text.split()[0], ".python-version"
+    """Find the Python version and the file it came from.
+
+    pyproject.toml requires-python wins if set, then .python-version, then .tool-versions.
+    """
     if text := gh.read_file(repo, "pyproject.toml"):
         spec = tomllib.loads(text).get("project", {}).get("requires-python", "")
         if m := re.search(r"(?:>=|~=|==)\s*(\d+(?:\.\d+)*)", spec):
             return m.group(1), "pyproject.toml requires-python"
+    if text := gh.read_file(repo, ".python-version"):
+        return text.split()[0], ".python-version"
+    if m := re.search(
+        r"^python\s+(\S+)", gh.read_file(repo, ".tool-versions") or "", re.MULTILINE
+    ):
+        return m.group(1), ".tool-versions"
     return None
 
 
