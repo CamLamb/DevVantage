@@ -62,22 +62,36 @@ def exact_or_range(value: str) -> bool:
 
 
 def bounds(spec: str) -> str:
-    """Boil a range down to its ends: ">=4.2,<6,!=5.1" is "4.2 – <6". Exclusions stay in the tooltip."""
+    """Boil a range down to its ends: ">=4.2,<6,!=5.1" is "≥ 4.2, < 6". Exclusions go in the tooltip."""
     low = high = ""
     for s in SpecifierSet(spec):
         v = s.version
-        if s.operator == ">=":
-            low = v
-        elif s.operator == ">":
-            low = f">{v}"
+        if s.operator in (">=", ">"):
+            low = f"{'≥' if s.operator == '>=' else '>'} {v}"
         elif s.operator in ("<", "<="):
-            high = f"{s.operator}{v}"
+            high = f"{'≤' if s.operator == '<=' else '<'} {v}"
         elif s.operator == "~=":  # ~=4.2 means >=4.2,<5
-            low, release = v, parts(v)[:-1]
-            high = "<" + ".".join(map(str, (*release[:-1], release[-1] + 1)))
-    if low and high:
-        return f"{low} – {high}"
-    return f"{low}+" if low else high or spec
+            release = parts(v)[:-1]
+            low = f"≥ {v}"
+            high = "< " + ".".join(map(str, (*release[:-1], release[-1] + 1)))
+    return ", ".join(x for x in (low, high) if x) or spec
+
+
+def range_level(spec: str, minimum: str | None) -> tuple[str, str]:
+    """A range passes if it allows the team minimum, and is red if it doesn't."""
+    if not minimum:
+        return "note", f"Range {spec}, no team minimum to compare"
+    if SpecifierSet(spec).contains(minimum, prereleases=True):
+        return "ok", f"Range {spec} allows the team minimum of {minimum}"
+    return "bad", f"Range {spec} doesn't allow the team minimum of {minimum}"
+
+
+def range_tip(spec: str, reason: str) -> str:
+    """Hover text for a range: the specifier as GitHub gives it, what it skips, and the verdict."""
+    skips = [s.version for s in SpecifierSet(spec) if s.operator == "!="]
+    lines = [f"Range from the dependency graph: {spec}"]
+    lines += [f"Skips {', '.join(skips)}"] if skips else []
+    return "\n".join([*lines, reason])
 
 
 def packages(gh: GitHub, repo: str) -> dict[str, str | None]:
@@ -104,12 +118,13 @@ def check(
 
     level is ok, note (shown like ok), warn (amber), bad (red) or unknown.
     """
+    tip = None
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
     elif not value[:1].isdigit():
-        # A range has no exact version to compare, so show its ends.
-        level, reason = "note", f"Version range from the dependency graph: {value}"
-        value = bounds(value)
+        # A range is fine if it allows the team minimum. Show its ends.
+        level, reason = range_level(value, minimum)
+        tip, value = range_tip(value, reason), bounds(value)
     elif minimum and below(value, minimum):
         level, reason = "bad", f"Below the team minimum of {minimum}"
     elif eol_rules is not None and (found := eol.rule(name, value, **eol_rules)):
@@ -123,6 +138,7 @@ def check(
         "minimum": minimum,
         "level": level,
         "reason": reason,
+        "tip": tip,
     }
 
 

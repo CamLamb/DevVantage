@@ -98,28 +98,38 @@ def test_unused_packages_show_a_dash(client):
 
 
 def test_ranges_show_as_written(client):
-    """A range from the dependency graph is shown as written, boundaries and exclusions included."""
+    """A range shows its ends in the cell; the specifier and what it skips are in the tooltip."""
     page = client(CONFIG.replace("wagtail", "celery"), gh()).get("/").data.decode()
-    assert '<span class="mono">4.2 – &lt;6</span>' in page
-    assert "Version range from the dependency graph: &gt;=4.2,&lt;6,!=5.1" in page
+    assert '<span class="mono range">≥ 4.2, &lt; 6</span>' in page
+    assert "Range from the dependency graph: &gt;=4.2,&lt;6,!=5.1\nSkips 5.1\n" in page
     assert "unknown" not in page.split("<tbody>")[1]
 
 
 @pytest.mark.parametrize(
     ("spec", "shown"),
     [
-        (">=7.0", "7.0+"),
-        (">=4.2,<6,!=5.1", "4.2 – <6"),
-        (">3,<=4", ">3 – <=4"),
-        ("~=4.2", "4.2 – <5"),
-        ("~=4.2.1", "4.2.1 – <4.3"),
-        ("<6", "<6"),
+        (">=7.0", "≥ 7.0"),
+        (">=4.2,<6,!=5.1", "≥ 4.2, < 6"),
+        (">3,<=4", "> 3, ≤ 4"),
+        ("~=4.2", "≥ 4.2, < 5"),
+        ("~=4.2.1", "≥ 4.2.1, < 4.3"),
+        ("<6", "< 6"),
         ("==5.1.*", "==5.1.*"),
     ],
 )
 def test_bounds(spec, shown):
     """A range is boiled down to its ends."""
     assert bounds(spec) == shown
+
+
+def test_range_is_checked_against_the_minimum(client):
+    """A range is red if it rules out the team minimum, fine if it allows it."""
+    config = "projects: [{repo: acme/web}]\nwatch: [wagtail, celery]\nminimums: {wagtail: '5.2', celery: '5.2'}"
+    page = client(config, gh()).get("/").data.decode()
+    assert "Range &gt;=7.0 doesn&#39;t allow the team minimum of 5.2" in page
+    assert '<span class="flag mono red range">≥ 7.0</span>' in page
+    assert "Range &gt;=4.2,&lt;6,!=5.1 allows the team minimum of 5.2" in page
+    assert '<span class="mono range">≥ 4.2, &lt; 6</span>' in page
 
 
 def test_blank_versions_show_a_dash(client):
