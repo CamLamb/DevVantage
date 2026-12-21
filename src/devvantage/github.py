@@ -1,6 +1,5 @@
 """A tiny read-only GitHub client. The token stays in memory and is never logged."""
 
-import base64
 import json
 import os
 import re
@@ -63,6 +62,8 @@ class GitHub:
                 return json.load(resp), resp.headers.get("Link", "")
         except urllib.error.HTTPError as e:
             raise GitHubError(e.code, e.reason) from None
+        except urllib.error.URLError as e:  # offline, DNS, TLS
+            raise GitHubError(0, str(e.reason)) from None
 
     def get(self, path: str, **params: str | int) -> Any:
         """GET an API path, following pages for lists. Cached for five minutes."""
@@ -78,13 +79,3 @@ class GitHub:
             data += page
         self._cache[url] = (time.monotonic(), data)
         return data
-
-    def read_file(self, repo: str, path: str) -> str | None:
-        """A file's text, or None if it doesn't exist."""
-        try:
-            data = self.get(f"/repos/{repo}/contents/{urllib.parse.quote(path)}")
-        except GitHubError as e:
-            if e.status == 404:
-                return None
-            raise
-        return base64.b64decode(data["content"]).decode() if "content" in data else None

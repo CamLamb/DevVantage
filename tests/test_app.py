@@ -1,5 +1,8 @@
+import urllib.error
+import urllib.request
+
 from conftest import FakeGitHub
-from devvantage.github import GitHubError
+from devvantage.github import GitHub, GitHubError
 
 ORG = {
     "/orgs/acme/repos": [
@@ -57,3 +60,24 @@ def test_bad_config_is_explained(client):
         b"owner/name" in client("projects: [{repo: web}]", FakeGitHub()).get("/").data
     )
     assert b"needs an org" in client("discover: [acme]", FakeGitHub()).get("/").data
+
+
+def test_own_user_includes_private_repos(client):
+    gh = FakeGitHub(
+        {
+            "/user/repos": [{"name": "secret", "full_name": "me/secret"}],
+            "/users/someone/repos": [{"name": "pub", "full_name": "someone/pub"}],
+        }
+    )
+    page = client("discover: [{user: me}, {user: someone}]", gh).get("/").data
+    assert b"me/secret" in page
+    assert b"someone/pub" in page
+
+
+def test_offline_is_explained(client, monkeypatch):
+    def offline(*args, **kwargs):
+        raise urllib.error.URLError("no network")
+
+    monkeypatch.setattr(urllib.request, "urlopen", offline)
+    page = client("", GitHub("token")).get("/").data
+    assert b"no network" in page

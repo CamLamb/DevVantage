@@ -32,7 +32,9 @@ def load(path: str) -> dict[str, Any]:
     return data
 
 
-def _rule_path(rule: dict[str, str]) -> str:
+def _rule_path(rule: dict[str, str], me: str) -> str:
+    if rule.get("user", "").lower() == me.lower():
+        return "/user/repos"  # your own account, so private repos are included
     if "user" in rule:
         return f"/users/{rule['user']}/repos"
     if "team" in rule:
@@ -53,7 +55,9 @@ def projects(gh: GitHub, config: dict[str, Any]) -> tuple[list[Project], list[st
                 "Each `discover` entry needs an org (and optional team) or a user"
             )
         try:
-            repos = gh.get(_rule_path(rule))
+            path = _rule_path(rule, gh.get("/user")["login"])
+            extra = {"affiliation": "owner"} if path == "/user/repos" else {}
+            repos = gh.get(path, per_page=100, **extra)
         except GitHubError as e:
             errors.append(f"Couldn't list repos for {rule}: {e}")
             continue
