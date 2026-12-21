@@ -1,3 +1,4 @@
+# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """What each page shows, worked out from GitHub's responses."""
 
 from concurrent.futures import ThreadPoolExecutor
@@ -17,14 +18,13 @@ def alerts(gh: GitHub, repo: str, sla_days: dict[str, int]) -> list[dict[str, An
     now, out = datetime.now(UTC), []
     for a in gh.get(f"/repos/{repo}/dependabot/alerts", state="open", per_page=100):
         sev = a["security_advisory"]["severity"].replace("moderate", "medium")
-        days = (
-            now - datetime.fromisoformat(a["created_at"].replace("Z", "+00:00"))
-        ).days
+        days = (now - datetime.fromisoformat(a["created_at"])).days
         out.append({**a, "severity": sev, "days_open": days, "sla": sla_days.get(sev)})
     return sorted(out, key=lambda a: (SEVERITIES.index(a["severity"]), -a["days_open"]))
 
 
 def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
+    """One Home row: alert counts, or why we couldn't read them."""
     row: Row = {"project": project, "counts": None, "error": None}
     try:
         found = alerts(gh, project["repo"], config.get("sla_days") or {})
@@ -47,6 +47,7 @@ def urgency(row: Row) -> tuple[int, ...]:
 
 
 def home(gh: GitHub, projects: list[Project], config: dict[str, Any]) -> list[Row]:
+    """All Home rows, fetched in parallel, most urgent first."""
     with ThreadPoolExecutor(max_workers=8) as pool:
         rows = list(pool.map(lambda p: summary(gh, p, config), projects))
     return sorted(rows, key=urgency, reverse=True)
