@@ -12,6 +12,7 @@ from werkzeug.wrappers import Response
 from devvantage import config as cfg
 from devvantage import data
 from devvantage.codeowners import owner_url
+from devvantage.export import export_png
 from devvantage.github import GitHub, GitHubError, find_token
 
 PORT = 8765
@@ -181,7 +182,7 @@ def config_error(e: cfg.ConfigError) -> str:
 
 
 def main() -> None:
-    """Start the server on 127.0.0.1."""
+    """Start the server on 127.0.0.1, or export Home as a PNG."""
     parser = argparse.ArgumentParser(prog="devvantage")
     parser.add_argument(
         "--config-dir",
@@ -189,8 +190,14 @@ def main() -> None:
         help="folder holding devvantage.yaml; use one per set of repos",
     )
     parser.add_argument("--port", type=int, default=PORT)
+    sub = parser.add_subparsers(dest="command")
+    png = sub.add_parser("export", help="save the Home page as a PNG file")
+    png.add_argument("path", type=Path)
     args = parser.parse_args()
     token = find_token()
     config = Path(args.config_dir).expanduser() / "devvantage.yaml"
     app.config.update(CONFIG=str(config), GH=GitHub(token) if token else None)
-    app.run(host="127.0.0.1", port=args.port)
+    if args.command == "export":
+        export_png(app, args.path)
+    else:
+        app.run(host="127.0.0.1", port=args.port)
