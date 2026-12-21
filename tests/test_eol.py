@@ -45,9 +45,9 @@ def test_minimum_is_checked_first_then_eol(monkeypatch):
 
 def test_cached_and_site_down(monkeypatch):
     calls = []
-    monkeypatch.setattr(eol, "_fetch", lambda p: calls.append(p) or [])
+    monkeypatch.setattr(eol, "fetch", lambda p: calls.append(p) or [])
     eol.releases("python")
     eol.releases("python")
-    monkeypatch.setattr(eol, "_fetch", lambda p: (_ for _ in ()).throw(OSError("down")))
+    monkeypatch.setattr(eol, "fetch", lambda p: (_ for _ in ()).throw(OSError("down")))
     assert eol.releases("django") == [] == eol.releases("django")
     assert calls == ["python"]

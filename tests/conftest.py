@@ -57,5 +57,5 @@ def recorded_eol(monkeypatch):
             raise OSError("offline")
         return json.loads(path.read_text())["result"]["releases"]
 
-    monkeypatch.setattr(eol, "_fetch", fetch)
+    monkeypatch.setattr(eol, "fetch", fetch)
     eol._cache.clear()
