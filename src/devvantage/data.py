@@ -8,7 +8,7 @@ from typing import Any
 from devvantage.codeowners import codeowners
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
-from devvantage.links import links, pills
+from devvantage.links import links
 from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -91,6 +91,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """Everything the Project page shows. Each part fails on its own, with a reason."""
     repo = project["repo"]
     found, versions_error = safe_versions(gh, project, config)
+    card, pills = links(config["links"], project)
     page: Row = {
         "project": project,
         "versions": found,
@@ -100,8 +101,8 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls": [],
         "pulls_error": None,
         "ci": None,
-        "links": links(config["links"], project),
-        "pills": pills(config["pills"], project),
+        "links": card,
+        "pills": pills,
         "codeowners": None,
         "codeowners_error": None,
     }
