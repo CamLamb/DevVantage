@@ -75,8 +75,11 @@ def setup() -> str:
     return setup_page(checks()[1])
 
 
-def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, list]]:
-    """Split one owner's rows by group, in config order. Ungrouped repos go last.
+def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, dict, list]]:
+    """Split one owner's rows by group, in config order: (name, counts, rows).
+
+    Ungrouped repos go last. Counts add up the group's alerts; repos that
+    couldn't be checked add nothing.
 
     A repo listed in several groups stays in the first. With no groups, one
     unnamed section holds everything.
@@ -92,8 +95,18 @@ def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, list]]:
         sections.setdefault(name or "", []).append(r)
     sections = {n: rs for n, rs in sections.items() if rs}
     if len(sections) == 1 and "" in sections:
-        return [("", sections.pop(""))]
-    return [(n or "Other", rs) for n, rs in sections.items()]
+        return [("", {}, sections.pop(""))]
+    return [
+        (
+            n or "Other",
+            {
+                s: sum((r["counts"] or {}).get(s, 0) for r in rs)
+                for s in data.SEVERITIES
+            },
+            rs,
+        )
+        for n, rs in sections.items()
+    ]
 
 
 @app.route("/")
@@ -149,13 +162,7 @@ def project(repo: str) -> str:
     if match is None:
         abort(404)
     page = data.project(app.config["GH"], match, config)
-    return render_template("project.html", page=page, projects=projects)
-
-
-@app.route("/go")
-def go() -> Response:
-    """Open the project chosen in the picker."""
-    return redirect(f"/project/{request.args.get('repo', '')}")
+    return render_template("project.html", page=page)
 
 
 @app.route("/refresh")
