@@ -103,6 +103,13 @@ def home() -> str:
     owners: dict[str, list] = {}
     for r in rows:
         owners.setdefault(r["project"]["owner"], []).append(r)
+    known = {str(r["project"][k]).lower() for r in rows for k in ("name", "repo")}
+    errors += [
+        f"Group {name}: no repo called {repo}"
+        for name, repos in config["groups"].items()
+        for repo in repos
+        if str(repo).lower() not in known
+    ]
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
