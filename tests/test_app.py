@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 from importlib.metadata import version
 
+import pytest
 from conftest import FakeGitHub
 
 from devvantage import app as app_module
@@ -154,3 +155,9 @@ def test_group_must_be_a_list(client):
     """A group written as a string is a config error, not silently split into letters."""
     page = client("groups: {Core: 'web, api'}", FakeGitHub(ORG)).get("/").data
     assert b"<code>Core</code> should be a list" in page
+
+
+def test_token_only_goes_to_api_github_com():
+    """A look-alike host that merely starts with the API address is refused."""
+    with pytest.raises(GitHubError, match="refusing"):
+        GitHub("token")._fetch("https://api.github.com.example.org/x")
