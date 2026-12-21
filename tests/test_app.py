@@ -157,6 +157,24 @@ def test_group_must_be_a_list(client):
     assert b"<code>Core</code> should be a list" in page
 
 
+def test_github_data_is_cached_until_refresh():
+    """Going back to Home reuses what we fetched; only Refresh asks GitHub again."""
+    calls = []
+
+    class Counting(GitHub):
+        def _fetch(self, url):
+            calls.append(url)
+            return {"login": "me"}, ""
+
+    gh = Counting("token")
+    gh.get("/user")
+    gh.get("/user")
+    assert len(calls) == 1
+    gh.clear()
+    gh.get("/user")
+    assert len(calls) == 2
+
+
 def test_token_only_goes_to_api_github_com():
     """A look-alike host that merely starts with the API address is refused."""
     with pytest.raises(GitHubError, match="refusing"):
