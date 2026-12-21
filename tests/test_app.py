@@ -161,3 +161,17 @@ def test_token_only_goes_to_api_github_com():
     """A look-alike host that merely starts with the API address is refused."""
     with pytest.raises(GitHubError, match="refusing"):
         GitHub("token")._fetch("https://api.github.com.example.org/x")
+
+
+def test_group_row_sums_counts_and_skips_unchecked_repos(client):
+    """A group row adds up its repos' alerts; repos that couldn't be checked add nothing."""
+    alerts = [
+        {
+            "security_advisory": {"severity": "high"},
+            "created_at": "2026-12-01T00:00:00+00:00",
+        }
+    ] * 3
+    routes = {**ORG, "/repos/acme/web/dependabot/alerts": alerts}
+    yaml = "discover: [{org: acme}]\ngroups: {Core: [web, api]}"
+    page = client(yaml, FakeGitHub(routes)).get("/").data.decode()
+    assert '<span class="sev high">3</span>' in page.split("acme/web")[0]
