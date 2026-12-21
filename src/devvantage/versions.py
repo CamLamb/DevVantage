@@ -106,9 +106,8 @@ def check(
     """
     if value is None:
         level, reason = "unknown", why_unknown or "Not found"
-    elif not value[
-        0
-    ].isdigit():  # a range: show it as written, there is nothing to compare
+    elif not value[:1].isdigit():
+        # A range has no exact version to compare, so show its ends.
         level, reason = "note", f"Version range from the dependency graph: {value}"
         value = bounds(value)
     elif minimum and below(value, minimum):
