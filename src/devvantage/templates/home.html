@@ -6,7 +6,7 @@
 {% for sev, n in totals.items() %}
   <div class="card {{ 'red' if n and sev in ('critical', 'high') }}"><span>{{ sev | capitalize }}</span><b>{{ n }}</b></div>
 {% endfor %}
-  <div class="card {{ 'red' if below }}"><span>Below minimum version</span><b>{{ below }}</b></div>
+  <div class="card {{ 'red' if below }}"><span>Below minimum or past EOL</span><b>{{ below }}</b></div>
 </div>
 <table>
   <thead><tr><th>Project</th><th>C</th><th>H</th><th>M</th><th>L</th>

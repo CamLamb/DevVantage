@@ -1,9 +1,12 @@
 """Shared test helpers: a fake GitHub and a Flask test client."""
 
 import base64
+import json
+from pathlib import Path
 
 import pytest
 
+from devvantage import eol
 from devvantage.app import app
 from devvantage.github import GitHub, GitHubError
 
@@ -42,3 +45,17 @@ def client(tmp_path):
         return app.test_client()
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def recorded_eol(monkeypatch):
+    """endoflife.date answers from tests/recorded/endoflife; no test reaches the network."""
+
+    def fetch(product):
+        path = Path(__file__).parent / "recorded" / "endoflife" / f"{product}.json"
+        if not path.exists():
+            raise OSError("offline")
+        return json.loads(path.read_text())["result"]["releases"]
+
+    monkeypatch.setattr(eol, "_fetch", fetch)
+    eol._cache.clear()
