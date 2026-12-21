@@ -316,11 +316,6 @@ p.ok {
   font-size: 13px;
   font-weight: 400;
 }
-td .range {
-  cursor: help;
-  text-decoration: underline dotted #9aa5b4;
-  text-underline-offset: 4px;
-}
 td .range:not(.flag) {
   color: #5b6573;
 }
