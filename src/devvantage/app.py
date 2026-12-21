@@ -16,18 +16,13 @@ from devvantage.github import GitHub, GitHubError, find_token
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
+app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
 
 
 @app.template_filter("code")
 def code(text: str) -> Markup:
     """Render `backticked` parts of a message as code."""
     return Markup(re.sub(r"`([^`]+)`", r"<code>\1</code>", str(escape(text))))
-
-
-@app.context_processor
-def inject_version() -> dict[str, str]:
-    """Give every page the running version for the header."""
-    return {"version": version("devvantage")}
 
 
 @app.before_request
