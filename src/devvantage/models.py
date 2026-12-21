@@ -91,9 +91,6 @@ class CIRun:
     created_at: datetime
 
 
-LEVELS = ("bad", "warn", "note", "ok", "unknown")  # strictest first
-
-
 @dataclass
 class VersionStatus:
     """A Version compared against the team's minimum and its end-of-life dates.
@@ -107,7 +104,6 @@ class VersionStatus:
     reason: str
     label: str = ""
     cycle: Cycle | None = None
-    eol_level: str = ""  # "bad" past EOL, "warn" EOL within 90 days, else ""
 
 
 SEVERITIES = ("critical", "high", "medium", "low")

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from devvantage import lockfiles, rules
 from devvantage.config import Config, DiscoverRule
-from devvantage.eol import EndOfLife
+from devvantage.eol import PRODUCTS, Cycle, EndOfLife, find_cycle
 from devvantage.github import GitHub, GitHubError
 from devvantage.models import (
     SEVERITIES,
@@ -109,24 +109,16 @@ def fetch_versions(gh: GitHub, project: Project, config: Config, eol: EndOfLife 
         if v := packages.get(lockfiles.normalise(name)):
             found.append((v, None))
 
-    return [status(v, config.minimums.get(v.name), note, config, eol) for v, note in found]
+    today = datetime.now(timezone.utc).date()
 
+    def cycle(v: Version) -> Cycle | None:
+        product = PRODUCTS.get(v.name) if (eol and config.eol) else None
+        return find_cycle(eol.cycles(product), v.value) if (eol and product) else None
 
-def status(
-    version: Version,
-    minimum: str | None,
-    note: str | None = None,
-    config: Config | None = None,
-    eol: EndOfLife | None = None,
-) -> VersionStatus:
-    """Compare a version with the team minimum and, given a client, its endoflife.date cycle."""
-    product = config.eol_products.get(version.name.lower()) if (config and eol) else None
-    return rules.evaluate(
-        version, minimum, note,
-        cycle=eol.lookup(product, version.value) if (eol and product) else None,
-        today=eol.today() if eol else None,
-        security_only_amber=bool(config and config.security_only_amber),
-    )
+    return [
+        rules.evaluate(v, config.minimums.get(v.name), note, cycle(v), today, config.security_only_amber)
+        for v, note in found
+    ]
 
 
 def fetch_pulls(gh: GitHub, project: Project) -> list[PullRequest]:

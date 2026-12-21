@@ -1,6 +1,6 @@
-[
-{"cycle": "6.1", "releaseDate": "2026-08-05", "eol": "2027-12-31", "latest": "6.1.4", "latestReleaseDate": "2026-12-02", "lts": false, "support": "2027-04-30"},
-{"cycle": "6.0", "releaseDate": "2025-12-03", "eol": "2027-04-30", "latest": "6.0.11", "latestReleaseDate": "2026-12-02", "lts": false, "support": "2026-08-04"},
-{"cycle": "5.2", "releaseDate": "2025-04-02", "eol": "2028-04-30", "latest": "5.2.20", "latestReleaseDate": "2026-12-02", "lts": true, "support": "2025-12-03"},
-{"cycle": "4.2", "releaseDate": "2023-04-03", "eol": "2026-04-07", "latest": "4.2.30", "latestReleaseDate": "2026-04-07", "lts": true, "support": "2023-12-04"}
-]
+{"schema_version": "1.2.0", "result": {"name": "django", "releases": [
+{"name": "6.1", "isLts": false, "isEoas": false, "eoasFrom": "2027-04-30", "isEol": false, "eolFrom": "2027-12-31", "isMaintained": true, "latest": {"name": "6.1.4"}},
+{"name": "6.0", "isLts": false, "isEoas": true, "eoasFrom": "2026-08-04", "isEol": false, "eolFrom": "2027-04-30", "isMaintained": true, "latest": {"name": "6.0.11"}},
+{"name": "5.2", "isLts": true, "isEoas": true, "eoasFrom": "2025-12-03", "isEol": false, "eolFrom": "2028-04-30", "isMaintained": true, "latest": {"name": "5.2.20"}},
+{"name": "4.2", "isLts": true, "isEoas": true, "eoasFrom": "2023-12-04", "isEol": true, "eolFrom": "2026-04-07", "isMaintained": false, "latest": {"name": "4.2.30"}}
+]}}

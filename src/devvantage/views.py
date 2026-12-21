@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from html import escape
 from urllib.parse import quote
 
@@ -88,11 +87,9 @@ def eol_cell(v: VersionStatus) -> str:
     c = v.cycle
     if c is None:
         return '<span class="muted">–</span>'
-    if isinstance(c.eol, date):
-        text = f"{c.eol.day} {c.eol:%b %Y}"
-    else:
-        text = "Ended" if c.eol is True else "Not set"
-    return ext_link(c.url, text, f"eol-date {v.eol_level}".strip())
+    text = f"{c.eol.day} {c.eol:%b %Y}" if c.eol else ("Ended" if c.is_eol else "Not set")
+    level = v.level if v.label in ("Past end of life", "End of life soon") else ""
+    return ext_link(c.url, text, f"eol-date {level}".strip())
 
 
 def team_links(config: Config) -> str:
