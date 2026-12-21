@@ -208,12 +208,12 @@ table.home {
   color: var(--amber);
   border-color: #fcd34d;
 }
-a.flag,
-a.muted {
+a.flag:not([title]),
+a.muted:not([title]) {
   text-decoration: none;
 }
-a.flag:hover,
-a.muted:hover {
+a.flag:not([title]):hover,
+a.muted:not([title]):hover {
   text-decoration: underline;
 }
 a.muted {
@@ -411,4 +411,13 @@ thead th {
 }
 .deploys td {
   white-space: nowrap;
+}
+
+/* Anything with a tooltip gets the same dotted underline. */
+[title] {
+  text-decoration: underline dotted #9aa5b4;
+  text-underline-offset: 4px;
+}
+[title]:not(a) {
+  cursor: help;
 }
