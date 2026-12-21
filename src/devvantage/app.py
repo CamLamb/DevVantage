@@ -72,7 +72,22 @@ def home() -> str:
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
     }
-    return render_template("home.html", rows=rows, totals=totals, errors=errors)
+    below = sum(
+        v["level"] == "bad"
+        for r in rows
+        if r["versions"]
+        for v in r["versions"].values()
+    )
+    columns = ["python", *config["watch"]]
+    return render_template(
+        "home.html",
+        rows=rows,
+        totals=totals,
+        below=below,
+        columns=columns,
+        minimums=config["minimums"],
+        errors=errors,
+    )
 
 
 @app.route("/project/<path:repo>")
