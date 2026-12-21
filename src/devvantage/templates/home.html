@@ -12,7 +12,7 @@
     {% for owner, sections in owners.items() %}
         <h2>{{ owner }}</h2>
         <div class="scroll">
-            <table class="home">
+            <table class="home{{ ' linked' if linked }}">
                 <thead>
                     <tr>
                         <th>Project</th>
@@ -23,6 +23,7 @@
                         <th>Code</th>
                         <th>Secrets</th>
                         <th>Release</th>
+                        {% if linked %}<th class="links-cell">Links</th>{% endif %}
                         {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
                     </tr>
                 </thead>
@@ -40,7 +41,7 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                <td colspan="{{ 3 + columns | length }}"></td>
+                                <td colspan="{{ 3 + linked + columns | length }}"></td>
                             </tr>
                         {% endif %}
                         {% for r in owned %}
@@ -62,6 +63,13 @@
                                 <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
                                                                                                                                                                                                                 href="{{ rel.compare_url }}"
                                                                                                                                                                                                                 title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+                                {% if linked %}
+                                    <td class="links-cell">
+                                        {% for g in r.links %}
+                                            {% for l in g.links %}<a href="{{ l.url }}" title="{{ g.group }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                                        {% endfor %}
+                                    </td>
+                                {% endif %}
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length }}"><span class="flag amber"
                                                                                title="{{ r.versions_error }}">Unknown</span></td>

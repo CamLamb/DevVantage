@@ -69,3 +69,13 @@ def test_pills_shown_after_repo_pill(client):
     page = client(config, gh()).get("/project/acme/web").data.decode()
     assert page.index("repo:") < page.index('href="https://d/web?a=1&amp;b=&lt;2&gt;"')
     assert "<h3>Docs</h3>" in page
+
+
+def test_links_shown_on_home(client):
+    """Each row on Home lists its configured links, escaped; no column without links."""
+    config = 'projects: [{repo: acme/web}]\nlinks: {Docs: {Wiki: "https://d/{name}?a=1&b=<2>"}}'
+    page = client(config, gh()).get("/").data.decode()
+    assert '<th class="links-cell">Links</th>' in page
+    assert 'href="https://d/web?a=1&amp;b=&lt;2&gt;" title="Docs">Wiki' in page
+    page = client("projects: [{repo: acme/web}]", gh()).get("/").data.decode()
+    assert '<th class="links-cell">Links</th>' not in page

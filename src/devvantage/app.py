@@ -146,6 +146,7 @@ def home() -> str:
         totals=totals,
         below=below,
         columns=columns,
+        linked=bool(config["links"]),
         minimums=config["minimums"],
         errors=errors,
     )
