@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """Which versions a repo runs, compared against the team's minimums.
 
 Python comes from .python-version or requires-python. Packages come from
