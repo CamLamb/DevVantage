@@ -14,10 +14,12 @@ def latest(
     """One deployment per environment, newest first: its date, ref, and a link to its commit.
 
     `urls` maps an environment name to the address you gave for it in the config.
+    If it is not empty, only those environments are listed.
     """
     newest: dict[str, dict[str, Any]] = {}
     for d in gh.get(f"/repos/{repo}/deployments", per_page=100):
-        newest.setdefault(d["environment"], d)  # GitHub lists newest first
+        if not urls or d["environment"] in urls:
+            newest.setdefault(d["environment"], d)  # GitHub lists newest first
     return [
         {
             "environment": env,
