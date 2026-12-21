@@ -88,5 +88,6 @@ def projects(gh: GitHub, config: dict[str, Any]) -> tuple[list[Project], list[st
             raise ConfigError(msg)
         found[p["repo"].lower()] = {**found.get(p["repo"].lower(), {}), **p}
     for p in found.values():
-        p.setdefault("name", p["repo"].split("/")[1])
+        p["owner"], repo_name = p["repo"].split("/")
+        p.setdefault("name", repo_name)
     return sorted(found.values(), key=lambda p: p["name"].lower()), errors
