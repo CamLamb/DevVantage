@@ -25,6 +25,14 @@
   {% else %}
   <a class="card" href="{{ gh }}/actions"><span>Latest CI</span><b>–</b><small>{{ page.ci_error or "No workflow runs" }}</small></a>
   {% endif %}
+  {% set rel = page.release %}
+  {% if rel and rel.error %}
+  <a class="card amber" href="{{ gh }}/releases"><span>Latest release</span><b>Unknown</b><small>{{ rel.error }}</small></a>
+  {% elif rel %}
+  <div class="card"><span>Latest release <a href="{{ rel.url }}">{{ rel.tag }}</a></span><b>{{ rel.days }} days ago</b><small><a href="{{ rel.compare_url }}">{{ rel.ahead }} commit{{ "s" if rel.ahead != 1 }} since</a></small></div>
+  {% else %}
+  <a class="card" href="{{ gh }}/releases"><span>Latest release</span><b>–</b><small>No releases</small></a>
+  {% endif %}
 </div>
 
 <h2>Dependabot alerts</h2>
