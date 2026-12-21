@@ -31,7 +31,7 @@
 {% if page.alerts_error %}
 <p class="notice">{{ page.alerts_error }}. You need admin or security manager access, and the <code>security_events</code> scope.</p>
 {% else %}
-<table>
+<div class="scroll"><table>
   <thead><tr><th>Severity</th><th>Package</th><th>Advisory</th><th>Open</th><th>SLA</th></tr></thead>
   <tbody>
   {% for a in page.alerts %}
@@ -48,25 +48,25 @@
   <tr><td colspan="5" class="muted">No open alerts.</td></tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endif %}
 
 <h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
 {% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
-<table>
+<div class="scroll"><table>
   <thead><tr><th>Component</th><th>Version</th><th>Minimum</th><th>Status</th><th>Read from</th></tr></thead>
   <tbody>
   {% for v in page.versions %}
   <tr>
     <td>{{ v.name }}</td>
-    <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
+    <td title="{{ v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
     <td class="mono">{{ v.minimum or "–" }}</td>
     <td class="{{ {'bad': 'over', 'warn': 'soon', 'note': 'muted'}.get(v.level, '') }}">{{ v.reason }}</td>
     <td class="muted">{{ v.source }}</td>
   </tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endif %}
 
 <h2>Open pull requests <a class="small" href="{{ gh }}/pulls">All PRs ↗</a></h2>

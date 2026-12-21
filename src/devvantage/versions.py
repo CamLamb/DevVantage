@@ -51,15 +51,15 @@ def python_version(gh: GitHub, repo: str) -> tuple[str, str] | None:
     return None
 
 
-def packages(gh: GitHub, repo: str) -> dict[str, str]:
-    """Exact versions from GitHub's dependency graph, by lower-case package name."""
+def packages(gh: GitHub, repo: str) -> dict[str, str | None]:
+    """Packages in GitHub's dependency graph: exact version, or None for a range or blank."""
     sbom = gh.get(f"/repos/{repo}/dependency-graph/sbom")["sbom"]
-    out: dict[str, str] = {}
+    out: dict[str, str | None] = {}
     for p in sbom.get("packages", []):
         name = name_key(p.get("name", "").split(":")[-1])
         value = p.get("versionInfo", "")
-        if re.fullmatch(r"\d[\w.+-]*", value):  # skip ranges such as ">=1.0" and blanks
-            out.setdefault(name, value)
+        exact = value if re.fullmatch(r"\d[\w.+-]*", value) else None
+        out[name] = out.get(name) or exact
     return out
 
 
@@ -114,17 +114,22 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
         )
     ]
     try:
-        pkgs, why = (
-            packages(gh, repo),
-            "Not in the dependency graph, or no exact version",
-        )
+        pkgs, why = packages(gh, repo), "No exact version in the dependency graph"
     except GitHubError:
         pkgs, why = (
-            {},
+            None,
             "Turn on the dependency graph for this repo to see package versions",
         )
-    out += [
-        check(n, pkgs.get(name_key(n)), GRAPH, minimums.get(n), why, eol_rules=rules)
-        for n in config["watch"]
-    ]
+    for n in config["watch"]:
+        v = check(
+            n,
+            (pkgs or {}).get(name_key(n)),
+            GRAPH,
+            minimums.get(n),
+            why,
+            eol_rules=rules,
+        )
+        if pkgs is not None and name_key(n) not in pkgs:
+            v.update(level="none", reason="Not used by this repo")
+        out.append(v)
     return out

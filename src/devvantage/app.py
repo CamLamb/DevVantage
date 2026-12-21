@@ -2,8 +2,10 @@
 
 import argparse
 import os
+import re
 
 from flask import Flask, abort, redirect, render_template, request
+from markupsafe import Markup, escape
 from werkzeug.wrappers import Response
 
 from devvantage import config as cfg
@@ -13,6 +15,12 @@ from devvantage.github import GitHub, GitHubError, find_token
 PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
+
+
+@app.template_filter("code")
+def code(text: str) -> Markup:
+    """Render `backticked` parts of a message as code."""
+    return Markup(re.sub(r"`([^`]+)`", r"<code>\1</code>", str(escape(text))))
 
 
 @app.before_request
@@ -72,6 +80,7 @@ def home() -> str:
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
     }
+    unchecked = sum(r["error"] is not None for r in rows)
     below = sum(
         v["level"] == "bad"
         for r in rows
@@ -81,6 +90,7 @@ def home() -> str:
     columns = ["python", *config["watch"]]
     return render_template(
         "home.html",
+        unchecked=unchecked,
         rows=rows,
         totals=totals,
         below=below,
