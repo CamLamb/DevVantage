@@ -69,3 +69,21 @@ def test_picker_opens_project(client):
     """Picker opens project."""
     response = client(CONFIG, gh()).get("/go?repo=acme/web")
     assert response.headers["Location"] == "/project/acme/web"
+
+
+def test_empty_sections(client):
+    """No alerts shows a tick, and no pull requests hides that section."""
+    routes = gh().routes
+    routes["/repos/acme/web/dependabot/alerts"] = []
+    routes["/repos/acme/web/pulls"] = []
+    page = client(CONFIG, FakeGitHub(routes)).get("/project/acme/web").data.decode()
+    assert "✓ No open alerts" in page
+    assert "<table" not in page.split("Versions")[0]
+    assert "Open pull requests" not in page
+
+
+def test_pull_requests_are_collapsed(client):
+    """Pull requests are listed in a collapsed details element."""
+    page = client(CONFIG, gh()).get("/project/acme/web").data.decode()
+    assert "<details>" in page
+    assert "<details open" not in page

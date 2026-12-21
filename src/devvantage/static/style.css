@@ -267,6 +267,16 @@ th small {
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
+summary {
+  font-size: 1.5em;
+  font-weight: 600;
+  margin: 1em 0;
+  cursor: pointer;
+}
+p.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
 .small {
   font-size: 13px;
   font-weight: 400;
