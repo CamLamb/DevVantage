@@ -1,4 +1,3 @@
-# Copyright 2026 Cameron Lamb. MIT licence, see LICENSE.
 """What each page shows, worked out from GitHub's responses."""
 
 from concurrent.futures import ThreadPoolExecutor
