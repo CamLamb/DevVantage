@@ -6,14 +6,12 @@ import os
 import re
 import shutil
 import subprocess
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
 
 API = "https://api.github.com"
-CACHE_SECONDS = 300
 
 
 class GitHubError(Exception):
@@ -51,12 +49,12 @@ def reason(e: urllib.error.HTTPError) -> str:
 
 
 class GitHub:
-    """Read-only, cached access to the GitHub REST API."""
+    """Read-only access to the GitHub REST API, cached in memory until `clear()`."""
 
     def __init__(self, token: str) -> None:
         """Hold the token in memory only."""
         self._token = token
-        self._cache: dict[str, tuple[float, Any]] = {}
+        self._cache: dict[str, Any] = {}
 
     def __repr__(self) -> str:
         """Show no token."""
@@ -67,7 +65,7 @@ class GitHub:
         self._cache.clear()
 
     def _fetch(self, url: str) -> tuple[Any, str]:
-        if not url.startswith(API):
+        if not url.startswith(API + "/"):
             msg = f"refusing to fetch {url}"
             raise GitHubError(0, msg)
         headers = {
@@ -85,18 +83,17 @@ class GitHub:
             raise GitHubError(0, str(e.reason)) from None
 
     def get(self, path: str, **params: str | int) -> Any:
-        """GET an API path, following pages for lists. Cached for five minutes."""
+        """GET an API path, following pages for lists. Cached until `clear()`."""
         url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
-        hit = self._cache.get(url)
-        if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
-            return hit[1]
+        if url in self._cache:
+            return self._cache[url]
         data, link = self._fetch(url)
         while isinstance(data, list) and (
             nxt := re.search(r'<([^>]+)>; rel="next"', link)
         ):
             page, link = self._fetch(nxt.group(1))
             data += page
-        self._cache[url] = (time.monotonic(), data)
+        self._cache[url] = data
         return data
 
     def read_file(self, repo: str, path: str) -> str | None:
@@ -108,5 +105,9 @@ class GitHub:
             if e.status != 404:
                 raise
             data = {}
-            self._cache[API + url] = (time.monotonic(), data)
-        return base64.b64decode(data["content"]).decode() if "content" in data else None
+            self._cache[API + url] = data
+        return (
+            base64.b64decode(data["content"]).decode(errors="replace")
+            if "content" in data
+            else None
+        )

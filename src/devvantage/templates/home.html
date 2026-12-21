@@ -12,7 +12,7 @@
     {% for owner, sections in owners.items() %}
         <h2>{{ owner }}</h2>
         <div class="scroll">
-            <table>
+            <table class="home">
                 <thead>
                     <tr>
                         <th>Project</th>
@@ -23,9 +23,23 @@
                         {% for c in columns %}<th>{{ c }}{% if minimums[c] %}<small>min {{ minimums[c] }}</small>{% endif %}</th>{% endfor %}
                     </tr>
                 </thead>
-                <tbody>
-                    {% for group, owned in sections %}
-                        {% if group %}<tr class="group"><th colspan="{{ 5 + columns | length }}">{{ group }}</th></tr>{% endif %}
+                {% for group, counts, owned in sections %}
+                    <tbody>
+                        {% if group %}
+                            <tr class="group">
+                                <th>{{ group }}</th>
+                                {% for sev in counts %}
+                                    <td class="n">
+                                        {% if counts[sev] %}
+                                            <span class="sev {{ sev }}">{{ counts[sev] }}</span>
+                                        {% else %}
+                                            <span class="muted">0</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                <td colspan="{{ columns | length }}"></td>
+                            </tr>
+                        {% endif %}
                         {% for r in owned %}
                             <tr>
                                 <td><a href="/project/{{ r.project.repo }}">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
@@ -47,8 +61,8 @@
                                 {% endif %}
                             </tr>
                         {% endfor %}
-                    {% endfor %}
-                </tbody>
+                    </tbody>
+                {% endfor %}
             </table>
         </div>
     {% else %}

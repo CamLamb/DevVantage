@@ -6,8 +6,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 from devvantage import deployments
+from devvantage.codeowners import codeowners
 from devvantage.config import Project
 from devvantage.github import GitHub, GitHubError
+from devvantage.links import links, pills
 from devvantage.versions import versions
 
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -100,6 +102,10 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls_error": None,
         "ci": None,
         "deployments": None,
+        "links": links(config["links"], project),
+        "pills": pills(config["pills"], project),
+        "codeowners": None,
+        "codeowners_error": None,
     }
     try:
         page["alerts"] = alerts(gh, repo, config.get("sla_days") or {})
@@ -112,9 +118,15 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         page["pulls_error"] = str(e)
     if config.get("deployments"):
         try:
-            page["deployments"] = deployments.latest(gh, repo)
+            page["deployments"] = deployments.latest(
+                gh, repo, project.get("environments")
+            )
         except GitHubError as e:
             page["deployments_error"] = str(e)
+    try:
+        page["codeowners"] = codeowners(gh, repo)
+    except GitHubError as e:
+        page["codeowners_error"] = str(e)
     try:
         branch = gh.get(f"/repos/{repo}")["default_branch"]
         runs = gh.get(f"/repos/{repo}/actions/runs", branch=branch, per_page=1)[

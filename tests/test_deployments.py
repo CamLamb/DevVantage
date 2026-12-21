@@ -57,3 +57,20 @@ def test_error_is_shown(client):
         .data.decode()
     )
     assert "Couldn't load deployments" in page
+
+
+def test_environment_name_links_to_its_configured_url(client):
+    """An environment with a URL in the project's config links to it; others don't."""
+    rows = [
+        deployment("production", "2026-12-01T10:00:00Z"),
+        deployment("staging", "2026-12-02T10:00:00Z"),
+    ]
+    config = (
+        "projects:\n"
+        "  - repo: acme/web\n"
+        "    environments: {production: 'https://portal.acme.com', staging: 'javascript:alert(1)'}\n"
+        "deployments: true"
+    )
+    page = client(config, gh(rows)).get("/project/acme/web").data.decode()
+    assert 'href="https://portal.acme.com"' in page
+    assert "javascript:" not in page

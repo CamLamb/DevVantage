@@ -12,6 +12,8 @@ discover:
 # Repos to add by hand, or details for discovered ones.
 # projects:
 #   - repo: your-org/web-portal
+#     environments:          # with `deployments: true`, links the environment name
+#       production: https://portal.your-org.com
 
 # Optional: group repos under subheadings on the Home page (display only; a repo
 # listed twice stays in the first group; repos in no group go under "Other").
@@ -30,6 +32,18 @@ minimums:            # anything older is flagged red
 # for a day): past EOL is red, EOL within 90 days amber.
 # eol: false                # turn endoflife.date off
 # security_only: amber      # also flag releases that only get security fixes
+
+# Links on each Project page, in groups. {repo} is owner/name; {owner} and {name} also work.
+# links:
+#   Datadog:
+#     Service dashboard: "https://app.datadoghq.com/dashboard/lists?q={name}"
+#   Docs:
+#     Hosted docs: "https://docs.your-org.com/{name}"
+#     Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
+
+# Pills beside the Project title, linking out. Same placeholders as links. The repo pill is always there.
+# pills:
+#   datadog: "https://app.datadoghq.com/services/{name}"
 
 # Latest deployment per environment (date and ref, from GitHub's Deployments API) on each Project page.
 # deployments: true

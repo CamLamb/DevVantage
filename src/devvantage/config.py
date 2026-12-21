@@ -15,6 +15,8 @@ SECTIONS: dict[str, type] = {
     "watch": list,
     "minimums": dict,
     "groups": dict,
+    "links": dict,
+    "pills": dict,
 }
 
 
@@ -39,6 +41,10 @@ def load(path: str) -> dict[str, Any]:
         data.setdefault(key, kind())
         if not isinstance(data[key], kind):
             msg = f"`{key}` should be a {kind.__name__}"
+            raise ConfigError(msg)
+    for name, repos in data["groups"].items():
+        if not isinstance(repos, list):
+            msg = f"Group `{name}` should be a list of repo names"
             raise ConfigError(msg)
     return data
 
