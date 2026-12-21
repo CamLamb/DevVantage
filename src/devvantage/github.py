@@ -65,7 +65,7 @@ class GitHub:
         self._cache.clear()
 
     def _fetch(self, url: str) -> tuple[Any, str]:
-        if not url.startswith(API):
+        if not url.startswith(API + "/"):
             msg = f"refusing to fetch {url}"
             raise GitHubError(0, msg)
         headers = {
@@ -106,4 +106,8 @@ class GitHub:
                 raise
             data = {}
             self._cache[API + url] = data
-        return base64.b64decode(data["content"]).decode() if "content" in data else None
+        return (
+            base64.b64decode(data["content"]).decode(errors="replace")
+            if "content" in data
+            else None
+        )
