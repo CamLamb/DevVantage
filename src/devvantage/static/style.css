@@ -94,7 +94,6 @@ main {
   color: var(--mute);
 }
 table {
-  table-layout: fixed;
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
@@ -110,6 +109,13 @@ td {
 th {
   background: #f1f3f6;
   font-size: 12px;
+}
+table.home {
+  table-layout: fixed;
+}
+.alerts td:not(:nth-child(3)),
+.versions td:not(:nth-child(4)) {
+  white-space: nowrap;
 }
 .notice {
   background: var(--amber-bg);
@@ -215,14 +221,14 @@ a.card {
 .card small {
   color: var(--mute);
 }
-th:nth-child(n + 2):nth-child(-n + 5) {
+.home th:nth-child(n + 2):nth-child(-n + 5) {
   width: 64px;
   text-align: center;
 }
-td.n {
+.home td.n {
   text-align: center;
 }
-th:nth-child(n + 6) {
+.home th:nth-child(n + 6) {
   width: 120px;
 }
 @media (max-width: 600px) {
@@ -232,6 +238,11 @@ th:nth-child(n + 6) {
   }
   .card:last-child {
     grid-column: 1/-1;
+  }
+  .alerts,
+  .versions,
+  .home {
+    min-width: 760px;
   }
   .scroll {
     overflow-x: auto;
@@ -258,6 +269,22 @@ th small {
 .prs li {
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
+}
+details {
+  margin-top: 1.5em;
+}
+summary {
+  cursor: pointer;
+}
+h2.inline {
+  display: inline;
+}
+.right {
+  float: right;
+}
+p.ok {
+  color: var(--ok);
+  font-weight: 600;
 }
 .small {
   font-size: 13px;

@@ -22,6 +22,11 @@
                rel="noopener">
                 <span>Dependabot alerts</span><b>{{ page.alerts | length }}</b></a>
         {% endif %}
+        {% for kind, label, path in (("code", "Code scanning alerts", "code-scanning"), ("secrets", "Secret scanning alerts", "secret-scanning")) %}
+            {% set n = page.scanning[kind] %}
+            <a class="card {{ 'amber' if n is none }}"
+               href="{{ gh }}/security/{{ path }}"><span>{{ label }}</span><b>{{ "unavailable" if n is none else n }}</b></a>
+        {% endfor %}
         {% if page.ci and page.ci.run %}
             <a class="card {{ 'red' if page.ci.run.conclusion in ('failure', 'startup_failure', 'timed_out') }}"
                href="{{ page.ci.run.html_url }}"
@@ -40,9 +45,11 @@
             <h2>Dependabot alerts</h2>
             {% if page.alerts_error %}
                 <p class="notice">{{ page.alerts_error }}.{% if page.alerts_off %} Turn it on under the repo's Settings, Advanced Security (<a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-dependabot-alerts">how to enable Dependabot alerts</a>).{% else %} You need admin or security manager access, and the <code>security_events</code> scope.{% endif %}</p>
+            {% elif not page.alerts %}
+                <p class="ok">✓ No open alerts</p>
             {% else %}
                 <div class="scroll">
-                    <table>
+                    <table class="alerts">
                         <thead>
                             <tr>
                                 <th>Severity</th>
@@ -63,10 +70,6 @@
                             {% elif a.days_open > a.sla %}<td class="over">Over by {{ a.days_open - a.sla }} days</td>
             {% else %}<td>{{ a.sla - a.days_open }} days left</td>{% endif %}
                 </tr>
-            {% else %}
-                <tr>
-                    <td colspan="5" class="muted">No open alerts.</td>
-                </tr>
             {% endfor %}
         </tbody>
     </table>
@@ -75,7 +78,7 @@
 <h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
 {% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
     <div class="scroll">
-        <table>
+        <table class="versions">
             <thead>
                 <tr>
                     <th>Component</th>
@@ -99,42 +102,55 @@
         </table>
     </div>
 {% endif %}
-<h2>Open pull requests <a class="small" href="{{ gh }}/pulls">All PRs ↗</a></h2>
-{% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
-<ul class="prs">
-    {% for pr in page.pulls %}
-        <li><a href="{{ pr.html_url }}">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span></li>
-    {% else %}
-        {% if not page.pulls_error %}<li class="muted">No open pull requests.</li>{% endif %}
-    {% endfor %}
-</ul>
-<h2>Code owners{% if page.codeowners %} <a class="small"
-                                           href="{{ gh }}/blob/HEAD/{{ page.codeowners.path }}">{{ page.codeowners.path }} ↗</a>{% endif %}</h2>
-{% if page.codeowners_error %}<p class="notice">Couldn't read CODEOWNERS: {{ page.codeowners_error }}</p>
-{% elif not page.codeowners %}<p class="muted">No CODEOWNERS file.</p>
-{% else %}
-<div class="scroll">
-    <table>
-        <thead>
-            <tr>
-                <th style="width:30%">Pattern</th>
-                <th>Owners</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in page.codeowners.rules %}
-                <tr>
-                    <td class="mono">{{ r.pattern }}</td>
-                    <td>{% for o in r.owners %}{% set url = o | owner_url %}{% if url %}<a href="{{ url }}">{{ o }}</a>{% else %}{{ o }}{% endif %}{{ " " }}{% endfor %}</td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="2" class="muted">The file lists no owners.</td>
-                </tr>
+{% if page.pulls or page.pulls_error %}
+    <details>
+        <summary>
+            <h2 class="inline">
+                Open pull requests{% if page.pulls %}<span class="muted"> ({{ page.pulls | length }})</span>{% endif %}
+            </h2>
+            <a class="small right"
+               href="{{ gh }}/pulls"
+               target="_blank"
+               rel="noopener">All PRs ↗</a>
+        </summary>
+        {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
+        <ul class="prs">
+            {% for pr in page.pulls %}
+                <li>
+                    <a href="{{ pr.html_url }}" target="_blank" rel="noopener">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span>
+                </li>
             {% endfor %}
-        </tbody>
-    </table>
-</div>
+        </ul>
+    </details>
+{% endif %}
+{% if page.codeowners or page.codeowners_error %}
+    <h2>Code owners{% if page.codeowners %} <a class="small"
+                                               href="{{ gh }}/blob/HEAD/{{ page.codeowners.path }}">{{ page.codeowners.path }} ↗</a>{% endif %}</h2>
+    {% if page.codeowners_error %}<p class="notice">Couldn't read CODEOWNERS: {{ page.codeowners_error }}</p>
+{% else %}
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:30%">Pattern</th>
+                    <th>Owners</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in page.codeowners.rules %}
+                    <tr>
+                        <td class="mono">{{ r.pattern }}</td>
+                        <td>{% for o in r.owners %}{% set url = o | owner_url %}{% if url %}<a href="{{ url }}">{{ o }}</a>{% else %}{{ o }}{% endif %}{{ " " }}{% endfor %}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2" class="muted">The file lists no owners.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
 {% endif %}
 </div>
 {% if page.links %}
