@@ -18,6 +18,10 @@ from devvantage.models import LEVELS, Version, VersionStatus, below, version_tup
 
 EOL_SOON_DAYS = 90
 
+# Whether an LTS cycle past active support (e.g. Node 24, Django 5.2) is amber "Security fixes only".
+# The handoff's rule says yes; set False to treat LTS maintenance as OK. Pending Cameron's call.
+LTS_SECURITY_ONLY_IS_AMBER = True
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -43,7 +47,7 @@ def eol_findings(version: Version, cycle: Cycle, today: date) -> list[Finding]:
     elif isinstance(cycle.eol, date) and (cycle.eol - today).days <= EOL_SOON_DAYS:
         days = (cycle.eol - today).days
         out.append(Finding("warn", "End of life soon", f"{name} reaches end of life on {_day(cycle.eol)} ({_in_days(days)})"))
-    elif cycle.support_ended(today):
+    elif cycle.support_ended(today) and (LTS_SECURITY_ONLY_IS_AMBER or not cycle.lts):
         since = f" since {_day(cycle.support)}" if isinstance(cycle.support, date) else ""
         until = f", until {_day(cycle.eol)}" if isinstance(cycle.eol, date) else ""
         out.append(Finding("warn", "Security fixes only", f"{name} gets security fixes only{since}{until}"))

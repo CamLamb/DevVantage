@@ -229,3 +229,10 @@ def test_http_client_unreachable():
         client.cycles("python")
     with pytest.raises(EOLError):  # served from the short error cache
         client.cycles("python")
+
+
+def test_lts_switch(eol, monkeypatch):
+    assert check(eol, "django", "5.2").label == "Security fixes only"  # 5.2 is LTS
+    monkeypatch.setattr(rules, "LTS_SECURITY_ONLY_IS_AMBER", False)
+    assert check(eol, "django", "5.2").level == "ok"
+    assert check(eol, "python", "3.12").label == "Security fixes only"  # not LTS, unchanged
