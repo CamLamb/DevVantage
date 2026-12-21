@@ -239,6 +239,10 @@ a.card {
   .card:last-child {
     grid-column: 1/-1;
   }
+  .alerts,
+  .versions {
+    min-width: 760px;
+  }
   .scroll {
     mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
