@@ -8,6 +8,10 @@
         <a class="pill" href="{{ gh }}"><span>repo:</span> <span class="mono">{{ p.repo }}</span></a>
         {% for pill in page.pills %}<a class="pill"
                                        href="{{ pill.url }}">{{ pill.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+        {% for e in page.environments %}<a class="pill"
+                                           href="{{ e.url }}"
+                                           target="_blank"
+                                           rel="noopener">{{ e.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
     </p>
     <div class="cards">
         {% if page.alerts_error %}

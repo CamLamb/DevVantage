@@ -97,6 +97,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     repo = project["repo"]
     found, versions_error = safe_versions(gh, project, config)
     card, pills = links(config["links"], project)
+    urls = deployments.environment_urls(project)
     page: Row = {
         "project": project,
         "versions": found,
@@ -108,6 +109,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "pulls_error": None,
         "ci": None,
         "deployments": None,
+        "environments": [{"label": n, "url": u} for n, u in urls.items()],
         "release": freshness(gh, repo),
         "links": card,
         "pills": pills,
@@ -125,9 +127,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         page["pulls_error"] = str(e)
     if config.get("deployments"):
         try:
-            page["deployments"] = deployments.latest(
-                gh, repo, project.get("environments")
-            )
+            page["deployments"] = deployments.latest(gh, repo, urls)
         except GitHubError as e:
             page["deployments_error"] = str(e)
     try:

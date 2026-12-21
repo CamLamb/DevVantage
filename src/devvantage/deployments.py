@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from devvantage.config import ConfigError, Project
 from devvantage.github import GitHub
 
 
@@ -18,7 +19,7 @@ def latest(
     return [
         {
             "environment": env,
-            "site": site(urls, env),
+            "site": (urls or {}).get(env),
             "ref": d["ref"],
             "date": d["created_at"][:10],
             "url": f"https://github.com/{repo}/commit/{d['sha']}",
@@ -29,7 +30,11 @@ def latest(
     ]
 
 
-def site(urls: dict[str, str] | None, environment: str) -> str | None:
-    """The configured web address of an environment, if it is an http(s) link."""
-    url = str((urls or {}).get(environment, ""))
-    return url if url.startswith(("https://", "http://")) else None
+def environment_urls(project: Project) -> dict[str, str]:
+    """A project's `environments:` (name -> web address), checked to be http(s) links."""
+    urls = {str(k): str(v) for k, v in (project.get("environments") or {}).items()}
+    for name, url in urls.items():
+        if not url.startswith(("https://", "http://")):
+            msg = f"`environments` entry {name} should start with https://"
+            raise ConfigError(msg)
+    return urls

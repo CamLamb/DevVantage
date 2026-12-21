@@ -59,18 +59,24 @@ def test_error_is_shown(client):
     assert "Couldn't load deployments" in page
 
 
-def test_environment_name_links_to_its_configured_url(client):
-    """An environment with a URL in the project's config links to it; others don't."""
-    rows = [
-        deployment("production", "2026-12-01T10:00:00Z"),
-        deployment("staging", "2026-12-02T10:00:00Z"),
-    ]
+def test_environments_show_as_pills_and_link_deployments(client):
+    """Configured environments are pills at the top, with deployments on or off."""
     config = (
         "projects:\n"
         "  - repo: acme/web\n"
-        "    environments: {production: 'https://portal.acme.com', staging: 'javascript:alert(1)'}\n"
-        "deployments: true"
+        "    environments: {production: 'https://portal.acme.com'}\n"
     )
-    page = client(config, gh(rows)).get("/project/acme/web").data.decode()
-    assert 'href="https://portal.acme.com"' in page
+    rows = [deployment("production", "2026-12-01T10:00:00Z")]
+    off = client(config, gh(rows)).get("/project/acme/web").data.decode()
+    assert 'href="https://portal.acme.com"' in off
+    assert "Deployments" not in off
+    on = client(config + "deployments: true", gh(rows)).get("/project/acme/web")
+    assert on.data.decode().count('href="https://portal.acme.com"') == 2  # pill + table
+
+
+def test_environment_url_must_be_http(client):
+    """A javascript: address is refused, not rendered."""
+    config = "projects:\n  - repo: acme/web\n    environments: {staging: 'javascript:alert(1)'}"
+    page = client(config, gh([])).get("/project/acme/web").data.decode()
     assert "javascript:" not in page
+    assert "should start with https://" in page

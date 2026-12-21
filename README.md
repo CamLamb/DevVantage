@@ -51,7 +51,7 @@ exclude: [old-prototype]                # repo names to leave out
 
 projects:                               # repos to add by hand
   - repo: other-org/web-portal
-    environments:                       # with `deployments: true`, links the environment name
+    environments:                       # shown as a pill beside the Project title
       production: https://portal.your-org.com
 
 groups:                                 # subheadings on the Home page, display only
@@ -82,7 +82,9 @@ Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo n
 
 To show a link as a small chip beside the Project title (after the repo link) instead of in the Links card, write it as `{url: "...", pill: true}`. Use it for the one or two links you want in view without scrolling. A group with only pills doesn't appear in the card.
 
-`deployments: true` adds a Deployments table to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date and ref (linked to the commit). It is off unless you turn it on. Under a project, `environments:` maps an environment name (as GitHub spells it, e.g. `production`) to a web address, and that environment's name in the table becomes a link. Only `https://` and `http://` addresses are used.
+`deployments: true` adds a Deployments table to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date and ref (linked to the commit). It is off unless you turn it on.
+
+Under a project, `environments:` maps an environment name to its web address (e.g. `production: https://portal.your-org.com`). Each one shows as a pill beside the Project title, with or without `deployments: true`. With it on, the name in the Deployments table links there too; use the environment's name as GitHub spells it. Addresses must start with `https://` or `http://`.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
