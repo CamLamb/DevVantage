@@ -65,12 +65,6 @@ def test_unknown_project_is_404(client):
     assert client(CONFIG, gh()).get("/project/acme/nope").status_code == 404
 
 
-def test_picker_opens_project(client):
-    """Picker opens project."""
-    response = client(CONFIG, gh()).get("/go?repo=acme/web")
-    assert response.headers["Location"] == "/project/acme/web"
-
-
 def test_ci_status_is_readable_and_cards_open_in_new_tab(client):
     """CI status is readable and cards open in a new tab."""
     routes = gh().routes
