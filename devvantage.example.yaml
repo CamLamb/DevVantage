@@ -14,6 +14,8 @@ discover:
 #   - repo: your-org/web-portal
 #     environments:          # a pill beside the title (also links the Deployments cards)
 #       production: https://portal.your-org.com
+#     links:                 # only on this project's page, added to the shared `links:` below
+#       Docs: {Runbook: "https://wiki.your-org.com/web-portal"}
 
 # Optional: group repos under subheadings on the Home page (display only; a repo
 # listed twice stays in the first group; repos in no group go under "Other").
@@ -33,7 +35,8 @@ minimums:            # anything older is flagged red
 # eol: false                # turn endoflife.date off
 # security_only: amber      # also flag releases that only get security fixes
 
-# Links on each Project page, in groups. {repo} is owner/name; {owner} and {name} also work.
+# Links on each Project page, in groups. A project can add its own under `links:` in `projects:`
+# (same format); a group name in both shows the links together. {repo} is owner/name; {owner} and {name} also work.
 # links:
 #   Datadog:
 #     Service dashboard: "https://app.datadoghq.com/dashboard/lists?q={name}"

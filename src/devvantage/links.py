@@ -48,16 +48,31 @@ def grouped(
     return card, pills
 
 
+def merged(shared: dict[str, Any], own: Any) -> dict[str, Any]:
+    """The shared groups plus a project's own; a group in both holds both sets of links."""
+    if not isinstance(own, dict):
+        msg = "A project's `links` should be groups of label: url pairs"
+        raise ConfigError(msg)
+    both = {**shared, **own}
+    for group in shared.keys() & own.keys():
+        if isinstance(shared[group], dict) and isinstance(own[group], dict):
+            both[group] = {**shared[group], **own[group]}
+    return both
+
+
 def links(
     groups: dict[str, Any], project: Project
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """The Project page's Links card as [{group, links}] and its header pills as [{label, url}]."""
+    """The Project page's Links card as [{group, links}] and its header pills as [{label, url}].
+
+    A project can add its own `links:`, in the same format, to the shared ones.
+    """
     values = {
         "repo": project["repo"],
         "owner": project["owner"],
         "name": project["repo"].split("/")[1],
     }
-    return grouped(groups, values)
+    return grouped(merged(groups, project.get("links", {})), values)
 
 
 def team_links(groups: dict[str, Any]) -> list[dict[str, Any]]:

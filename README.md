@@ -90,6 +90,16 @@ sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot al
 
 Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
 
+To add links for one project only, put the same `links:` under that project in `projects:`. They show in the same Links card, and a group name used in both holds both sets of links (the project's wins if a label repeats):
+
+```yaml
+projects:
+  - repo: your-org/web-portal
+    links:
+      Docs:
+        Runbook: "https://wiki.your-org.com/web-portal"
+```
+
 To show a link as a small chip beside the Project title (after the repo link) instead of in the Links card, write it as `{url: "...", pill: true}`. Use it for the one or two links you want in view without scrolling. A group with only pills doesn't appear in the card.
 
 `team_links:` takes the same groups of `label: url` pairs, but the URLs are fixed (no `{name}` placeholders) and the card appears on Home, for links the whole team uses. Only the card is supported, so `pill: true` is ignored there.
