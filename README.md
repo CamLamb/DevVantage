@@ -126,6 +126,7 @@ Every page has a **Copy as** button next to its title. It copies the page you ar
 
 - **Confluence**: tables, headings and links paste as real Confluence content. Confluence drops colour on paste, so 🔴 (red) and 🟡 (amber) markers in the cells carry it instead.
 - **Markdown**: plain text with the same markers, for GitHub, chat or Notion.
+- **PNG image**: the whole page as a picture, with no button. It appears only with the optional `png` extra (see [Export as PNG](#export-as-png)); a few seconds on Home.
 
 The Home page shows vulnerability counts. Pasting it into Confluence shares them with everyone who can read that page. Nothing is written to disk.
 

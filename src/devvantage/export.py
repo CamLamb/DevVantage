@@ -77,8 +77,8 @@ def export_png(app: Flask, path: Path | None, copy: bool = False) -> None:
                 copy_to_clipboard(Path(folder) / "home.png")
 
 
-def render(app: Flask, path: Path) -> None:
-    """Render Home to `path` with headless Chromium."""
+def render(app: Flask, path: Path, page: str = "/") -> None:
+    """Render the page at URL path `page` (Home by default) to `path` with headless Chromium."""
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
@@ -88,10 +88,11 @@ def render(app: Flask, path: Path) -> None:
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": WIDTH, "height": 900})
+            tab = browser.new_page(viewport={"width": WIDTH, "height": 900})
             # Home fetches every repo before it renders, so allow a slow first load.
-            page.goto(f"http://127.0.0.1:{server.server_port}/", timeout=120_000)
-            page.screenshot(path=path, full_page=True)
+            tab.goto(f"http://127.0.0.1:{server.server_port}{page}", timeout=120_000)
+            tab.add_style_tag(content=".copy-as { display: none }")
+            tab.screenshot(path=path, full_page=True)
             browser.close()
     except Error as e:
         raise SystemExit(

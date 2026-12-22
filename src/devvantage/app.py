@@ -2,8 +2,11 @@
 
 import argparse
 import re
+import sys
+import tempfile
 from importlib import resources
 from importlib.metadata import version
+from importlib.util import find_spec
 from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request
@@ -13,7 +16,7 @@ from werkzeug.wrappers import Response
 from devvantage import config as cfg
 from devvantage import data
 from devvantage.codeowners import owner_url
-from devvantage.export import export_png
+from devvantage.export import export_png, render
 from devvantage.github import GitHub, GitHubError, find_token
 from devvantage.links import team_links
 
@@ -21,6 +24,7 @@ PORT = 8765
 Check = tuple[str, bool, str]
 app = Flask(__name__)
 app.jinja_env.globals.update(version=version("devvantage"))  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
+app.jinja_env.globals.update(png=find_spec("playwright") is not None)  # ty: ignore[invalid-argument-type] - Jinja types globals too narrowly
 
 
 app.add_template_filter(owner_url)
@@ -174,6 +178,21 @@ def project(repo: str) -> str:
         abort(404)
     page = data.project(app.config["GH"], match, config)
     return render_template("project.html", page=page)
+
+
+@app.route("/png")
+def png() -> Response:
+    """The page at URL path `?page=` as a PNG, for the Copy as menu."""
+    page = request.args.get("page", "/")
+    if not page.startswith("/") or page.startswith("//"):
+        abort(400)
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            render(app, Path(folder) / "page.png", page)
+        except SystemExit as e:  # render() explains what is missing
+            print(e, file=sys.stderr)
+            abort(500)
+        return Response((Path(folder) / "page.png").read_bytes(), mimetype="image/png")
 
 
 @app.route("/refresh")
