@@ -193,3 +193,15 @@ def test_group_row_sums_counts_and_skips_unchecked_repos(client):
     yaml = "discover: [{org: acme}]\ngroups: {Core: [web, api]}"
     page = client(yaml, FakeGitHub(routes)).get("/").data.decode()
     assert '<span class="sev high">3</span>' in page.split("acme/web")[0]
+
+
+def test_init_copies_example_config_once(monkeypatch, tmp_path, capsys):
+    """`init` makes the config folder and copies the example in, never overwriting."""
+    folder = tmp_path / "new" / "dir"
+    monkeypatch.setattr("sys.argv", ["devvantage", "--config-dir", str(folder), "init"])
+    app_module.main()
+    assert "discover:" in (folder / "devvantage.yaml").read_text()
+    (folder / "devvantage.yaml").write_text("mine: true")
+    app_module.main()
+    assert (folder / "devvantage.yaml").read_text() == "mine: true"
+    assert "already exists" in capsys.readouterr().out
