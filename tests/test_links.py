@@ -116,11 +116,13 @@ def test_project_links_join_the_shared_ones():
 
 
 def test_project_links_must_be_groups():
+    """A project's `links` that isn't groups of label: url pairs is a config error."""
     with pytest.raises(ConfigError, match="project's `links`"):
         links({}, {**PROJECT, "links": ["https://x"]})
 
 
 def test_project_links_shown_on_that_project_only(client):
+    """A project's own links appear on its page and not on another project's."""
     config = 'projects: [{repo: acme/web, links: {Docs: {Runbook: "https://r"}}}, {repo: acme/api}]'
     app = client(config, gh())
     assert 'href="https://r"' in app.get("/project/acme/web").data.decode()
