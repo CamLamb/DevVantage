@@ -110,12 +110,6 @@ const button = box.querySelector(".copy-button");
 const menu = box.querySelector("[role=menu]");
 const status = box.querySelector("[role=status]");
 
-function setMenu(open) {
-  menu.hidden = !open;
-  button.setAttribute("aria-expanded", open);
-  if (open) menu.querySelector("button").focus();
-}
-
 function say(label, state, ms) {
   button.firstChild.textContent = label;
   button.dataset.state = state;
@@ -127,12 +121,10 @@ function say(label, state, ms) {
   }, ms);
 }
 
-button.addEventListener("click", () => setMenu(menu.hidden));
 menu.addEventListener("click", async (e) => {
   const item = e.target.closest("[data-format]");
   if (!item) return;
-  setMenu(false);
-  button.focus();
+  menu.hidePopover(); // light dismiss, Escape and returning focus come with popover
   try {
     if (item.dataset.format === "png")
       button.firstChild.textContent = "Copying… ";
@@ -141,12 +133,4 @@ menu.addEventListener("click", async (e) => {
   } catch {
     say("Couldn't copy", "failed", 3000);
   }
-});
-document.addEventListener("click", (e) => {
-  if (!box.contains(e.target)) setMenu(false);
-});
-box.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || menu.hidden) return;
-  setMenu(false);
-  button.focus();
 });

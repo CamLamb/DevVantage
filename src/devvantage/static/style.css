@@ -498,10 +498,10 @@ a[title] {
   margin: 0;
 }
 .copy-as {
-  position: relative;
   margin-left: auto;
 }
 .copy-button {
+  anchor-name: --copy-button;
   min-width: 128px;
   min-height: 44px;
   padding: 0 14px;
@@ -528,19 +528,17 @@ a[title] {
   border-color: #fcd34d;
 }
 .copy-as [role="menu"] {
-  position: absolute;
-  right: 0;
-  top: 50px;
-  z-index: 3;
+  position-anchor: --copy-button;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  margin: 6px 0 0;
   width: 260px;
   padding: 6px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(27, 36, 48, 0.14);
-}
-.copy-as [role="menu"][hidden] {
-  display: none;
 }
 .copy-as [role="menuitem"] {
   display: flex;
@@ -581,7 +579,7 @@ a[title] {
   }
   .copy-as [role="menu"] {
     right: auto;
-    left: 0;
+    left: anchor(left);
     width: min(280px, 100vw - 32px);
   }
 }
