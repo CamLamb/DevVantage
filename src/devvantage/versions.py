@@ -204,10 +204,10 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             why,
             eol_rules=rules,
         )
-        # With a readable graph, no version is a dash; the reason is the tooltip.
-        if pkgs is not None and v["level"] == "unknown":
+        # No version is a dash, never an amber pill; the reason is the tooltip.
+        if v["level"] == "unknown":
             v["level"] = "none"
-            if name_key(n) not in pkgs:
+            if pkgs is not None and name_key(n) not in pkgs:
                 v["reason"] = "Not used by this repo"
         out.append(v)
     return out

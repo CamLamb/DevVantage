@@ -175,6 +175,8 @@ def test_project_versions_without_dependency_graph(client):
     )
     assert "Turn on the dependency graph" in page
     assert "GitHub dependency graph" in page
+    assert "unknown" not in page.split("<tbody>")[1]
+    assert 'title="Turn on the dependency graph' in page
 
 
 def test_package_names_match_the_pep_503_way():
