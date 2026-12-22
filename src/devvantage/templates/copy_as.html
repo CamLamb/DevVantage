@@ -1,0 +1,12 @@
+<div class="copy-as">
+    <button type="button"
+            class="copy-button"
+            aria-haspopup="menu"
+            aria-expanded="false">Copy as <span aria-hidden="true">▾</span></button>
+    <div role="menu" hidden>
+        <button type="button" role="menuitem" data-format="confluence">Confluence <small>tables, links</small></button>
+        <button type="button" role="menuitem" data-format="markdown">Markdown <small>plain text</small></button>
+    </div>
+    <span role="status" class="sr-only"></span>
+</div>
+<script src="{{ url_for('static', filename='copy.js') }}"></script>

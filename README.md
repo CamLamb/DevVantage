@@ -120,6 +120,15 @@ Under a project, `environments:` maps an environment name to its web address (e.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
+## Copy a page
+
+Every page has a **Copy as** button next to its title. It copies the page you are looking at, starting with a line that says when the GitHub data is from.
+
+- **Confluence**: tables, headings and links paste as real Confluence content. Confluence drops colour on paste, so 🔴 (red) and 🟡 (amber) markers in the cells carry it instead.
+- **Markdown**: plain text with the same markers, for GitHub, chat or Notion.
+
+The Home page shows vulnerability counts. Pasting it into Confluence shares them with everyone who can read that page. Nothing is written to disk.
+
 ## Export as PNG
 
 Save the Home page as an image. It needs the optional `png` extra, which pulls in [Playwright](https://playwright.dev/python/), and a Chromium for Playwright to drive. Install both once.

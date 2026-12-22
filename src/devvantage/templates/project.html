@@ -3,7 +3,10 @@
 {% set gh = "https://github.com/" ~ p.repo %}
 {% block title %}{{ p.name }} · DevVantage{% endblock %}
 {% block main %}
-    <h1>{{ p.name }}</h1>
+    <div class="title-row">
+        <h1>{{ p.name }}</h1>
+        {% include "copy_as.html" %}
+    </div>
     {% include "as_of.html" %}
     <p class="pills">
         <a class="pill" href="{{ gh }}"><span>repo:</span> <span class="mono">{{ p.repo }}</span></a>

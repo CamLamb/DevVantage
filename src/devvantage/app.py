@@ -28,14 +28,9 @@ app.add_template_filter(owner_url)
 
 @app.context_processor
 def data_as_of() -> dict[str, str | None]:
-    """When the GitHub data on this page was fetched, as ISO time and local text."""
+    """When the GitHub data on this page was fetched, in local time."""
     at = getattr(app.config["GH"], "fetched_at", None)
-    if at is None:
-        return {"as_of": None, "as_of_text": None}
-    return {
-        "as_of": at.isoformat(),
-        "as_of_text": at.astimezone().strftime("%a %-d %b %Y, %H:%M"),
-    }
+    return {"as_of_text": at and at.astimezone().strftime("%a %-d %b %Y, %H:%M")}
 
 
 @app.template_filter("code")
