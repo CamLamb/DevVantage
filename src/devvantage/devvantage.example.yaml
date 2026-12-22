@@ -37,8 +37,10 @@ minimums:            # anything older is flagged red
 # security_only: amber      # also flag releases that only get security fixes
 
 # Your own link placeholders, e.g. {service}. The value here is the fallback; a project can
-# set its own under `vars:` in `projects:`. A value can use {repo}, {owner} and {name}.
-# vars: {service: "{name}"}
+# set its own under `vars:` in `projects:`. A value can use {repo}, {owner}, {name} and any variable above it (quote it).
+# vars:
+#   service: "{name}"
+#   dashboard: "{service}-dash"   # follows each project's `service`
 
 # Links on each Project page, in groups. A project can add its own under `links:` in `projects:`
 # (same format); a group name in both shows the links together. {repo} is owner/name; {owner} and {name} also work.

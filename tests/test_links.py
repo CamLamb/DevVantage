@@ -141,6 +141,22 @@ def test_var_falls_back_to_shared_value_and_can_be_overridden():
     assert own[0][0]["links"][0]["url"] == "https://s/new-value"
 
 
+def test_var_can_use_a_var_defined_above_it():
+    """A variable follows another one, including a project's override of it."""
+    groups = {"Ops": {"Svc": "https://s/{web}"}}
+    shared = {"service": "{name}", "web": "{service}-web"}
+    plain = links(groups, PROJECT, shared)[0][0]["links"][0]["url"]
+    own = links(groups, {**PROJECT, "vars": {"service": "svc-1"}}, shared)
+    assert plain == "https://s/web%20portal-web"
+    assert own[0][0]["links"][0]["url"] == "https://s/svc-1-web"
+
+
+def test_var_using_one_defined_below_it_is_an_error_naming_it():
+    """The error names the variable at fault."""
+    with pytest.raises(ConfigError, match="`vars` entry web"):
+        links({}, PROJECT, {"web": "{service}", "service": "x"})
+
+
 def test_var_with_no_value_for_a_project_is_a_config_error():
     """A variable only some projects define is an error on the others, naming the link."""
     with pytest.raises(ConfigError, match="Svc"):

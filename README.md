@@ -99,11 +99,12 @@ projects:
         Runbook: "https://wiki.your-org.com/web-portal"
 ```
 
-For a placeholder that is usually the repo name but not always, define your own under `vars:`. The shared value is the fallback, and a project can override it with its own `vars:`. Use `{service}` in any link, shared or the project's own. Values can use `{name}`, `{owner}` and `{repo}`. A link that uses a variable with no value for that project is a config error, so give it a fallback:
+For a placeholder that is usually the repo name but not always, define your own under `vars:`. The shared value is the fallback, and a project can override it with its own `vars:`. Use `{service}` in any link, shared or the project's own. Values can use `{name}`, `{owner}`, `{repo}` and any variable defined above them, so one can follow another (quote the value). A link that uses a variable with no value for that project is a config error, so give it a fallback:
 
 ```yaml
 vars:
   service: "{name}"          # fallback: the repo name
+  dashboard: "{service}-dash"   # follows each project's `service`
 projects:
   - repo: your-org/payments-api
     vars: {service: payments}   # this project's own value

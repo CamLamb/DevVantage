@@ -63,16 +63,19 @@ def merged(shared: dict[str, Any], own: Any) -> dict[str, Any]:
 def variables(
     project: Project, shared: dict[str, Any], values: dict[str, str]
 ) -> dict[str, str]:
-    """Each `vars` entry filled in; a project's own value wins over the shared fallback."""
+    """Each `vars` entry filled in, in order, so it can use the ones above it; a project's own value wins over the shared fallback."""
     own = project.get("vars", {})
     if not isinstance(own, dict):
         msg = "A project's `vars` should be name: value pairs"
         raise ConfigError(msg)
-    try:
-        return {k: str(v).format_map(values) for k, v in {**shared, **own}.items()}
-    except (KeyError, IndexError, ValueError):
-        msg = "A `vars` value can use only {repo}, {owner} and {name}"
-        raise ConfigError(msg) from None
+    filled = dict(values)
+    for key, value in {**shared, **own}.items():
+        try:
+            filled[key] = str(value).format_map(filled)
+        except (KeyError, IndexError, ValueError):
+            msg = f'`vars` entry {key}: use only {{repo}}, {{owner}}, {{name}} or a variable defined above it (quote the value: "{{name}}")'
+            raise ConfigError(msg) from None
+    return {key: filled[key] for key in {**shared, **own}}
 
 
 def links(
