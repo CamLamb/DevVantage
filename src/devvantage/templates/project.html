@@ -123,13 +123,13 @@
             <h2 class="inline">
                 Open pull requests{% if page.pulls %}<span class="muted"> ({{ page.pulls | length }})</span>{% endif %}
             </h2>
-            <a class="small" href="{{ gh }}/pulls" target="_blank" rel="noopener">All PRs ↗</a>
+            <a class="small" href="{{ gh }}/pulls">All PRs ↗</a>
         </summary>
         {% if page.pulls_error %}<p class="notice">Couldn't load pull requests: {{ page.pulls_error }}</p>{% endif %}
         <ul class="prs">
             {% for pr in page.pulls %}
                 <li>
-                    <a href="{{ pr.html_url }}" target="_blank" rel="noopener">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span>
+                    <a href="{{ pr.html_url }}">#{{ pr.number }} {{ pr.title }}</a> <span class="muted">{{ pr.user.login }}{{ " · draft" if pr.draft }}</span>
                 </li>
             {% endfor %}
         </ul>

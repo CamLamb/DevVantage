@@ -1,5 +1,7 @@
 """Tests for link templates."""
 
+import re
+
 import pytest
 from test_project import gh
 
@@ -127,3 +129,13 @@ def test_project_links_shown_on_that_project_only(client):
     app = client(config, gh())
     assert 'href="https://r"' in app.get("/project/acme/web").data.decode()
     assert 'href="https://r"' not in app.get("/project/acme/api").data.decode()
+
+
+@pytest.mark.parametrize("path", ["/", "/project/acme/web"])
+def test_outside_links_open_in_new_tab(client, path):
+    """Links open in a new tab by default; DevVantage's own pages stay in this one."""
+    config = 'projects: [{repo: acme/web, links: {Docs: {Wiki: "https://w"}}}]'
+    page = client(config, gh()).get(path).data.decode()
+    assert '<base target="_blank">' in page
+    for tag in re.findall(r"<a\b[^>]*>", page):
+        assert ('href="/' in tag) == ('target="_self"' in tag), tag

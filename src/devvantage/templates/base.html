@@ -2,6 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
+        <base target="_blank">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="referrer" content="no-referrer">
         <title>{% block title %}DevVantage{% endblock %}</title>
@@ -16,14 +17,14 @@
     </head>
     <body>
         <header class="top">
-            <a class="brand" href="/">
+            <a class="brand" href="/" target="_self">
             <img src="{{ url_for('static', filename='mark-dark.svg') }}"
                  alt=""
                  width="32"
                  height="32"><span>Dev<b>Vantage</b></span></a>
             <span class="version">v{{ version }}</span>
-            <nav>{% block nav %}<a href="/">Home</a>{% endblock %}</nav>
-            <a class="btn" href="/refresh">Refresh</a>
+            <nav>{% block nav %}<a href="/" target="_self">Home</a>{% endblock %}</nav>
+            <a class="btn" href="/refresh" target="_self">Refresh</a>
         </header>
         <main>
             {% block main %}{% endblock %}

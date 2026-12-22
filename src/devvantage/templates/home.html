@@ -45,10 +45,11 @@
                         {% endif %}
                         {% for r in owned %}
                             <tr>
-                                <td><a href="/project/{{ r.project.repo }}">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
+                                <td><a href="/project/{{ r.project.repo }}" target="_self">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
                                 {% if r.error %}
                                     <td colspan="4"><a class="flag amber"
                                                        href="/project/{{ r.project.repo }}"
+                                                       target="_self"
                                                        title="{{ r.error }}">{{ "Dependabot off" if r.off else "No access" }}</a></td>
                                 {% else %}
                                     {% for sev in r.counts %}<td class="n">{% if r.counts[sev] %}<span class="sev {{ sev }}">{{ r.counts[sev] }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
