@@ -16,6 +16,7 @@ discover:
 #       production: https://portal.your-org.com
 #     links:                 # only on this project's page, added to the shared `links:` below
 #       Docs: {Runbook: "https://wiki.your-org.com/web-portal"}
+#     vars: {service: payments}   # overrides the shared `vars:` below for this project
 
 # Optional: group repos under subheadings on the Home page (display only; a repo
 # listed twice stays in the first group; repos in no group go under "Other").
@@ -34,6 +35,10 @@ minimums:            # anything older is flagged red
 # for a day): past EOL is red, EOL within 90 days amber.
 # eol: false                # turn endoflife.date off
 # security_only: amber      # also flag releases that only get security fixes
+
+# Your own link placeholders, e.g. {service}. The value here is the fallback; a project can
+# set its own under `vars:` in `projects:`. A value can use {repo}, {owner} and {name}.
+# vars: {service: "{name}"}
 
 # Links on each Project page, in groups. A project can add its own under `links:` in `projects:`
 # (same format); a group name in both shows the links together. {repo} is owner/name; {owner} and {name} also work.

@@ -11,7 +11,7 @@ def fill(label: str, template: Any, values: dict[str, str]) -> dict[str, str]:
     try:
         url = str(template).format_map(values)
     except (KeyError, IndexError, ValueError):
-        msg = f"`links` entry {label}: use only {{repo}}, {{owner}} and {{name}}"
+        msg = f"`links` entry {label}: use only {{repo}}, {{owner}}, {{name}} or a variable defined for this project in `vars`"
         raise ConfigError(msg) from None
     if not url.startswith(("https://", "http://")):
         msg = f"`links` entry {label} should start with https://"
@@ -60,18 +60,35 @@ def merged(shared: dict[str, Any], own: Any) -> dict[str, Any]:
     return both
 
 
+def variables(
+    project: Project, shared: dict[str, Any], values: dict[str, str]
+) -> dict[str, str]:
+    """Each `vars` entry filled in; a project's own value wins over the shared fallback."""
+    own = project.get("vars", {})
+    if not isinstance(own, dict):
+        msg = "A project's `vars` should be name: value pairs"
+        raise ConfigError(msg)
+    try:
+        return {k: str(v).format_map(values) for k, v in {**shared, **own}.items()}
+    except (KeyError, IndexError, ValueError):
+        msg = "A `vars` value can use only {repo}, {owner} and {name}"
+        raise ConfigError(msg) from None
+
+
 def links(
-    groups: dict[str, Any], project: Project
+    groups: dict[str, Any], project: Project, shared_vars: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     """The Project page's Links card as [{group, links}] and its header pills as [{label, url}].
 
     A project can add its own `links:`, in the same format, to the shared ones.
+    `vars` add placeholders: shared defaults, which a project can override.
     """
     values = {
         "repo": project["repo"],
         "owner": project["owner"],
         "name": project["repo"].split("/")[1],
     }
+    values |= variables(project, shared_vars, values)
     return grouped(merged(groups, project.get("links", {})), values)
 
 

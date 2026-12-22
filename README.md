@@ -100,6 +100,16 @@ projects:
         Runbook: "https://wiki.your-org.com/web-portal"
 ```
 
+For a placeholder that is usually the repo name but not always, define your own under `vars:`. The shared value is the fallback, and a project can override it with its own `vars:`. Use `{service}` in any link, shared or the project's own. Values can use `{name}`, `{owner}` and `{repo}`. A link that uses a variable with no value for that project is a config error, so give it a fallback:
+
+```yaml
+vars:
+  service: "{name}"          # fallback: the repo name
+projects:
+  - repo: your-org/payments-api
+    vars: {service: payments}   # this project's own value
+```
+
 To show a link as a small chip beside the Project title (after the repo link) instead of in the Links card, write it as `{url: "...", pill: true}`. Use it for the one or two links you want in view without scrolling. A group with only pills doesn't appear in the card.
 
 `team_links:` takes the same groups of `label: url` pairs, but the URLs are fixed (no `{name}` placeholders) and the card appears on Home, for links the whole team uses. Only the card is supported, so `pill: true` is ignored there.
