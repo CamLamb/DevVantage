@@ -208,6 +208,12 @@ table.home {
   color: var(--amber);
   border-color: #fcd34d;
 }
+.flag.graph {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  white-space: nowrap;
+}
 a.flag,
 a.muted {
   text-decoration: none;
@@ -271,7 +277,7 @@ a.card {
 }
 @media (max-width: 1020px) {
   .home {
-    min-width: 980px;
+    min-width: 1180px;
   }
   .scroll {
     overflow-x: auto;

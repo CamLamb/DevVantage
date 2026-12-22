@@ -49,7 +49,14 @@
                         {% endif %}
                         {% for r in owned %}
                             <tr>
-                                <td><a href="/project/{{ r.project.repo }}" target="_self">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span></td>
+                                <td>
+                                    <a href="/project/{{ r.project.repo }}"
+                                       target="_self">{{ r.project.name }}</a> <span class="muted mono">{{ r.project.repo }}</span>
+                                    {% if r.graph %}<a class="flag amber graph"
+                                                       href="/project/{{ r.project.repo }}"
+                                                       target="_self"
+                                                       title="Package versions come from the dependency graph. {{ 'It is turned off for this repo.' if r.graph == 'off' else 'We have no access to it, or GitHub failed.' }}">{{ "Graph off" if r.graph == "off" else "No graph access" }}</a>{% endif %}
+                                </td>
                                 {% if r.error %}
                                     <td colspan="4"><a class="flag amber"
                                                        href="/project/{{ r.project.repo }}"

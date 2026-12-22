@@ -173,8 +173,39 @@ def test_project_versions_without_dependency_graph(client):
         .get("/project/acme/bad")
         .data.decode()
     )
-    assert "Turn on the dependency graph" in page
+    assert "Couldn&#39;t read the dependency graph" in page
     assert "GitHub dependency graph" in page
+    assert "unknown" not in page.split("<tbody>")[1]
+
+
+def test_disabled_graph_says_off(client):
+    """Only a 'disabled' reply from GitHub is called off; the row gets the note."""
+    gh_off = FakeGitHub(
+        {
+            "/repos/acme/bad/dependency-graph/sbom": GitHubError(
+                403, "Dependency graph is disabled for this repository"
+            )
+        },
+        files={"acme/bad": {".python-version": "3.13\n"}},
+    )
+    page = (
+        client(CONFIG + "\nprojects: [{repo: acme/bad}]", gh_off).get("/").data.decode()
+    )
+    assert "Graph off" in page
+    assert "unknown" not in page.split("<tbody>")[1]
+
+
+def test_unreadable_graph_says_no_access(client):
+    """A 404 could be a token or GitHub problem, so the row note doesn't say off."""
+    broken = FakeGitHub(
+        {"/repos/acme/bad/dependency-graph/sbom": GitHubError(404, "Not Found")},
+        files={"acme/bad": {".python-version": "3.13\n"}},
+    )
+    page = (
+        client(CONFIG + "\nprojects: [{repo: acme/bad}]", broken).get("/").data.decode()
+    )
+    assert "No graph access" in page
+    assert "Graph off" not in page
 
 
 def test_package_names_match_the_pep_503_way():
