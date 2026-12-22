@@ -41,7 +41,7 @@ def card(
     return {
         "environment": env,
         "site": site,
-        "ref": d["ref"],
+        "ref": d["ref"].removeprefix("refs/tags/"),
         "date": day(deployed),
         "ago": "today" if days < 1 else f"{days} day{'s' if days > 1 else ''} ago",
         "url": f"https://github.com/{repo}/commit/{d['sha']}",
