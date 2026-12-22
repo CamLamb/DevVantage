@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block main %}
     <h1>Team overview</h1>
+    {% include "as_of.html" %}
     {% for e in errors %}<p class="notice">{{ e }}</p>{% endfor %}
     <div class="cards">
         {% for sev, n in totals.items() %}
