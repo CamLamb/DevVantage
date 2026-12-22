@@ -59,6 +59,7 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "scanning": scanning(gh, project["repo"]),
     }
     row["versions"] = {v["name"]: v for v in found}
+    row["graph"] = next((v["graph"] for v in found if v.get("graph")), "")
     try:
         found_alerts = alerts(gh, project["repo"], config.get("sla_days") or {})
         row["counts"] = {
