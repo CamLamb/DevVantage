@@ -19,8 +19,11 @@ function cleanPage() {
     const text = [...card.children].map((c) => c.textContent.trim()).join(": ");
     const line = document.createElement("p");
     line.className = card.className;
-    if (card.href) line.innerHTML = `<a href="${card.href}">${text}</a>`;
-    else line.textContent = text;
+    if (card.href) {
+      const link = line.appendChild(document.createElement("a"));
+      link.href = card.href;
+      link.textContent = text;
+    } else line.textContent = text;
     card.replaceWith(line);
   });
   page.querySelectorAll(".groups > div").forEach((group) => {
@@ -37,7 +40,9 @@ function cleanPage() {
   }
   const asOf = page.querySelector(".as-of");
   if (asOf) {
-    asOf.innerHTML = `<em>${asOf.textContent}</em>`;
+    const em = document.createElement("em");
+    em.textContent = asOf.textContent;
+    asOf.replaceChildren(em);
     page.prepend(asOf);
   }
   page

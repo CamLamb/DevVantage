@@ -514,6 +514,9 @@ a[title] {
   border-radius: 6px;
   cursor: pointer;
 }
+.copy-button[data-state] span {
+  display: none;
+}
 .copy-button[data-state="done"] {
   color: var(--ok);
   background: #f0fdf4;
