@@ -6,7 +6,7 @@
             <li class="{{ 'ok' if passed else 'bad' }}"><b>{{ name }}</b> {{ detail | code }}</li>
         {% endfor %}
     </ul>
-    <p>Sign in with the <a href="https://cli.github.com/">GitHub CLI</a>, create <code>{{ config_path }}</code> from <code>devvantage.example.yaml</code> (or pass <code>--config-dir</code> to use another folder), then check again.</p>
+    <p>Sign in with the <a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI</a>, create <code>{{ config_path }}</code> from <code>devvantage.example.yaml</code> (or pass <code>--config-dir</code> to use another folder), then check again.</p>
     <pre>gh auth login --scopes security_events</pre>
     <p><a class="btn primary" href="/">Check again</a></p>
 {% endblock %}

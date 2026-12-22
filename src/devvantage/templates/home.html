@@ -56,12 +56,19 @@
                                 {% for kind, path in (("code", "code-scanning"), ("secrets", "secret-scanning")) %}
                                     {% set n = r.scanning[kind] %}
                                     <td class="n"><a {% if n is none %}class="muted" title="Unavailable: no access, or not turned on"{% endif %}
-                                                     href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{{ "n/a" if n is none else n }}</a></td>
+                                                     href="https://github.com/{{ r.project.repo }}/security/{{ path }}"
+                                                     target="_blank"
+                                                     rel="noopener">{{ "n/a" if n is none else n }}</a></td>
                                 {% endfor %}
                                 {% set rel = r.release %}
-                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
-                                                                                                                                                                                                                href="{{ rel.compare_url }}"
-                                                                                                                                                                                                                title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+                                <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}"
+                                                                                                                                              title="{{ rel.tag }}"
+                                                                                                                                              target="_blank"
+                                                                                                                                              rel="noopener">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
+                                                                                                                                                                                    href="{{ rel.compare_url }}"
+                                                                                                                                                                                    title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}"
+                                                                                                                                                                                    target="_blank"
+                                                                                                                                                                                    rel="noopener">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length }}"><span class="flag amber"
                                                                                title="{{ r.versions_error }}">Unknown</span></td>
@@ -93,7 +100,9 @@
                     {% for g in team_links %}
                         <div>
                             <h3>{{ g.group }}</h3>
-                            {% for l in g.links %}<a href="{{ l.url }}">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+                            {% for l in g.links %}<a href="{{ l.url }}"
+                                                     target="_blank"
+                                                     rel="noopener">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
                         </div>
                     {% endfor %}
                 </div>
