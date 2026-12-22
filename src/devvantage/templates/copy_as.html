@@ -1,10 +1,13 @@
 <div class="copy-as">
     <button type="button"
             class="copy-button"
-            aria-haspopup="menu"
-            aria-expanded="false">Copy as <span aria-hidden="true">▾</span></button>
-    <div role="menu" hidden>
-        <button type="button" role="menuitem" data-format="confluence">Confluence <small>tables, links</small></button>
+            popovertarget="copy-menu"
+            aria-haspopup="menu">Copy as <span aria-hidden="true">▾</span></button>
+    <div id="copy-menu" role="menu" popover>
+        <button type="button"
+                role="menuitem"
+                autofocus
+                data-format="confluence">Confluence <small>tables, links</small></button>
         <button type="button" role="menuitem" data-format="markdown">Markdown <small>plain text</small></button>
         {% if png %}<button type="button"
                             role="menuitem"
