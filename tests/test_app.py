@@ -26,11 +26,10 @@ ORG = {
 class FakeResponse(io.BytesIO):
     """An HTTP response with an empty JSON body."""
 
-    headers = {}  # noqa: RUF012 - minimal stand-in, never mutated
-
     def __init__(self):
         """Hold an empty JSON object."""
         super().__init__(b"{}")
+        self.headers = {}
 
     def __enter__(self):
         """Act as a context manager."""
