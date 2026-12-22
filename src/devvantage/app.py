@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from importlib import resources
 from importlib.metadata import version
 from pathlib import Path
 
@@ -183,6 +184,17 @@ def config_error(e: cfg.ConfigError) -> str:
     return setup_page([("Config", False, str(e))])
 
 
+def init_config(config: Path) -> None:
+    """Copy the example config to `config`, unless a file is already there."""
+    if config.exists():
+        print(f"{config} already exists; left as it is.")
+        return
+    config.parent.mkdir(parents=True, exist_ok=True)
+    example = resources.files("devvantage") / "devvantage.example.yaml"
+    config.write_text(example.read_text())
+    print(f"Created {config}. Edit it, then run devvantage.")
+
+
 def main() -> None:
     """Start the server on 127.0.0.1, or export Home as a PNG."""
     parser = argparse.ArgumentParser(prog="devvantage")
@@ -200,9 +212,15 @@ def main() -> None:
         action="store_true",
         help="copy the image to the clipboard (without a path, nothing is saved)",
     )
+    sub.add_parser(
+        "init", help="create the config folder and an example config to edit"
+    )
     args = parser.parse_args()
-    token = find_token()
     config = Path(args.config_dir).expanduser() / "devvantage.yaml"
+    if args.command == "init":
+        init_config(config)
+        return
+    token = find_token()
     app.config.update(CONFIG=str(config), GH=GitHub(token) if token else None)
     if args.command == "export":
         if args.path is None and not args.copy:

@@ -18,8 +18,7 @@ A local, read-only dashboard of your team's GitHub repos. For each repo it shows
 ```sh
 uv tool install devvantage
 gh auth login --scopes security_events
-mkdir -p ~/.devvantage
-curl -o ~/.devvantage/devvantage.yaml https://raw.githubusercontent.com/CamLamb/DevVantage/main/devvantage.example.yaml   # then edit it
+devvantage init                                            # creates ~/.devvantage/devvantage.yaml to edit
 uv tool run devvantage                                     # opens on http://127.0.0.1:8765/
 ```
 
@@ -43,7 +42,7 @@ The config is `~/.devvantage/devvantage.yaml`. To use another folder, or to keep
 uv tool run devvantage --config-dir ~/work-config
 ```
 
-[`devvantage.example.yaml`](devvantage.example.yaml) is a complete starting point. Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
+`devvantage init` copies [`devvantage.example.yaml`](src/devvantage/devvantage.example.yaml), a complete starting point, to your config folder (it never overwrites an existing file). Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
 
 ```yaml
 # Which repos to show. Rules are combined. Archived repos and forks are left out.

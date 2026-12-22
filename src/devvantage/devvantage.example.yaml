@@ -1,4 +1,4 @@
-# Save as ~/.devvantage/devvantage.yaml, or in another folder and start with --config-dir <folder>.
+# `devvantage init` puts this at ~/.devvantage/devvantage.yaml (or use --config-dir <folder>).
 # Lines starting with "# " are optional: remove the "# " to use one.
 
 # Which repos to show. Entries are combined. Archived repos and forks are left out.
