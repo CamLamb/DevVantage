@@ -183,6 +183,8 @@ def project(repo: str) -> str:
 @app.route("/png")
 def png() -> Response:
     """The page at URL path `?page=` as a PNG, for the Copy as menu."""
+    if request.headers.get("Sec-Fetch-Site") != "same-origin":
+        abort(403)  # only our own page may trigger a render, not another site
     page = request.args.get("page", "/")
     if not page.startswith("/") or page.startswith("//"):
         abort(400)
