@@ -51,6 +51,14 @@ def test_off_unless_configured(client):
     assert "Deployments" not in page
 
 
+def test_tag_ref_drops_refs_tags(client):
+    """A tag deployment shows `v1.2.0`, not `refs/tags/v1.2.0`."""
+    rows = [deployment("production", "2026-12-01T10:00:00Z", ref="refs/tags/v1.2.0")]
+    page = client(CONFIG + "deployments: true", gh(rows)).get("/project/acme/web")
+    assert ">v1.2.0</a>" in page.data.decode()
+    assert "refs/tags" not in page.data.decode()
+
+
 def test_error_is_shown(client):
     """A failed request shows a notice, not a broken page."""
     fake = gh(GitHubError(403, "Forbidden"))
