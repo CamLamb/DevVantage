@@ -26,7 +26,7 @@
             <nav>{% block nav %}<a href="/" target="_self">Home</a>{% endblock %}</nav>
             <a class="btn" href="/refresh" target="_self">Refresh</a>
         </header>
-        <main{% if as_of %} data-as-of="{{ as_of }}"{% endif %}>
+        <main>
             {% block main %}{% endblock %}
         </main>
     </body>

@@ -241,6 +241,15 @@ def test_page_says_when_data_is_from(client):
     gh = FakeGitHub()
     gh.fetched_at = datetime.datetime(2026, 12, 22, 17, 58, tzinfo=datetime.UTC)
     page = client("", gh).get("/").data
-    assert b'data-as-of="2026-12-22T17:58:00+00:00"' in page
     assert b"Data from GitHub as of" in page
     assert b"Data from GitHub as of" not in client("", FakeGitHub()).get("/").data
+
+
+def test_pages_have_a_copy_as_menu(client):
+    """Home and Project pages offer Confluence and Markdown copies."""
+    c = client("projects: [{repo: acme/web}]", FakeGitHub())
+    for url in ("/", "/project/acme/web"):
+        page = c.get(url).data
+        assert b'data-format="confluence"' in page
+        assert b'data-format="markdown"' in page
+        assert b"copy.js" in page
