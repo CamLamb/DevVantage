@@ -14,7 +14,7 @@ PROJECT = {"repo": "acme/web portal", "owner": "acme"}
 def test_fills_in_repo_owner_and_name():
     """Placeholders are filled in and URL-encoded."""
     card, pills = links(
-        {"Docs": {"Wiki": "https://w/{owner}/{name}?r={repo}"}}, PROJECT
+        {"Docs": {"Wiki": "https://w/{owner}/{name}?r={repo}"}}, PROJECT, {}
     )
     url = "https://w/acme/web%20portal?r=acme/web%20portal"
     assert card == [{"group": "Docs", "links": [{"label": "Wiki", "url": url}]}]
@@ -24,19 +24,19 @@ def test_fills_in_repo_owner_and_name():
 def test_unknown_placeholder_is_a_config_error():
     """A typo in a placeholder says which link is wrong."""
     with pytest.raises(ConfigError, match="Wiki"):
-        links({"Docs": {"Wiki": "https://w/{nmae}"}}, PROJECT)
+        links({"Docs": {"Wiki": "https://w/{nmae}"}}, PROJECT, {})
 
 
 def test_only_web_links():
     """No javascript: or other schemes."""
     with pytest.raises(ConfigError, match="https://"):
-        links({"Docs": {"Bad": "javascript:alert(1)"}}, PROJECT)
+        links({"Docs": {"Bad": "javascript:alert(1)"}}, PROJECT, {})
 
 
 def test_group_must_hold_label_url_pairs():
     """A flat label: url entry names the group that is wrong."""
     with pytest.raises(ConfigError, match="Docs"):
-        links({"Docs": "https://d"}, PROJECT)
+        links({"Docs": "https://d"}, PROJECT, {})
 
 
 def test_links_shown_on_project_page(client):
@@ -50,7 +50,7 @@ def test_links_shown_on_project_page(client):
 def test_pill_flag_moves_a_link_out_of_the_card():
     """`pill: true` makes a header pill; a group left empty is skipped."""
     groups = {"Datadog": {"datadog": {"url": "https://d/{name}", "pill": True}}}
-    assert links(groups, PROJECT) == (
+    assert links(groups, PROJECT, {}) == (
         [],
         [{"label": "datadog", "url": "https://d/web%20portal"}],
     )
@@ -59,7 +59,7 @@ def test_pill_flag_moves_a_link_out_of_the_card():
 def test_pill_needs_a_url():
     """A mapping without `url` names the link that is wrong."""
     with pytest.raises(ConfigError, match="datadog"):
-        links({"Datadog": {"datadog": {"pill": True}}}, PROJECT)
+        links({"Datadog": {"datadog": {"pill": True}}}, PROJECT, {})
 
 
 def test_pills_shown_after_repo_pill(client):
@@ -110,7 +110,7 @@ def test_many_team_links_start_collapsed(client):
 def test_project_links_join_the_shared_ones():
     """A project's own links add to the shared ones; a shared group name holds both."""
     own = {"Docs": {"Runbook": "https://r/{name}"}, "Ops": {"Pager": "https://p"}}
-    card, _ = links({"Docs": {"Wiki": "https://w"}}, {**PROJECT, "links": own})
+    card, _ = links({"Docs": {"Wiki": "https://w"}}, {**PROJECT, "links": own}, {})
     assert [(g["group"], [x["label"] for x in g["links"]]) for g in card] == [
         ("Docs", ["Wiki", "Runbook"]),
         ("Ops", ["Pager"]),
@@ -120,7 +120,7 @@ def test_project_links_join_the_shared_ones():
 def test_project_links_must_be_groups():
     """A project's `links` that isn't groups of label: url pairs is a config error."""
     with pytest.raises(ConfigError, match="project's `links`"):
-        links({}, {**PROJECT, "links": ["https://x"]})
+        links({}, {**PROJECT, "links": ["https://x"]}, {})
 
 
 def test_project_links_shown_on_that_project_only(client):
@@ -129,6 +129,34 @@ def test_project_links_shown_on_that_project_only(client):
     app = client(config, gh())
     assert 'href="https://r"' in app.get("/project/acme/web").data.decode()
     assert 'href="https://r"' not in app.get("/project/acme/api").data.decode()
+
+
+def test_var_falls_back_to_shared_value_and_can_be_overridden():
+    """A shared `vars` value (can use {name}) applies unless the project sets its own."""
+    groups = {"Ops": {"Svc": "https://s/{service}"}}
+    shared = {"service": "{name}"}
+    plain = links(groups, PROJECT, shared)[0][0]["links"][0]["url"]
+    own = links(groups, {**PROJECT, "vars": {"service": "new-value"}}, shared)
+    assert plain == "https://s/web%20portal"
+    assert own[0][0]["links"][0]["url"] == "https://s/new-value"
+
+
+def test_var_with_no_value_for_a_project_is_a_config_error():
+    """A variable only some projects define is an error on the others, naming the link."""
+    with pytest.raises(ConfigError, match="Svc"):
+        links({"Ops": {"Svc": "https://s/{service}"}}, PROJECT, {})
+
+
+def test_var_on_project_page(client):
+    """A project's `vars` override the shared default on its own page only."""
+    config = (
+        'vars: {service: "{name}"}\n'
+        'links: {Ops: {Svc: "https://s/{service}"}}\n'
+        "projects: [{repo: acme/web, vars: {service: new-value}}, {repo: acme/api}]"
+    )
+    app = client(config, gh())
+    assert 'href="https://s/new-value"' in app.get("/project/acme/web").data.decode()
+    assert 'href="https://s/api"' in app.get("/project/acme/api").data.decode()
 
 
 @pytest.mark.parametrize("path", ["/", "/project/acme/web"])

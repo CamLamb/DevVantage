@@ -17,6 +17,7 @@ SECTIONS: dict[str, type] = {
     "groups": dict,
     "links": dict,
     "team_links": dict,
+    "vars": dict,
 }
 
 

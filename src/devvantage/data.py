@@ -96,7 +96,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """Everything the Project page shows. Each part fails on its own, with a reason."""
     repo = project["repo"]
     found, versions_error = safe_versions(gh, project, config)
-    card, pills = links(config["links"], project)
+    card, pills = links(config["links"], project, config["vars"])
     urls = deployments.environment_urls(project)
     page: Row = {
         "project": project,
