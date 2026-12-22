@@ -80,6 +80,18 @@ function markdown(node) {
 }
 
 async function copyPage(format) {
+  if (format === "png") {
+    // Hand the clipboard a promise so a slow render doesn't outlast the click.
+    const image = fetch(
+      `/png?page=${encodeURIComponent(location.pathname)}`,
+    ).then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      return r.blob();
+    });
+    return navigator.clipboard.write([
+      new ClipboardItem({ "image/png": image }),
+    ]);
+  }
   const page = cleanPage();
   const text =
     markdown(page)
@@ -122,6 +134,8 @@ menu.addEventListener("click", async (e) => {
   setMenu(false);
   button.focus();
   try {
+    if (item.dataset.format === "png")
+      button.firstChild.textContent = "Copying… ";
     await copyPage(item.dataset.format);
     say("Copied ✓", "done", 2000);
   } catch {

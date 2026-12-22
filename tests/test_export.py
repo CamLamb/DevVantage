@@ -3,6 +3,7 @@
 import sys
 
 import pytest
+from conftest import FakeGitHub
 
 from devvantage import app as app_module
 from devvantage import export
@@ -111,3 +112,54 @@ def test_export_needs_a_path_or_copy(monkeypatch):
     monkeypatch.setattr(app_module, "find_token", lambda: None)
     with pytest.raises(SystemExit, match="2"):
         app_module.main()
+
+
+SAME_ORIGIN = {"Sec-Fetch-Site": "same-origin"}
+
+
+def test_png_route_refuses_other_sites(client):
+    """Png route refuses requests that don't come from our own page."""
+    c = client("", FakeGitHub())
+    assert c.get("/png").status_code == 403
+    assert c.get("/png", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+
+
+def test_png_route_returns_the_rendered_page(client, monkeypatch):
+    """Png route returns the rendered page."""
+    seen = []
+
+    def render(_app, path, page):
+        seen.append(page)
+        path.write_bytes(b"png")
+
+    monkeypatch.setattr(app_module, "render", render)
+    response = client("", FakeGitHub()).get(
+        "/png?page=/project/acme/web", headers=SAME_ORIGIN
+    )
+    assert (response.mimetype, response.data, seen) == (
+        "image/png",
+        b"png",
+        ["/project/acme/web"],
+    )
+
+
+@pytest.mark.parametrize("page", ["//evil.example", "http://evil.example", "x"])
+def test_png_route_only_renders_pages_of_this_server(client, page):
+    """Png route only renders pages of this server."""
+    assert (
+        client("", FakeGitHub())
+        .get(f"/png?page={page}", headers=SAME_ORIGIN)
+        .status_code
+        == 400
+    )
+
+
+def test_png_route_reports_a_failed_render_in_the_terminal(client, monkeypatch, capsys):
+    """Png route reports a failed render in the terminal."""
+
+    def render(*_args):
+        raise SystemExit("PNG export failed: no Chromium")
+
+    monkeypatch.setattr(app_module, "render", render)
+    assert client("", FakeGitHub()).get("/png", headers=SAME_ORIGIN).status_code == 500
+    assert "no Chromium" in capsys.readouterr().err

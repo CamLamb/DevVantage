@@ -6,6 +6,9 @@
     <div role="menu" hidden>
         <button type="button" role="menuitem" data-format="confluence">Confluence <small>tables, links</small></button>
         <button type="button" role="menuitem" data-format="markdown">Markdown <small>plain text</small></button>
+        {% if png %}<button type="button"
+                            role="menuitem"
+                            data-format="png">PNG image <small>whole page</small></button>{% endif %}
     </div>
     <span role="status" class="sr-only"></span>
 </div>
