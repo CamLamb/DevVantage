@@ -7,9 +7,9 @@
 
 A local, read-only dashboard of your team's GitHub repos. For each repo it shows open Dependabot alerts against your SLA, the Python, Django and other package versions against your minimums, end-of-life dates, pull requests and CI. It runs on your machine with your own GitHub sign-in, and it never writes to GitHub.
 
-![The Home page: repos grouped, with Dependabot counts, releases and versions against your minimums](https://raw.githubusercontent.com/CamLamb/DevVantage/main/docs/screenshot-home.png)
+![The Home page: repos grouped, with Dependabot counts, releases and versions against your minimums](https://raw.githubusercontent.com/CamLamb/DevVantage/refs/heads/main/docs/screenshot-home.png)
 
-![A Project page: alerts against your SLA, versions, pull requests, code owners, deployments and links](https://raw.githubusercontent.com/CamLamb/DevVantage/main/docs/screenshot-project.png)
+![A Project page: alerts against your SLA, versions, pull requests, code owners, deployments and links](https://raw.githubusercontent.com/CamLamb/DevVantage/refs/heads/main/docs/screenshot-project.png)
 
 *Example data: the repos and people shown are made up.*
 
