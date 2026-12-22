@@ -1,5 +1,7 @@
 """Sign-in, setup, host checks and repo discovery."""
 
+import datetime
+import io
 import urllib.error
 import urllib.request
 from importlib.metadata import version
@@ -19,6 +21,20 @@ ORG = {
     ],
     "/orgs/acme/teams/platform/repos": [{"name": "api", "full_name": "acme/api"}],
 }
+
+
+class FakeResponse(io.BytesIO):
+    """An HTTP response with an empty JSON body."""
+
+    headers = {}  # noqa: RUF012 - minimal stand-in, never mutated
+
+    def __init__(self):
+        """Hold an empty JSON object."""
+        super().__init__(b"{}")
+
+    def __enter__(self):
+        """Act as a context manager."""
+        return self
 
 
 def test_setup_without_token(client):
@@ -205,3 +221,27 @@ def test_init_copies_example_config_once(monkeypatch, tmp_path, capsys):
     app_module.main()
     assert (folder / "devvantage.yaml").read_text() == "mine: true"
     assert "already exists" in capsys.readouterr().out
+
+
+def test_client_notes_when_data_was_first_fetched(monkeypatch):
+    """Client notes when data was first fetched, and forgets it on clear."""
+    gh = GitHub("t")
+    assert gh.fetched_at is None
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: FakeResponse())
+    gh.get("/user")
+    first = gh.fetched_at
+    gh.get("/other")
+    assert first is not None
+    assert gh.fetched_at == first
+    gh.clear()
+    assert gh.fetched_at is None
+
+
+def test_page_says_when_data_is_from(client):
+    """Page says when data is from."""
+    gh = FakeGitHub()
+    gh.fetched_at = datetime.datetime(2026, 12, 22, 17, 58, tzinfo=datetime.UTC)
+    page = client("", gh).get("/").data
+    assert b'data-as-of="2026-12-22T17:58:00+00:00"' in page
+    assert b"Data from GitHub as of" in page
+    assert b"Data from GitHub as of" not in client("", FakeGitHub()).get("/").data

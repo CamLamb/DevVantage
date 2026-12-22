@@ -1,6 +1,7 @@
 """A tiny read-only GitHub client. The token stays in memory and is never logged."""
 
 import base64
+import datetime as dt
 import json
 import os
 import re
@@ -55,6 +56,7 @@ class GitHub:
         """Hold the token in memory only."""
         self._token = token
         self._cache: dict[str, Any] = {}
+        self.fetched_at: dt.datetime | None = None  # first request since clear()
 
     def __repr__(self) -> str:
         """Show no token."""
@@ -63,6 +65,7 @@ class GitHub:
     def clear(self) -> None:
         """Forget cached responses."""
         self._cache.clear()
+        self.fetched_at = None
 
     def _fetch(self, url: str) -> tuple[Any, str]:
         if not url.startswith(API + "/"):
@@ -73,6 +76,7 @@ class GitHub:
             "Authorization": f"Bearer {self._token}",
             "User-Agent": "devvantage",
         }
+        self.fetched_at = self.fetched_at or dt.datetime.now(dt.UTC)
         req = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
