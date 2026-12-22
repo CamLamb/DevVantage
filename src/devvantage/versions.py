@@ -181,12 +181,17 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
     ]
     if found is None:  # nothing to read, so show a dash rather than an amber "unknown"
         out[0].update(level="none", reason="No .python-version or requires-python")
+    graph = ""  # "off" or "no access" when the dependency graph can't be read
     try:
         pkgs, why = packages(gh, repo), "No exact version in the dependency graph"
     except GitHubError as e:
+        # Only a "disabled" message means it's off; anything else could be a token or GitHub problem.
+        graph = "off" if "disabled" in e.message else "no access"
         pkgs, why = (
             None,
-            f"Turn on the dependency graph for this repo to see package versions ({e.message})",
+            "The dependency graph is turned off for this repo: turn it on to see package versions"
+            if graph == "off"
+            else f"Couldn't read the dependency graph: no access, or GitHub failed ({e})",
         )
     inexact = any(
         not ((pkgs or {}).get(name_key(n)) or "")[:1].isdigit() for n in config["watch"]
@@ -204,10 +209,11 @@ def versions(gh: GitHub, project: Project, config: dict[str, Any]) -> list[Versi
             why,
             eol_rules=rules,
         )
-        # With a readable graph, no version is a dash; the reason is the tooltip.
-        if pkgs is not None and v["level"] == "unknown":
+        v["graph"] = graph
+        # No version is a dash, never an amber pill; the reason is the tooltip.
+        if v["level"] == "unknown":
             v["level"] = "none"
-            if name_key(n) not in pkgs:
+            if pkgs is not None and name_key(n) not in pkgs:
                 v["reason"] = "Not used by this repo"
         out.append(v)
     return out
