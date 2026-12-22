@@ -103,3 +103,27 @@ def test_many_team_links_start_collapsed(client):
     )
     assert "<details>" in page
     assert "(9)" in page
+
+
+def test_project_links_join_the_shared_ones():
+    """A project's own links add to the shared ones; a shared group name holds both."""
+    own = {"Docs": {"Runbook": "https://r/{name}"}, "Ops": {"Pager": "https://p"}}
+    card, _ = links({"Docs": {"Wiki": "https://w"}}, {**PROJECT, "links": own})
+    assert [(g["group"], [x["label"] for x in g["links"]]) for g in card] == [
+        ("Docs", ["Wiki", "Runbook"]),
+        ("Ops", ["Pager"]),
+    ]
+
+
+def test_project_links_must_be_groups():
+    """A project's `links` that isn't groups of label: url pairs is a config error."""
+    with pytest.raises(ConfigError, match="project's `links`"):
+        links({}, {**PROJECT, "links": ["https://x"]})
+
+
+def test_project_links_shown_on_that_project_only(client):
+    """A project's own links appear on its page and not on another project's."""
+    config = 'projects: [{repo: acme/web, links: {Docs: {Runbook: "https://r"}}}, {repo: acme/api}]'
+    app = client(config, gh())
+    assert 'href="https://r"' in app.get("/project/acme/web").data.decode()
+    assert 'href="https://r"' not in app.get("/project/acme/api").data.decode()
