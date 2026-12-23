@@ -22,7 +22,11 @@ SECTIONS: dict[str, type] = {
 }
 
 
-HIDEABLE = {"release", "code", "secrets", "pulls", "codeowners", "ci", "deployments"}
+# Feature names a `hide:` list may hold. Other code refers to them by these constants.
+RELEASE, CODE, SECRETS = "release", "code", "secrets"
+PULLS, CODEOWNERS, CI, DEPLOYMENTS = "pulls", "codeowners", "ci", "deployments"
+PYTHON = "python"
+HIDEABLE = {RELEASE, CODE, SECRETS, PULLS, CODEOWNERS, CI, DEPLOYMENTS}
 
 
 class ConfigError(Exception):
@@ -57,7 +61,7 @@ def load(path: str) -> dict[str, Any]:
 
 def check_hide(names: list, key: str, config: dict[str, Any]) -> None:
     """Every name must be a feature, `python` or a `watch` package."""
-    allowed = HIDEABLE | {"python", *map(str, config["watch"])}
+    allowed = HIDEABLE | {PYTHON, *map(str, config["watch"])}
     for name in names:
         if name not in allowed:
             msg = f"`{key}` has an unknown feature `{name}`. Use one of: {', '.join(sorted(allowed))}"

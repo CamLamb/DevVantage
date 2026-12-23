@@ -7,7 +7,15 @@ from typing import Any
 
 from devvantage import deployments
 from devvantage.codeowners import codeowners
-from devvantage.config import Project, hidden
+from devvantage.config import (
+    CI,
+    CODEOWNERS,
+    DEPLOYMENTS,
+    PULLS,
+    RELEASE,
+    Project,
+    hidden,
+)
 from devvantage.github import GitHub, GitHubError
 from devvantage.links import links
 from devvantage.release import freshness
@@ -57,7 +65,7 @@ def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "counts": None,
         "error": None,
         "versions_error": versions_error,
-        "release": None if "release" in hide else freshness(gh, project["repo"]),
+        "release": None if RELEASE in hide else freshness(gh, project["repo"]),
         "scanning": scanning(gh, project["repo"], hide),
     }
     row["versions"] = {v["name"]: v for v in found if v["name"] not in hide}
@@ -115,7 +123,7 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
         "ci": None,
         "deployments": None,
         "environments": [{"label": n, "url": u} for n, u in urls.items()],
-        "release": None if "release" in hide else freshness(gh, repo),
+        "release": None if RELEASE in hide else freshness(gh, repo),
         "links": card,
         "pills": pills,
         "codeowners": None,
@@ -126,22 +134,22 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     except GitHubError as e:
         page["alerts_error"] = alerts_error(e)
         page["alerts_off"] = "disabled" in e.message
-    if "pulls" not in hide:
+    if PULLS not in hide:
         try:
             page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
         except GitHubError as e:
             page["pulls_error"] = str(e)
-    if config.get("deployments") and "deployments" not in hide:
+    if config.get("deployments") and DEPLOYMENTS not in hide:
         try:
             page["deployments"] = deployments.latest(gh, repo, urls)
         except GitHubError as e:
             page["deployments_error"] = str(e)
-    if "codeowners" not in hide:
+    if CODEOWNERS not in hide:
         try:
             page["codeowners"] = codeowners(gh, repo)
         except GitHubError as e:
             page["codeowners_error"] = str(e)
-    if "ci" not in hide:
+    if CI not in hide:
         page.update(ci_run(gh, repo))
     return page
 

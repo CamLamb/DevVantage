@@ -141,8 +141,8 @@ def home() -> str:
         for repo in repos
         if str(repo).lower() not in known
     ]
-    columns = ["python", *config["watch"]]
-    cols = {"code", "secrets", "release", *columns}
+    columns = [cfg.PYTHON, *config["watch"]]
+    cols = {cfg.CODE, cfg.SECRETS, cfg.RELEASE, *columns}
     gone = {o: cols.intersection(*(r["hide"] for r in rs)) for o, rs in owners.items()}
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {

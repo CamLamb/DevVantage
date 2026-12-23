@@ -1,8 +1,9 @@
 """Open code-scanning and secret-scanning alert counts for one repo."""
 
+from devvantage.config import CODE, SECRETS
 from devvantage.github import GitHub, GitHubError
 
-KINDS = {"code": "code-scanning", "secrets": "secret-scanning"}
+KINDS = {CODE: "code-scanning", SECRETS: "secret-scanning"}
 
 
 def scanning(gh: GitHub, repo: str, hide: set[str]) -> dict[str, int | None]:
