@@ -91,6 +91,71 @@ def test_watch_names_can_be_hidden(tmp_path):
     assert cfg.load(str(path))["hide"] == ["python", "django"]
 
 
+def test_group_and_project_hides_add_up(client):
+    """Top level, group and project lists combine; other groups are untouched."""
+    gh = FakeGitHub(
+        {
+            **ROUTES,
+            "/repos/acme/b/dependabot/alerts": [],
+            "/repos/acme/c/dependabot/alerts": [],
+        }
+    )
+    yaml = (
+        "hide: [release]\n"
+        "groups:\n  G:\n    repos: [a]\n    hide: [secrets]\n  H: [b]\n"
+        "projects:\n  - {repo: acme/a, hide: [code]}\n  - {repo: acme/b}\n  - {repo: acme/c}\n"
+    )
+    client(yaml, gh).get("/")
+    seen = " ".join(gh.calls)
+    assert "/repos/acme/a/code-scanning" not in seen
+    assert "/repos/acme/a/secret-scanning" not in seen
+    assert "/repos/acme/b/code-scanning" in seen
+    assert "/repos/acme/b/secret-scanning" in seen
+    assert "releases" not in seen
+
+
+def test_home_shows_a_dash_where_only_some_rows_hide(client):
+    """The Secrets column stays when one group still shows it; the hiding row gets a dash."""
+    gh = FakeGitHub(ROUTES)
+    gh.routes["/repos/acme/b/dependabot/alerts"] = []
+    yaml = (
+        "groups:\n  G:\n    repos: [a]\n    hide: [secrets, release]\n  H: [b]\n"
+        "projects: [{repo: acme/a}, {repo: acme/b}]\n"
+    )
+    home = client(yaml, gh).get("/").data.decode()
+    assert "<th>Secrets</th>" in home
+    assert '<td class="n muted">–</td>' in home
+
+
+def test_group_can_hide_every_row_of_a_column(client):
+    """If every repo hides it through its group, the column is gone."""
+    yaml = (
+        "groups:\n  G:\n    repos: [a]\n    hide: [secrets]\nprojects: [{repo: acme/a}]"
+    )
+    home = client(yaml, FakeGitHub(ROUTES)).get("/").data.decode()
+    assert "<th>Secrets</th>" not in home
+
+
+def test_group_and_project_hide_names_are_checked(tmp_path):
+    """A bad name under a group or project names that key."""
+    path = tmp_path / "c.yaml"
+    path.write_text("groups:\n  G:\n    repos: [a]\n    hide: [nope]")
+    with pytest.raises(cfg.ConfigError, match="groups `G` hide.*nope"):
+        cfg.load(str(path))
+    path.write_text("projects: [{repo: acme/a, hide: [nope]}]")
+    with pytest.raises(cfg.ConfigError, match="projects `acme/a` hide.*nope"):
+        cfg.load(str(path))
+
+
+def test_old_group_form_still_works(tmp_path):
+    """A plain list of repos is still a group, with nothing hidden."""
+    path = tmp_path / "c.yaml"
+    path.write_text("groups: {G: [a, b]}")
+    config = cfg.load(str(path))
+    assert config["groups"] == {"G": ["a", "b"]}
+    assert config["group_hide"] == {"G": []}
+
+
 def test_versions_section_goes_when_every_version_is_hidden(client):
     """No empty Versions table when python and all watched packages are hidden."""
     gh = FakeGitHub(ROUTES)

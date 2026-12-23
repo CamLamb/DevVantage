@@ -98,15 +98,9 @@ def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, dict, list]]
     A repo listed in several groups stays in the first. With no groups, one
     unnamed section holds everything.
     """
-    first = {}
-    for name, repos in groups.items():
-        for repo in repos or []:
-            first.setdefault(str(repo).lower(), name)
     sections: dict[str, list] = {name: [] for name in groups}
     for r in rows:
-        key = r["project"]["name"].lower()
-        name = first.get(key) or first.get(r["project"]["repo"].lower())
-        sections.setdefault(name or "", []).append(r)
+        sections.setdefault(cfg.group_of(groups, r["project"]) or "", []).append(r)
     sections = {n: rs for n, rs in sections.items() if rs}
     if len(sections) == 1 and "" in sections:
         return [("", {}, sections.pop(""))]

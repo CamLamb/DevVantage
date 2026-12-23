@@ -18,11 +18,13 @@ discover:
 #       Docs: {Runbook: "https://wiki.your-org.com/web-portal"}
 #     vars: {service: payments}   # overrides the shared `vars:` below for this project
 
-# Optional: group repos under subheadings on the Home page (display only; a repo
-# listed twice stays in the first group; repos in no group go under "Other").
+# Optional: group repos under subheadings on the Home page (a repo listed twice stays in the
+# first group; repos in no group go under "Other"). A group can also hide features for its repos:
 # groups:
 #   Platform: [web-portal, api]
-#   Internal tools: [admin, scripts]
+#   Internal tools:
+#     repos: [admin, scripts]
+#     hide: [release, code, secrets]    # same names as the top-level `hide:` below
 
 # Versions to show on every row. Python comes from pyproject.toml
 # (requires-python), else .python-version, else .tool-versions; packages come from GitHub's dependency graph.
@@ -64,6 +66,7 @@ minimums:            # anything older is flagged red
 # Features to hide everywhere, and so never fetch: release, code, secrets, pulls, codeowners, ci,
 # deployments, python, or any `watch:` package. Dependabot alerts and the repo name always show.
 # hide: [release, secrets]
+# A project can hide more under `hide:` in its `projects:` entry. Hidden lists add up: top level + group + project.
 
 # Days a Dependabot alert may stay open, by severity. This is an example policy.
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}
