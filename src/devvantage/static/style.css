@@ -346,6 +346,21 @@ tr.group th {
   padding: 10px 16px;
   width: auto;
 }
+tr.group td.note {
+  color: #5b6573;
+  font-size: 12px;
+  font-weight: 400;
+  padding-left: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+td.off {
+  background: repeating-linear-gradient(
+    135deg,
+    #f7f8fa 0 6px,
+    #eef1f5 6px 12px
+  );
+}
 thead th {
   position: sticky;
   top: 0;

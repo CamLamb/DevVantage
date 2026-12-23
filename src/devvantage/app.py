@@ -136,8 +136,10 @@ def home() -> str:
         if str(repo).lower() not in known
     ]
     columns = [cfg.PYTHON, *config["watch"]]
-    cols = {cfg.CODE, cfg.SECRETS, cfg.RELEASE, *columns}
-    gone = {o: cols.intersection(*(r["hide"] for r in rs)) for o, rs in owners.items()}
+    order = [cfg.CODE, cfg.SECRETS, cfg.RELEASE, *columns]
+    gone = {
+        o: set(order).intersection(*(r["hide"] for r in rs)) for o, rs in owners.items()
+    }
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
@@ -154,6 +156,8 @@ def home() -> str:
         unchecked=unchecked,
         owners=owners,
         gone=gone,
+        shown={o: [c for c in order if c not in g] for o, g in gone.items()},
+        group_hide=config["group_hide"],
         totals=totals,
         below=below,
         columns=columns,

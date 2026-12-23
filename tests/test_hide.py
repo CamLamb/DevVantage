@@ -114,8 +114,8 @@ def test_group_and_project_hides_add_up(client):
     assert "releases" not in seen
 
 
-def test_home_shows_a_dash_where_only_some_rows_hide(client):
-    """The Secrets column stays when one group still shows it; the hiding row gets a dash."""
+def test_home_hatches_cells_where_only_some_rows_hide(client):
+    """The Secrets column stays when one group still shows it; the hiding row gets a hatched cell."""
     gh = FakeGitHub(ROUTES)
     gh.routes["/repos/acme/b/dependabot/alerts"] = []
     yaml = (
@@ -124,7 +124,8 @@ def test_home_shows_a_dash_where_only_some_rows_hide(client):
     )
     home = client(yaml, gh).get("/").data.decode()
     assert "<th>Secrets</th>" in home
-    assert '<td class="n muted">–</td>' in home
+    assert 'class="off"' in home
+    assert "Not shown for this group: Secrets, Release" in home
 
 
 def test_group_can_hide_every_row_of_a_column(client):

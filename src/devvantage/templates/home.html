@@ -44,7 +44,9 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                <td colspan="{{ 3 + columns | length - gone[owner] | length }}"></td>
+                                {% set note = group_hide[group] | select("in", shown[owner]) | map("capitalize") | join(", ") %}
+                                <td class="note"
+                                    colspan="{{ 3 + columns | length - gone[owner] | length }}">{% if note %}Not shown for this group: {{ note }}{% endif %}</td>
                             </tr>
                         {% endif %}
                         {% for r in owned %}
@@ -68,7 +70,7 @@
                                 {% for kind, path in (("code", "code-scanning"), ("secrets", "secret-scanning")) if kind not in gone[owner] %}
                                     {% set n = r.scanning[kind] %}
                                     {% if kind in r.hide %}
-                                        <td class="n muted">–</td>
+                                        <td class="off" title="Hidden for this group in the config"></td>
                                     {% else %}
                                         <td class="n"><a {% if n is none %}class="muted" title="Unavailable: no access, or not turned on"{% endif %}
                                                          href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{{ "n/a" if n is none else n }}</a></td>
@@ -76,7 +78,7 @@
                                 {% endfor %}
                                 {% if "release" in gone[owner] %}
                                 {% elif "release" in r.hide %}
-                                    <td class="muted">–</td>
+                                    <td class="off" title="Hidden for this group in the config"></td>
                                 {% else %}
                                     {% set rel = r.release %}
                                     <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
@@ -89,7 +91,7 @@
                                     {% for c in columns if c not in gone[owner] %}
                                         {% set v = r.versions[c] %}
                                         {% if c in r.hide %}
-                                            <td class="muted">–</td>
+                                            <td class="off" title="Hidden for this group in the config"></td>
                                         {% else %}
                                             <td title="{{ v.tip or v.reason }}">{% if v.level in ("ok", "note") %}<span class="mono{{ ' range' if v.tip }}">{{ v.value }}</span>{% elif v.level == "none" %}<span class="muted">–</span>{% else %}<span class="flag mono {{ 'red' if v.level == 'bad' else 'amber' }}{{ ' range' if v.tip }}">{{ v.value or "unknown" }}</span>{% endif %}</td>
                                         {% endif %}
