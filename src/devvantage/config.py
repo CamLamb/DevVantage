@@ -14,11 +14,19 @@ SECTIONS: dict[str, type] = {
     "exclude": list,
     "watch": list,
     "minimums": dict,
+    "hide": list,
     "groups": dict,
     "links": dict,
     "team_links": dict,
     "vars": dict,
 }
+
+
+# Feature names a `hide:` list may hold. Other code refers to them by these constants.
+RELEASE, CODE, SECRETS = "release", "code", "secrets"
+PULLS, CODEOWNERS, CI, DEPLOYMENTS = "pulls", "codeowners", "ci", "deployments"
+PYTHON = "python"
+HIDEABLE = {RELEASE, CODE, SECRETS, PULLS, CODEOWNERS, CI, DEPLOYMENTS}
 
 
 class ConfigError(Exception):
@@ -47,7 +55,22 @@ def load(path: str) -> dict[str, Any]:
         if not isinstance(repos, list):
             msg = f"Group `{name}` should be a list of repo names"
             raise ConfigError(msg)
+    check_hide(data["hide"], "hide", data)
     return data
+
+
+def check_hide(names: list, key: str, config: dict[str, Any]) -> None:
+    """Every name must be a feature, `python` or a `watch` package."""
+    allowed = HIDEABLE | {PYTHON, *map(str, config["watch"])}
+    for name in names:
+        if name not in allowed:
+            msg = f"`{key}` has an unknown feature `{name}`. Use one of: {', '.join(sorted(allowed))}"
+            raise ConfigError(msg)
+
+
+def hidden(config: dict[str, Any], project: Project) -> set[str]:
+    """The features to hide for one project."""
+    return set(config["hide"])
 
 
 def rule_path(rule: dict[str, str], me: str) -> str:
