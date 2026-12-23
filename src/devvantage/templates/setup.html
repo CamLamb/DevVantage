@@ -6,8 +6,8 @@
             <li class="{{ 'ok' if passed else 'bad' }}"><b>{{ name }}</b> {{ detail | code }}</li>
         {% endfor %}
     </ul>
-    <p>Sign in with the <a href="https://cli.github.com/">GitHub CLI</a>, run <code>devvantage init</code> to create <code>{{ config_path }}</code> (use <code>--config-dir</code> for another folder), then check again.</p>
+    <p>Sign in with the <a href="https://cli.github.com/">GitHub CLI</a>, run <code>uv tool run devvantage init</code> to create <code>{{ config_path }}</code> (use <code>--config-dir</code> for another folder), then check again.</p>
     <pre>gh auth login --scopes security_events
-devvantage init</pre>
+uv tool run devvantage init</pre>
     <p><a class="btn primary" href="/" target="_self">Check again</a></p>
 {% endblock %}

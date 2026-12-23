@@ -18,8 +18,8 @@ A local, read-only dashboard of your team's GitHub repos. For each repo it shows
 ```sh
 uv tool install devvantage
 gh auth login --scopes security_events
-devvantage init                                            # creates ~/.devvantage/devvantage.yaml to edit
-uv tool run devvantage                                     # opens on http://127.0.0.1:8765/
+uv tool run devvantage init  # creates ~/.devvantage/devvantage.yaml to edit
+uv tool run devvantage       # opens on http://127.0.0.1:8765/
 ```
 
 To upgrade, run `uv tool upgrade devvantage`.
@@ -42,7 +42,7 @@ The config is `~/.devvantage/devvantage.yaml`. To use another folder, or to keep
 uv tool run devvantage --config-dir ~/work-config
 ```
 
-`devvantage init` copies [`devvantage.example.yaml`](src/devvantage/devvantage.example.yaml), a complete starting point, to your config folder (it never overwrites an existing file). Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
+`uv tool run devvantage init` copies [`devvantage.example.yaml`](src/devvantage/devvantage.example.yaml), a complete starting point, to your config folder (it never overwrites an existing file). Every setting is optional except `discover:` or `projects:`, and edits show on the next page refresh. Copy what you need. Lines starting with `# ` are optional: remove the `# ` to use one.
 
 ```yaml
 # Which repos to show. Rules are combined. Archived repos and forks are left out.
@@ -146,9 +146,9 @@ uv tool run --from 'devvantage[png]' playwright install chromium
 Then:
 
 ```sh
-devvantage export home.png          # save the image
-devvantage export --copy            # copy it to the clipboard, saving no file
-devvantage export home.png --copy   # save it and copy it
+uv tool run devvantage export home.png         # save the image
+uv tool run devvantage export --copy           # copy it to the clipboard, saving no file
+uv tool run devvantage export home.png --copy  # save it and copy it
 ```
 
 `--config-dir` works as usual. The command writes only the file you name (none with `--copy` alone) and publishes nothing. `--copy` needs `wl-copy` or `xclip` on Linux; macOS and Windows need nothing extra.
