@@ -16,8 +16,8 @@ ROUTES = {
 def test_counts_and_unavailable():
     """Zero is a real count; 403 and 404 are unavailable, never zero."""
     gh = FakeGitHub(ROUTES)
-    assert scanning(gh, "acme/a") == {"code": 2, "secrets": 0}
-    assert scanning(gh, "acme/b") == {"code": None, "secrets": None}
+    assert scanning(gh, "acme/a", set()) == {"code": 2, "secrets": 0}
+    assert scanning(gh, "acme/b", set()) == {"code": None, "secrets": None}
 
 
 def test_pages_link_to_github(client):

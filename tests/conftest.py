@@ -17,6 +17,7 @@ class FakeGitHub(GitHub):
     def __init__(self, routes=None, files=None):
         """Serve routes as given, and files as contents API responses."""
         super().__init__("test-token")
+        self.calls: list[str] = []
         self.routes = {"/user": {"login": "me"}, **(routes or {})}
         for repo, tree in (files or {}).items():
             self.routes[f"/repos/{repo}/contents/"] = [{"name": n} for n in tree]
@@ -25,7 +26,8 @@ class FakeGitHub(GitHub):
                 self.routes[f"/repos/{repo}/contents/{name}"] = {"content": content}
 
     def get(self, path, **_params):
-        """Return the canned response for path."""
+        """Return the canned response for path, and note that it was asked for."""
+        self.calls.append(path)
         value = self.routes.get(path)
         if value is None:
             raise GitHubError(404, "Not Found")

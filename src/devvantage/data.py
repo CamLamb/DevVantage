@@ -7,7 +7,7 @@ from typing import Any
 
 from devvantage import deployments
 from devvantage.codeowners import codeowners
-from devvantage.config import Project
+from devvantage.config import Project, hidden
 from devvantage.github import GitHub, GitHubError
 from devvantage.links import links
 from devvantage.release import freshness
@@ -49,16 +49,18 @@ def safe_versions(
 
 def summary(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """One Home row: alert counts and versions, or why we couldn't read them."""
+    hide = hidden(config, project)
     found, versions_error = safe_versions(gh, project, config)
     row: Row = {
         "project": project,
+        "hide": hide,
         "counts": None,
         "error": None,
         "versions_error": versions_error,
-        "release": freshness(gh, project["repo"]),
-        "scanning": scanning(gh, project["repo"]),
+        "release": None if "release" in hide else freshness(gh, project["repo"]),
+        "scanning": scanning(gh, project["repo"], hide),
     }
-    row["versions"] = {v["name"]: v for v in found}
+    row["versions"] = {v["name"]: v for v in found if v["name"] not in hide}
     row["graph"] = next((v["graph"] for v in found if v.get("graph")), "")
     try:
         found_alerts = alerts(gh, project["repo"], config.get("sla_days") or {})
@@ -96,22 +98,24 @@ def home(gh: GitHub, projects: list[Project], config: dict[str, Any]) -> list[Ro
 def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     """Everything the Project page shows. Each part fails on its own, with a reason."""
     repo = project["repo"]
+    hide = hidden(config, project)
     found, versions_error = safe_versions(gh, project, config)
     card, pills = links(config["links"], project, config["vars"])
     urls = deployments.environment_urls(project)
     page: Row = {
         "project": project,
-        "versions": found,
+        "hide": hide,
+        "versions": [v for v in found if v["name"] not in hide],
         "versions_error": versions_error,
         "alerts": [],
         "alerts_error": None,
-        "scanning": scanning(gh, repo),
+        "scanning": scanning(gh, repo, hide),
         "pulls": [],
         "pulls_error": None,
         "ci": None,
         "deployments": None,
         "environments": [{"label": n, "url": u} for n, u in urls.items()],
-        "release": freshness(gh, repo),
+        "release": None if "release" in hide else freshness(gh, repo),
         "links": card,
         "pills": pills,
         "codeowners": None,
@@ -122,25 +126,33 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     except GitHubError as e:
         page["alerts_error"] = alerts_error(e)
         page["alerts_off"] = "disabled" in e.message
-    try:
-        page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
-    except GitHubError as e:
-        page["pulls_error"] = str(e)
-    if config.get("deployments"):
+    if "pulls" not in hide:
+        try:
+            page["pulls"] = gh.get(f"/repos/{repo}/pulls", state="open", per_page=100)
+        except GitHubError as e:
+            page["pulls_error"] = str(e)
+    if config.get("deployments") and "deployments" not in hide:
         try:
             page["deployments"] = deployments.latest(gh, repo, urls)
         except GitHubError as e:
             page["deployments_error"] = str(e)
-    try:
-        page["codeowners"] = codeowners(gh, repo)
-    except GitHubError as e:
-        page["codeowners_error"] = str(e)
+    if "codeowners" not in hide:
+        try:
+            page["codeowners"] = codeowners(gh, repo)
+        except GitHubError as e:
+            page["codeowners_error"] = str(e)
+    if "ci" not in hide:
+        page.update(ci_run(gh, repo))
+    return page
+
+
+def ci_run(gh: GitHub, repo: str) -> Row:
+    """The latest CI run on the default branch, or why we couldn't read it."""
     try:
         branch = gh.get(f"/repos/{repo}")["default_branch"]
         runs = gh.get(f"/repos/{repo}/actions/runs", branch=branch, per_page=1)[
             "workflow_runs"
         ]
-        page["ci"] = {"branch": branch, "run": runs[0] if runs else None}
     except GitHubError as e:
-        page["ci_error"] = str(e)
-    return page
+        return {"ci_error": str(e)}
+    return {"ci": {"branch": branch, "run": runs[0] if runs else None}}

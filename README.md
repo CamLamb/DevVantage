@@ -83,6 +83,7 @@ minimums:                               # anything older is flagged red
 # security_only: amber                    # also flag releases that only get security fixes
 
 # deployments: true                       # latest deployment per environment on each Project page
+# hide: [release, secrets]                # features to leave out everywhere
 
 sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot alert may stay open
 ```
@@ -117,6 +118,8 @@ To show a link as a small chip beside the Project title (after the repo link) in
 `deployments: true` adds Deployment cards to each Project page: the latest deployment of each environment from GitHub's Deployments API, with its date, how many days ago, and its ref (linked to the commit). It is off unless you turn it on.
 
 Under a project, `environments:` maps an environment name to its web address (e.g. `production: https://portal.your-org.com`). Each one shows as a pill beside the Project title, with or without `deployments: true`. With it on, its card has a Site link there too; use the environment's name as GitHub spells it. When a project lists `environments:`, the cards show only those, in that order (one with no deployment says so); without it, every environment is shown. Addresses must start with `https://` or `http://`.
+
+`hide:` leaves features out of the pages, and DevVantage stops asking GitHub for them, which saves API calls. Everything is shown by default. The names are `release`, `code`, `secrets`, `pulls`, `codeowners`, `ci` and `deployments` (which only matters with `deployments: true`), plus `python` or any `watch:` package to drop its version. Dependabot alerts and the repo name can't be hidden. On Home, a column disappears when every repo under that owner hides it; if only some do, those repos show a dash. An unknown name is a config error.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 
