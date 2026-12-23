@@ -33,7 +33,7 @@ source = "vcs"
 raw-options = { fallback_version = "0.0.0" }
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/tests"]
+include = ["/src", "/README.md", "/LICENSE", "/pyproject.toml"]
 
 [dependency-groups]
 dev = [
