@@ -89,3 +89,10 @@ def test_watch_names_can_be_hidden(tmp_path):
     path = tmp_path / "c.yaml"
     path.write_text("watch: [django]\nhide: [python, django]")
     assert cfg.load(str(path))["hide"] == ["python", "django"]
+
+
+def test_versions_section_goes_when_every_version_is_hidden(client):
+    """No empty Versions table when python and all watched packages are hidden."""
+    gh = FakeGitHub(ROUTES)
+    c = client("hide: [python]\nprojects: [{repo: acme/a}]", gh)
+    assert "<h2>Versions" not in c.get("/project/acme/a").data.decode()

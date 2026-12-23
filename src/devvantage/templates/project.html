@@ -98,8 +98,10 @@
     </table>
     </div>
 {% endif %}
-<h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
-{% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% else %}
+{% if page.versions or page.versions_error %}
+    <h2>Versions <a class="small" href="{{ gh }}/network/dependencies">Dependency graph ↗</a></h2>
+{% endif %}
+{% if page.versions_error %}<p class="notice">{{ page.versions_error }}</p>{% elif page.versions %}
     <div class="scroll">
         <table class="versions">
             <thead>

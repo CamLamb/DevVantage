@@ -74,10 +74,15 @@
                                                          href="https://github.com/{{ r.project.repo }}/security/{{ path }}">{{ "n/a" if n is none else n }}</a></td>
                                     {% endif %}
                                 {% endfor %}
-                                {% set rel = r.release %}
-                                {% if "release" in gone[owner] %}{% elif "release" in r.hide %}<td class="muted">–</td>{% else %}<td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
-                                                                                                                                                                                                                                                                                                                 href="{{ rel.compare_url }}"
-                                                                                                                                                                                                                                                                                                                 title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>{% endif %}
+                                {% if "release" in gone[owner] %}
+                                {% elif "release" in r.hide %}
+                                    <td class="muted">–</td>
+                                {% else %}
+                                    {% set rel = r.release %}
+                                    <td>{% if rel and rel.error %}<span class="flag amber" title="{{ rel.error }}">Unknown</span>{% elif rel %}<a href="{{ rel.url }}" title="{{ rel.tag }}">{{ rel.days }}d</a> <a class="flag {{ rel.level }}"
+                                                                                                                                                                                                                    href="{{ rel.compare_url }}"
+                                                                                                                                                                                                                    title="{{ rel.ahead }} commit{{ 's' if rel.ahead != 1 }} since {{ rel.tag }}">+{{ rel.ahead }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+                                {% endif %}
                                 {% if r.versions_error %}
                                     <td colspan="{{ columns | length - gone[owner] | length }}"><span class="flag amber" title="{{ r.versions_error }}">Unknown</span></td>
                                 {% else %}
