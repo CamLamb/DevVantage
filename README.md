@@ -59,9 +59,11 @@ projects:                               # repos to add by hand
     environments:                       # shown as a pill beside the Project title
       production: https://portal.your-org.com
 
-groups:                                 # subheadings on the Home page, display only
+groups:                                 # subheadings on the Home page
   Platform: [web-portal, api]           # short names, or owner/name
-  Internal tools: [admin, scripts]      # repos in no group go under "Other"
+  Internal tools:                       # or a mapping, to hide features for the group
+    repos: [admin, scripts]             # repos in no group go under "Other"
+    hide: [release, code, secrets]
 
 links:                                  # a Links card on each Project page
   Datadog:                              # group heading
@@ -119,7 +121,7 @@ To show a link as a small chip beside the Project title (after the repo link) in
 
 Under a project, `environments:` maps an environment name to its web address (e.g. `production: https://portal.your-org.com`). Each one shows as a pill beside the Project title, with or without `deployments: true`. With it on, its card has a Site link there too; use the environment's name as GitHub spells it. When a project lists `environments:`, the cards show only those, in that order (one with no deployment says so); without it, every environment is shown. Addresses must start with `https://` or `http://`.
 
-`hide:` leaves features out of the pages, and DevVantage stops asking GitHub for them, which saves API calls. Everything is shown by default. The names are `release`, `code`, `secrets`, `pulls`, `codeowners`, `ci` and `deployments` (which only matters with `deployments: true`), plus `python` or any `watch:` package to drop its version. Dependabot alerts and the repo name can't be hidden. On Home, a column disappears when every repo under that owner hides it; if only some do, those repos show a dash. An unknown name is a config error.
+`hide:` leaves features out of the pages, and DevVantage stops asking GitHub for them, which saves API calls. Everything is shown by default. The names are `release`, `code`, `secrets`, `pulls`, `codeowners`, `ci` and `deployments` (which only matters with `deployments: true`), plus `python` or any `watch:` package to drop its version. Dependabot alerts and the repo name can't be hidden. On Home, a column disappears when every repo under that owner hides it; if only some do, those repos show a hatched cell, and the group's row says which features it doesn't show. `hide:` also works inside a group (written as `repos:` plus `hide:`, as above) and inside a `projects:` entry. A repo hides the top-level names, its group's and its own, added together. An unknown name is a config error.
 
 Python's version comes from `pyproject.toml` (`requires-python`), else `.python-version`, else `.tool-versions`. Package versions come from GitHub's dependency graph.
 

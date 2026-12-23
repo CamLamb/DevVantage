@@ -98,15 +98,9 @@ def grouped(rows: list, groups: dict[str, list]) -> list[tuple[str, dict, list]]
     A repo listed in several groups stays in the first. With no groups, one
     unnamed section holds everything.
     """
-    first = {}
-    for name, repos in groups.items():
-        for repo in repos or []:
-            first.setdefault(str(repo).lower(), name)
     sections: dict[str, list] = {name: [] for name in groups}
     for r in rows:
-        key = r["project"]["name"].lower()
-        name = first.get(key) or first.get(r["project"]["repo"].lower())
-        sections.setdefault(name or "", []).append(r)
+        sections.setdefault(cfg.group_of(groups, r["project"]) or "", []).append(r)
     sections = {n: rs for n, rs in sections.items() if rs}
     if len(sections) == 1 and "" in sections:
         return [("", {}, sections.pop(""))]
@@ -142,8 +136,10 @@ def home() -> str:
         if str(repo).lower() not in known
     ]
     columns = [cfg.PYTHON, *config["watch"]]
-    cols = {cfg.CODE, cfg.SECRETS, cfg.RELEASE, *columns}
-    gone = {o: cols.intersection(*(r["hide"] for r in rs)) for o, rs in owners.items()}
+    order = [cfg.CODE, cfg.SECRETS, cfg.RELEASE, *columns]
+    gone = {
+        o: set(order).intersection(*(r["hide"] for r in rs)) for o, rs in owners.items()
+    }
     owners = {o: grouped(rs, config["groups"]) for o, rs in owners.items()}
     totals = {
         s: sum((r["counts"] or {}).get(s, 0) for r in rows) for s in data.SEVERITIES
@@ -160,6 +156,8 @@ def home() -> str:
         unchecked=unchecked,
         owners=owners,
         gone=gone,
+        shown={o: [c for c in order if c not in g] for o, g in gone.items()},
+        group_hide=config["group_hide"],
         totals=totals,
         below=below,
         columns=columns,

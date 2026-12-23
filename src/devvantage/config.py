@@ -51,16 +51,36 @@ def load(path: str) -> dict[str, Any]:
         if not isinstance(data[key], kind):
             msg = f"`{key}` should be a {kind.__name__}"
             raise ConfigError(msg)
-    for name, repos in data["groups"].items():
-        if not isinstance(repos, list):
-            msg = f"Group `{name}` should be a list of repo names"
-            raise ConfigError(msg)
+    data["groups"], data["group_hide"] = split_groups(data)
+    for p in data["projects"]:
+        if isinstance(p, dict) and "hide" in p:
+            check_hide(p["hide"], f"projects `{p.get('repo')}` hide", data)
     check_hide(data["hide"], "hide", data)
     return data
 
 
+def split_groups(data: dict[str, Any]) -> tuple[dict, dict]:
+    """Each group is a list of repos, or a mapping with `repos:` and `hide:`."""
+    repos, hide = {}, {}
+    for name, group in data["groups"].items():
+        found, hidden_names = (
+            (group.get("repos", []), group.get("hide", []))
+            if isinstance(group, dict)
+            else (group, [])
+        )
+        if not isinstance(found, list):
+            msg = f"Group `{name}` should be a list of repo names"
+            raise ConfigError(msg)
+        check_hide(hidden_names, f"groups `{name}` hide", data)
+        repos[name], hide[name] = found, hidden_names
+    return repos, hide
+
+
 def check_hide(names: list, key: str, config: dict[str, Any]) -> None:
     """Every name must be a feature, `python` or a `watch` package."""
+    if not isinstance(names, list):
+        msg = f"`{key}` should be a list"
+        raise ConfigError(msg)
     allowed = HIDEABLE | {PYTHON, *map(str, config["watch"])}
     for name in names:
         if name not in allowed:
@@ -68,9 +88,23 @@ def check_hide(names: list, key: str, config: dict[str, Any]) -> None:
             raise ConfigError(msg)
 
 
+def group_of(groups: dict[str, list], project: Project) -> str | None:
+    """The first group that lists this project, by short name or owner/name."""
+    keys = {project["name"].lower(), project["repo"].lower()}
+    for name, repos in groups.items():
+        if keys & {str(r).lower() for r in repos}:
+            return name
+    return None
+
+
 def hidden(config: dict[str, Any], project: Project) -> set[str]:
-    """The features to hide for one project."""
-    return set(config["hide"])
+    """The features to hide for one project: top level, its group and its own entry."""
+    group = group_of(config["groups"], project)
+    return {
+        *config["hide"],
+        *config["group_hide"].get(group, []),
+        *project.get("hide", []),
+    }
 
 
 def rule_path(rule: dict[str, str], me: str) -> str:
