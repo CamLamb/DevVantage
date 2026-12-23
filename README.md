@@ -61,7 +61,7 @@ projects:                               # repos to add by hand
 
 groups:                                 # subheadings on the Home page
   Platform: [web-portal, api]           # short names, or owner/name
-  Internal tools:                       # or a mapping, to hide features for the group
+  Internal tools:                       # or a mapping, to hide features or add links for the group
     repos: [admin, scripts]             # repos in no group go under "Other"
     hide: [release, code, secrets]
     links:                              # Project-page links for this group's repos only
