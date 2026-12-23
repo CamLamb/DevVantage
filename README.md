@@ -64,6 +64,9 @@ groups:                                 # subheadings on the Home page
   Internal tools:                       # or a mapping, to hide features for the group
     repos: [admin, scripts]             # repos in no group go under "Other"
     hide: [release, code, secrets]
+    links:                              # Project-page links for this group's repos only
+      Docs:
+        Runbook: "https://wiki.your-org.com/internal-tools"
 
 links:                                  # a Links card on each Project page
   Datadog:                              # group heading
@@ -101,6 +104,8 @@ projects:
       Docs:
         Runbook: "https://wiki.your-org.com/web-portal"
 ```
+
+To add links for one group only, put `links:` inside the group (written as `repos:` plus `links:`, as in the config above). Its repos show them on their Project page, in the same format and with the same placeholders. A repo's links are the top-level ones, then its group's, then its own, and if the same group heading and label appear in more than one, the later one wins, so a link shows once. Home's `team_links:` is unchanged.
 
 For a placeholder that is usually the repo name but not always, define your own under `vars:`. The shared value is the fallback, and a project can override it with its own `vars:`. Use `{service}` in any link, shared or the project's own. Values can use `{name}`, `{owner}`, `{repo}` and any variable defined above them, so one can follow another (quote the value). A link that uses a variable with no value for that project is a config error, so give it a fallback:
 

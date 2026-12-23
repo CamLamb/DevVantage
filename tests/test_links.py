@@ -5,7 +5,7 @@ import re
 import pytest
 from test_project import gh
 
-from devvantage.config import ConfigError
+from devvantage.config import ConfigError, load
 from devvantage.links import links, team_links
 
 PROJECT = {"repo": "acme/web portal", "owner": "acme"}
@@ -183,3 +183,37 @@ def test_outside_links_open_in_new_tab(client, path):
     assert '<base target="_blank">' in page
     for tag in re.findall(r"<a\b[^>]*>", page):
         assert ('href="/' in tag) == ('target="_self"' in tag), tag
+
+
+def test_group_links_join_between_shared_and_own():
+    """Shared, then the group's, then the project's; a repeated label shows once, the last winning."""
+    shared = {"Docs": {"Wiki": "https://w", "Runbook": "https://shared"}}
+    group = {"Docs": {"Runbook": "https://group"}, "Ops": {"Pager": "https://p"}}
+    own = {"Docs": {"Runbook": "https://own"}}
+    card, _ = links(shared, {**PROJECT, "links": own}, {}, group)
+    assert [
+        (g["group"], [(x["label"], x["url"]) for x in g["links"]]) for g in card
+    ] == [
+        ("Docs", [("Wiki", "https://w"), ("Runbook", "https://own")]),
+        ("Ops", [("Pager", "https://p")]),
+    ]
+
+
+def test_group_links_shown_for_that_group_only(client):
+    """A group's links appear on its repos' pages and not on other repos', and Home is unchanged."""
+    config = (
+        "projects: [{repo: acme/web}, {repo: acme/api}]\n"
+        'groups: {Platform: {repos: [web], links: {Docs: {Runbook: "https://r/{name}"}}}}'
+    )
+    app = client(config, gh())
+    assert 'href="https://r/web"' in app.get("/project/acme/web").data.decode()
+    assert "https://r/" not in app.get("/project/acme/api").data.decode()
+    assert "https://r/" not in app.get("/").data.decode()
+
+
+def test_group_links_must_be_groups(tmp_path):
+    """A group's `links` that isn't groups of label: url pairs is a config error."""
+    path = tmp_path / "devvantage.yaml"
+    path.write_text("groups: {Platform: {repos: [web], links: [x]}}")
+    with pytest.raises(ConfigError, match="Platform"):
+        load(str(path))

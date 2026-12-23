@@ -79,11 +79,15 @@ def variables(
 
 
 def links(
-    groups: dict[str, Any], project: Project, shared_vars: dict[str, Any]
+    groups: dict[str, Any],
+    project: Project,
+    shared_vars: dict[str, Any],
+    group_links: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     """The Project page's Links card as [{group, links}] and its header pills as [{label, url}].
 
-    A project can add its own `links:`, in the same format, to the shared ones.
+    The project's group (`group_links`) and the project itself can add `links:`,
+    in the same format, to the shared ones. A later layer wins if a label repeats.
     `vars` add placeholders: shared defaults, which a project can override.
     """
     values = {
@@ -92,7 +96,9 @@ def links(
         "name": project["repo"].split("/")[1],
     }
     values |= variables(project, shared_vars, values)
-    return grouped(merged(groups, project.get("links", {})), values)
+    return grouped(
+        merged(merged(groups, group_links or {}), project.get("links", {})), values
+    )
 
 
 def team_links(groups: dict[str, Any]) -> list[dict[str, Any]]:

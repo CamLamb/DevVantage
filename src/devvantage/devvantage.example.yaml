@@ -19,12 +19,14 @@ discover:
 #     vars: {service: payments}   # overrides the shared `vars:` below for this project
 
 # Optional: group repos under subheadings on the Home page (a repo listed twice stays in the
-# first group; repos in no group go under "Other"). A group can also hide features for its repos:
+# first group; repos in no group go under "Other"). A group can also hide features and add
+# Project-page links (same format as `links:` below) for its repos only:
 # groups:
 #   Platform: [web-portal, api]
 #   Internal tools:
 #     repos: [admin, scripts]
 #     hide: [release, code, secrets]    # same names as the top-level `hide:` below
+#     links: {Docs: {Runbook: "https://wiki.your-org.com/internal-tools"}}
 
 # Versions to show on every row. Python comes from pyproject.toml
 # (requires-python), else .python-version, else .tool-versions; packages come from GitHub's dependency graph.
