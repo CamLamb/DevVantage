@@ -51,7 +51,7 @@ def load(path: str) -> dict[str, Any]:
         if not isinstance(data[key], kind):
             msg = f"`{key}` should be a {kind.__name__}"
             raise ConfigError(msg)
-    data["groups"], data["group_hide"] = split_groups(data)
+    data["groups"], data["group_hide"], data["group_links"] = split_groups(data)
     for p in data["projects"]:
         if isinstance(p, dict) and "hide" in p:
             check_hide(p["hide"], f"projects `{p.get('repo')}` hide", data)
@@ -59,21 +59,22 @@ def load(path: str) -> dict[str, Any]:
     return data
 
 
-def split_groups(data: dict[str, Any]) -> tuple[dict, dict]:
-    """Each group is a list of repos, or a mapping with `repos:` and `hide:`."""
-    repos, hide = {}, {}
+def split_groups(data: dict[str, Any]) -> tuple[dict, dict, dict]:
+    """Each group is a list of repos, or a mapping with `repos:`, `hide:` and `links:`."""
+    repos, hide, links = {}, {}, {}
     for name, group in data["groups"].items():
-        found, hidden_names = (
-            (group.get("repos", []), group.get("hide", []))
-            if isinstance(group, dict)
-            else (group, [])
-        )
+        mapping = group if isinstance(group, dict) else {"repos": group}
+        found, hidden_names = mapping.get("repos", []), mapping.get("hide", [])
         if not isinstance(found, list):
             msg = f"Group `{name}` should be a list of repo names"
             raise ConfigError(msg)
+        if not isinstance(mapping.get("links", {}), dict):
+            msg = f"Group `{name}` `links` should be groups of label: url pairs"
+            raise ConfigError(msg)
         check_hide(hidden_names, f"groups `{name}` hide", data)
         repos[name], hide[name] = found, hidden_names
-    return repos, hide
+        links[name] = mapping.get("links", {})
+    return repos, hide, links
 
 
 def check_hide(names: list, key: str, config: dict[str, Any]) -> None:

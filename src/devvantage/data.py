@@ -14,6 +14,7 @@ from devvantage.config import (
     PULLS,
     RELEASE,
     Project,
+    group_of,
     hidden,
 )
 from devvantage.github import GitHub, GitHubError
@@ -108,7 +109,8 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     repo = project["repo"]
     hide = hidden(config, project)
     found, versions_error = safe_versions(gh, project, config)
-    card, pills = links(config["links"], project, config["vars"])
+    in_group = config["group_links"].get(group_of(config["groups"], project), {})
+    card, pills = links(config["links"], project, config["vars"], in_group)
     urls = deployments.environment_urls(project)
     page: Row = {
         "project": project,
