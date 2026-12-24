@@ -110,7 +110,13 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     hide = hidden(config, project)
     found, versions_error = safe_versions(gh, project, config)
     in_group = config["group_links"].get(group_of(config["groups"], project), {})
-    card, pills = links(config["links"], project, config["vars"], in_group)
+    card, pills = links(
+        config["links"],
+        project,
+        config["vars"],
+        in_group,
+        lambda: latest_sha(gh, repo),
+    )
     urls = deployments.environment_urls(project)
     page: Row = {
         "project": project,
@@ -154,6 +160,14 @@ def project(gh: GitHub, project: Project, config: dict[str, Any]) -> Row:
     if CI not in hide:
         page.update(ci_run(gh, repo))
     return page
+
+
+def latest_sha(gh: GitHub, repo: str) -> str | None:
+    """The full sha of the default branch's latest commit, or None if we can't read it."""
+    try:
+        return gh.get(f"/repos/{repo}/commits/HEAD")["sha"]
+    except (GitHubError, KeyError, TypeError):
+        return None
 
 
 def ci_run(gh: GitHub, repo: str) -> Row:

@@ -217,3 +217,54 @@ def test_group_links_must_be_groups(tmp_path):
     path.write_text("groups: {Platform: {repos: [web], links: [x]}}")
     with pytest.raises(ConfigError, match="Platform"):
         load(str(path))
+
+
+SHA = "a" * 40
+SHA_LINKS = {"Build": {"Commit": "https://c/{repo}/{sha}", "Docs": "https://d/{name}"}}
+
+
+def test_sha_is_the_latest_commit_on_the_default_branch():
+    """{sha} is filled in, and works inside a var."""
+    card, _ = links(SHA_LINKS, PROJECT, {"build": "b-{sha}"}, None, lambda: SHA)
+    assert card[0]["links"][0]["url"] == f"https://c/acme/web%20portal/{SHA}"
+    shared = {"Build": {"X": "https://x/{build}"}}
+    assert links(shared, PROJECT, {"build": "b-{sha}"}, None, lambda: SHA)[0] == [
+        {"group": "Build", "links": [{"label": "X", "url": f"https://x/b-{SHA}"}]}
+    ]
+
+
+def test_sha_is_fetched_only_when_used():
+    """No {sha} anywhere means no fetch."""
+
+    def boom():
+        raise AssertionError
+
+    links({"Docs": {"Wiki": "https://w/{name}"}}, PROJECT, {}, None, boom)
+
+
+def test_links_using_sha_are_dropped_when_unreadable():
+    """Only the links (and vars) that use {sha} go; the rest stay."""
+    card, _ = links(SHA_LINKS, PROJECT, {"build": "b-{sha}"}, None)
+    assert [x["label"] for x in card[0]["links"]] == ["Docs"]
+
+
+def test_sha_on_project_page_and_404(client):
+    """The page fetches HEAD once; a 404 drops the link without a 500."""
+    config = 'projects: [{repo: acme/web}]\nlinks: {Build: {Commit: "https://c/{sha}"}}'
+    ok = gh()
+    ok.routes["/repos/acme/web/commits/HEAD"] = {"sha": SHA}
+    assert (
+        f'href="https://c/{SHA}"'
+        in client(config, ok).get("/project/acme/web").data.decode()
+    )
+    page = client(config, gh()).get("/project/acme/web")
+    assert page.status_code == 200
+    assert b"https://c/" not in page.data
+
+
+def test_home_makes_no_commits_call(client):
+    """Home never asks for the latest commit."""
+    config = 'projects: [{repo: acme/web}]\nlinks: {Build: {Commit: "https://c/{sha}"}}'
+    fake = gh()
+    client(config, fake).get("/")
+    assert not any("/commits/" in c for c in fake.calls)

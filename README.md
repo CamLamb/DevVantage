@@ -95,6 +95,14 @@ sla_days: {critical: 7, high: 30, medium: 90, low: 180}   # days a Dependabot al
 
 Under `links:`, each group holds `label: url` pairs. `{name}` becomes the repo name, `{owner}` the owner and `{repo}` both (`owner/name`), so one template gives a link for every project. URLs must start with `https://` or `http://`.
 
+`{sha}` is the full sha of the latest commit on the project's default branch, for links to a build, a commit page or a deploy of exactly that code. It works in links and `vars:` on the Project page only (Home's `team_links:` are fixed URLs). It is fetched only if something uses it, and a link that uses it is left out if the sha can't be read (empty repo, no access). A `vars:` entry named `sha` overrides it.
+
+```yaml
+links:
+  Build:
+    Latest commit: "https://github.com/{repo}/commit/{sha}"
+```
+
 To add links for one project only, put the same `links:` under that project in `projects:`. They show in the same Links card, and a group name used in both holds both sets of links (the project's wins if a label repeats):
 
 ```yaml
