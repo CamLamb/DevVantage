@@ -117,9 +117,12 @@ th {
 table.home {
   table-layout: fixed;
 }
-.alerts td:not(:nth-child(3)),
+.alerts td:not(:nth-child(2)):not(:nth-child(3)),
 .versions td:not(:nth-child(4)) {
   white-space: nowrap;
+}
+.alerts td:nth-child(2) {
+  overflow-wrap: anywhere;
 }
 .notice {
   background: var(--amber-bg);
@@ -375,6 +378,9 @@ thead th {
   align-items: flex-start;
 }
 .main-col {
+  /* The side column wraps below until the tables have room. Their narrowest
+     widths are about 520px (alerts) and 565px (versions), so 780px leaves
+     space for long advisory titles. Not derived: re-measure if columns change. */
   flex: 999 1 780px;
   min-width: 0;
 }
