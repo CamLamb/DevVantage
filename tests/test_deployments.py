@@ -1,5 +1,6 @@
 """Tests for deployments."""
 
+import re
 from datetime import date
 
 from conftest import FakeGitHub
@@ -51,12 +52,23 @@ def test_off_unless_configured(client):
     assert "Deployments" not in page
 
 
-def test_tag_ref_drops_refs_tags(client):
-    """A tag deployment shows `v1.2.0`, not `refs/tags/v1.2.0`."""
-    rows = [deployment("production", "2026-12-01T10:00:00Z", ref="refs/tags/v1.2.0")]
+def test_ref_drops_refs_prefix_but_keeps_it_in_tooltip(client):
+    """Tags and branches show `v1.2.0` and `main`; the title keeps the full ref."""
+    rows = [
+        deployment("production", "2026-12-01T10:00:00Z", ref="refs/tags/v1.2.0"),
+        deployment("staging", "2026-12-01T10:00:00Z", ref="refs/heads/main"),
+    ]
     page = client(CONFIG + "deployments: true", gh(rows)).get("/project/acme/web")
-    assert ">v1.2.0</a>" in page.data.decode()
-    assert "refs/tags" not in page.data.decode()
+    html = page.data.decode()
+    assert 'title="refs/tags/v1.2.0">v1.2.0</a>' in html
+    assert 'title="refs/heads/main">main</a>' in html
+
+
+def test_unnamed_environment_shows_dash(client):
+    """A deployment with no environment name shows "-", not a blank."""
+    rows = [deployment("", "2026-12-01T10:00:00Z")]
+    page = client(CONFIG + "deployments: true", gh(rows)).get("/project/acme/web")
+    assert re.search(r'class="env">\s*-\s*<', page.data.decode())
 
 
 def test_error_is_shown(client):

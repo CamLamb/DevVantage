@@ -33,7 +33,10 @@ def latest(
 def card(
     repo: str, env: str, site: str | None, d: dict[str, Any] | None, today: date
 ) -> dict[str, Any]:
-    """What one environment's card shows. `d` is None if it was never deployed."""
+    """What one environment's card shows. `d` is None if it was never deployed.
+
+    `ref` is short for display (`main`, `v1.2.0`); `full_ref` is for the tooltip.
+    """
     if d is None:
         return {"environment": env, "site": site, "date": None}
     deployed = date.fromisoformat(d["created_at"][:10])
@@ -41,7 +44,8 @@ def card(
     return {
         "environment": env,
         "site": site,
-        "ref": d["ref"].removeprefix("refs/tags/"),
+        "ref": d["ref"].removeprefix("refs/heads/").removeprefix("refs/tags/"),
+        "full_ref": d["ref"],
         "date": day(deployed),
         "ago": "today" if days < 1 else f"{days} day{'s' if days > 1 else ''} ago",
         "url": f"https://github.com/{repo}/commit/{d['sha']}",
