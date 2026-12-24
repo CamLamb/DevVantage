@@ -196,7 +196,7 @@
                             <div class="deploy">
                                 <div>
                                     <div class="env">
-                                        {{ d.environment }}
+                                        {{ d.environment or "-" }}
                                         {% if d.site %}<a class="small"
                                                           href="{{ d.site }}"
                                                           target="_blank"
@@ -211,7 +211,7 @@
                                 </div>
                                 {% if d.date %}<a class="mono ref"
                                                   href="{{ d.url }}"
-                                                  title="{{ d.ref }}">{{ d.ref }}</a>{% endif %}
+                                                  title="{{ d.full_ref }}">{{ d.ref }}</a>{% endif %}
                             </div>
                         {% else %}
                             <p class="muted">No deployments.</p>
