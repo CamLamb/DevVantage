@@ -1,13 +1,16 @@
 """Links to other tools (Datadog, docs, a wiki) built from URL templates in the config."""
 
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import quote
 
 from devvantage.config import ConfigError, Project
 
+UNREAD = quote("\0")  # {sha} filled in when the latest commit couldn't be read
+
 
 def fill(label: str, template: Any, values: dict[str, str]) -> dict[str, str]:
-    """One {label, url}, with {repo}, {owner} and {name} filled in."""
+    """One {label, url}, with {repo}, {owner}, {name} and any variable filled in."""
     try:
         url = str(template).format_map(values)
     except (KeyError, IndexError, ValueError):
@@ -42,7 +45,9 @@ def grouped(
         found = []
         for label, value in entries.items():
             template, pill = split(label, value)
-            (pills if pill else found).append(fill(label, template, safe))
+            link = fill(label, template, safe)
+            if UNREAD not in link["url"]:  # needs a {sha} we couldn't read
+                (pills if pill else found).append(link)
         if found:
             card.append({"group": str(group), "links": found})
     return card, pills
@@ -83,22 +88,27 @@ def links(
     project: Project,
     shared_vars: dict[str, Any],
     group_links: dict[str, Any] | None = None,
+    latest_sha: Callable[[], str | None] = lambda: None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     """The Project page's Links card as [{group, links}] and its header pills as [{label, url}].
 
     The project's group (`group_links`) and the project itself can add `links:`,
     in the same format, to the shared ones. A later layer wins if a label repeats.
-    `vars` add placeholders: shared defaults, which a project can override.
+    `vars` add placeholders: shared defaults, which a project can override
+    (even `sha`). `{sha}` is the default branch's latest commit, fetched by
+    `latest_sha` only if a link or var uses it; links that use it are left out
+    when it can't be read.
     """
     values = {
         "repo": project["repo"],
         "owner": project["owner"],
         "name": project["repo"].split("/")[1],
     }
+    layers = merged(merged(groups, group_links or {}), project.get("links", {}))
+    if "{sha}" in str((layers, shared_vars, project.get("vars"))):
+        values["sha"] = latest_sha() or "\0"
     values |= variables(project, shared_vars, values)
-    return grouped(
-        merged(merged(groups, group_links or {}), project.get("links", {})), values
-    )
+    return grouped(layers, values)
 
 
 def team_links(groups: dict[str, Any]) -> list[dict[str, Any]]:

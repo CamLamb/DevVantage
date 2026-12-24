@@ -47,7 +47,7 @@ minimums:            # anything older is flagged red
 #   dashboard: "{service}-dash"   # follows each project's `service`
 
 # Links on each Project page, in groups. A project can add its own under `links:` in `projects:`
-# (same format); a group name in both shows the links together. {repo} is owner/name; {owner} and {name} also work.
+# (same format); a group name in both shows the links together. {repo} is owner/name; {owner} and {name} also work, and so does {sha} (Project page only).
 # links:
 #   Datadog:
 #     Service dashboard: "https://app.datadoghq.com/dashboard/lists?q={name}"
@@ -55,6 +55,8 @@ minimums:            # anything older is flagged red
 #   Docs:
 #     Hosted docs: "https://docs.your-org.com/{name}"
 #     Wiki: "https://your-org.atlassian.net/wiki/search?text={name}"
+#   Build:
+#     Latest commit: "https://github.com/{repo}/commit/{sha}"   # {sha}: full sha of the default branch's latest commit
 
 # Links on Home for the whole team, not tied to a project (same groups of label: url pairs, fixed URLs).
 # team_links:
